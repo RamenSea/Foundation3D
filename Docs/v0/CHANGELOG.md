@@ -4,7 +4,8 @@ V 0.5.0
 - Breaking: removed `Composer`, `BaseContextProvider`, `SealedContextProvider` and the VContainer `BaseContext`
 - Breaking: `BaseContext.EXECUTION_ORDER_CONTEXT` and `BaseContextProvider.EXECUTION_ORDER_SCENE_PROVIDER` are now
   `ContextExecutionOrder.APP_HOST` and `ContextExecutionOrder.SCENE_HOST`
-- Breaking: removed `BaseMechanicRunner` and `BaseMechanicBehavior`. Use a scene context instead
+- Breaking: removed `BaseMechanicRunner` and `BaseMechanicBehavior`. Use a scene context for the
+  wiring and the update order. The sorted mechanic lists and `EditorSetUp` have no replacement
 - Added contexts in the `Foundation` assembly: `BaseContext`, `IInject<TContext>`, `ITickable`, `IFixedTickable`,
   `ILateTickable`. They run without Unity
 - Added `BaseAppHost`, `BaseSceneHost` and `Spawner` to run contexts in Unity
