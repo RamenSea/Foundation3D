@@ -51,6 +51,9 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 return context;
             }
         }
+        public class OtherSceneHost: BaseSceneHost<AppContext, AppContext> {
+            protected override AppContext Create(AppContext app) => new();
+        }
         public class BadView: MonoBehaviour, IInject<HostTests> {
             public void Inject(HostTests context) { }
         }
@@ -230,8 +233,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
         public IEnumerator TwoHostsInOneSceneThrow() {
             AppHost.Boot();
             this.CreateScene(out _);
-            LogAssert.Expect(LogType.Exception, new Regex("more than one"));
-            this.sceneRoot.AddComponent<SceneHost>();
+            LogAssert.Expect(LogType.Exception, new Regex("more than one BaseSceneHost"));
+            this.sceneRoot.AddComponent<OtherSceneHost>();
             yield return null;
         }
         [UnityTest]

@@ -76,10 +76,14 @@ If a host needs its own `Awake`, `Update` or `OnDestroy`, override the method an
 
 ### Prefabs
 
-`Instantiate` does not inject. Use a `Spawner`, which injects a prefab before its `Awake`. `Spawner` is a Unity class. If
-a server uses the context too, put the spawner in a subclass that only the game has:
+`Instantiate` does not inject. Use a `Spawner`, which injects a prefab before its `Awake`. `Spawner` is a Unity class.
+If a server uses the context too, put the spawner in a subclass that only the game has, and
+change `MatchHost` to use it:
 
 ```csharp
+using RamenSea.Foundation3D.Services.Context;
+using UnityEngine;
+
 public class ClientMatchContext: MatchContext {
     public Spawner spawner { get; }
 
@@ -93,8 +97,11 @@ public class MatchHost: BaseSceneHost<ClientMatchContext, GameContext> {
 }
 ```
 
-An object with `IInject<MatchContext>` also gets a `ClientMatchContext`. Do not spawn in the constructor of a context,
-because its properties are not all set.
+To spawn, a component implements `IInject<ClientMatchContext>`, keeps `context.spawner` and calls
+`this.spawner.Spawn(this.prefab, parent)`. The type of `prefab` must be a component, not `GameObject`.
+
+Components with `IInject<MatchContext>` still work, because a `ClientMatchContext` is a `MatchContext`. Do not spawn in
+the constructor of a context, because its properties are not all set.
 
 A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the
 recycler: `this.recycler.spawner = context.spawner`.

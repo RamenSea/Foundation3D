@@ -5,13 +5,18 @@ using UnityEngine;
 
 namespace RamenSea.Foundation3D.Services.Context {
     /// <summary>
+    /// Finds hosts of all types. Extend BaseSceneHost&lt;TContext, TApp&gt;, not this class.
+    /// </summary>
+    public abstract class BaseSceneHost: MonoBehaviour { }
+
+    /// <summary>
     /// Runs a context for one scene, and injects each object in that scene before the object's Awake.
     /// A scene must have only one.
     /// When the scene unloads, the context can be disposed before the OnDisable and OnDestroy of the other objects.
     /// Do not use services there.
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.SCENE_HOST)]
-    public abstract class BaseSceneHost<TContext, TApp>: MonoBehaviour
+    public abstract class BaseSceneHost<TContext, TApp>: BaseSceneHost
         where TContext: BaseContext where TApp: BaseContext {
         protected TContext context { private set; get; }
 
@@ -19,7 +24,7 @@ namespace RamenSea.Foundation3D.Services.Context {
 
         protected virtual void Awake() {
             // Throws if the scene has two hosts.
-            this.FindInScene<BaseSceneHost<TContext, TApp>>();
+            this.FindInScene<BaseSceneHost>();
 
             var app = BaseAppHost<TApp>.current;
             if (app == null) {
