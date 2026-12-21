@@ -1,0 +1,118 @@
+# Contexts
+
+A context is a plain C# class that creates services and gives them to objects. It needs no Unity code, so a Unity game
+and a plain C# server can use the same class.
+
+## 1. Write the contexts
+
+Make one context for the application, and one for each shorter lifetime, such as a match. Give the parent to `base`.
+
+```csharp
+using RamenSea.Foundation.Contexts;
+
+public class GameContext: BaseContext {
+    public SaveService save { get; }
+
+    public GameContext() {
+        this.save = this.Own(new SaveService());
+    }
+}
+
+public class MatchContext: BaseContext {
+    public ScoreService score { get; }
+
+    public MatchContext(GameContext game): base(game) {
+        this.score = this.Own(new ScoreService(game.save));
+    }
+}
+```
+
+- `Own` makes the context tick a service that is `ITickable` and dispose a service that is `IDisposable`.
+- Give a service its dependencies in its constructor.
+- When a context is disposed, it disposes its child contexts first.
+
+## 2. Use the services
+
+```csharp
+using RamenSea.Foundation.Contexts;
+using UnityEngine;
+
+public class ScoreView: MonoBehaviour, IInject<MatchContext> {
+    private ScoreService score;
+
+    public void Inject(MatchContext context) {
+        this.score = context.score;
+    }
+    private void Awake() {
+        // The services are ready here.
+    }
+}
+```
+
+An object can implement `IInject` for more than one context. `Inject` throws an error if no context fits.
+
+## 3. Run the contexts in Unity
+
+```csharp
+using RamenSea.Foundation3D.Services.Context;
+using UnityEngine;
+
+public class GameHost: BaseAppHost<GameContext> {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void OnLoad() => Boot<GameHost>();
+
+    protected override GameContext Create() => new();
+}
+
+public class MatchHost: BaseSceneHost<MatchContext, GameContext> {
+    protected override MatchContext Create(GameContext app) => new(app);
+}
+```
+
+Put each host in its own file. Add `MatchHost` to one object in the scene. Do not add `GameHost` to a scene, because
+`Boot` creates it. `MatchHost` injects each object in its scene before that object's `Awake`.
+
+If a host needs its own `Awake`, `Update` or `OnDestroy`, override the method and call `base`.
+
+### Prefabs
+
+`Instantiate` does not inject. Use a `Spawner`, which injects a prefab before its `Awake`. `Spawner` is a Unity class. If
+a server uses the context too, put the spawner in a subclass that only the game has:
+
+```csharp
+public class ClientMatchContext: MatchContext {
+    public Spawner spawner { get; }
+
+    public ClientMatchContext(GameContext game, Transform owner): base(game) {
+        this.spawner = new Spawner(this, owner);
+    }
+}
+
+public class MatchHost: BaseSceneHost<ClientMatchContext, GameContext> {
+    protected override ClientMatchContext Create(GameContext app) => new(app, this.transform);
+}
+```
+
+An object with `IInject<MatchContext>` also gets a `ClientMatchContext`. Do not spawn in the constructor of a context,
+because its properties are not all set.
+
+A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the
+recycler: `this.recycler.spawner = context.spawner`.
+
+## 4. Run the contexts in a server
+
+Add the Foundation3D repository as a git submodule and reference `DotNet/Foundation/Foundation.csproj`. Keep the full
+repository, because the project compiles the source in `Packages/`.
+
+```csharp
+using var game = new GameContext();
+using var match = new MatchContext(game);
+while (isRunning) {
+    game.Tick(deltaTime);
+    match.Tick(deltaTime);
+}
+```
+
+`Tick` does not tick child contexts. Use one context from one thread. Matches that share a `GameContext` can run on
+different threads, but then the services in `GameContext` must be thread-safe. Stop the match threads before you dispose
+the `GameContext`.

@@ -1,6 +1,8 @@
 #nullable enable
+using System;
 using RamenSea.Foundation.Contexts;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace RamenSea.Foundation3D.Services.Context {
     /// <summary>
@@ -35,8 +37,19 @@ namespace RamenSea.Foundation3D.Services.Context {
         }
 
         private T Create<T>(T prefab) where T: Component {
+            // With a destroyed parent, Instantiate would run Awake before the injection.
+            if (this.root == null) {
+                throw new InvalidOperationException(
+                    $"Can not spawn {prefab.name}. The owner of the Spawner is destroyed.");
+            }
+
             var instance = Object.Instantiate(prefab, this.root, false);
-            this.context.InjectGameObject(instance.gameObject);
+            try {
+                this.context.InjectGameObject(instance.gameObject);
+            } catch {
+                Object.Destroy(instance.gameObject);
+                throw;
+            }
             return instance;
         }
     }

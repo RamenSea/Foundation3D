@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RamenSea.Foundation.Contexts;
 using UnityEngine;
 
@@ -6,22 +7,34 @@ namespace RamenSea.Foundation3D.Services.Context {
     /// <summary>
     /// Runs a context for one scene, and injects each object in that scene before the object's Awake.
     /// A scene must have only one.
+    /// When the scene unloads, the context can be disposed before the OnDisable and OnDestroy of the other objects.
+    /// Do not use services there.
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.SCENE_HOST)]
-    public abstract class BaseSceneHost<TContext, TApp>: MonoBehaviour where TContext: BaseContext where TApp: BaseContext {
+    public abstract class BaseSceneHost<TContext, TApp>: MonoBehaviour
+        where TContext: BaseContext where TApp: BaseContext {
         protected TContext context { private set; get; }
 
         protected abstract TContext Create(TApp app);
 
         protected virtual void Awake() {
-            var app = BaseAppHost<TApp>.Current;
+            // Throws if the scene has two hosts.
+            this.FindInScene<BaseSceneHost<TContext, TApp>>();
+
+            var app = BaseAppHost<TApp>.current;
             if (app == null) {
-                throw new InvalidOperationException($"{typeof(TApp).Name} is not running. Call Boot before the scene loads.");
+                throw new InvalidOperationException($"{typeof(TApp).Name} is not running. " +
+                    "Call Boot before the scene loads, or look for an earlier error from its host.");
             }
 
-            this.context = this.Create(app);
+            // Collect before Create, because a Spawner injects the objects that Create makes.
+            var targets = new List<IInjectable>();
             foreach (var root in this.gameObject.scene.GetRootGameObjects()) {
-                this.context.InjectGameObject(root);
+                targets.AddRange(root.GetComponentsInChildren<IInjectable>(true));
+            }
+            this.context = this.Create(app);
+            foreach (var target in targets) {
+                this.context.InjectComponent(target);
             }
         }
         protected virtual void Update() {
@@ -29,18 +42,18 @@ namespace RamenSea.Foundation3D.Services.Context {
         }
         protected virtual void OnDestroy() {
             this.context?.Dispose();
-            this.context = null;
         }
 
         /// <summary>
-        /// Finds the one component of a type in this scene, inactive objects included. Use it only in Create.
+        /// Finds the one component of a type in this scene, inactive objects included. Use it in Create.
         /// </summary>
         protected T FindInScene<T>() where T: Component {
             T found = null;
             foreach (var root in this.gameObject.scene.GetRootGameObjects()) {
                 foreach (var component in root.GetComponentsInChildren<T>(true)) {
                     if (found != null) {
-                        throw new InvalidOperationException($"{this.gameObject.scene.name} has more than one {typeof(T).Name}.");
+                        throw new InvalidOperationException(
+                            $"{this.gameObject.scene.name} has more than one {typeof(T).Name}.");
                     }
                     found = component;
                 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using RamenSea.Foundation.Contexts;
 
@@ -32,6 +33,21 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 this.game = game;
                 this.Own(new Service(name, game.log));
             }
+        }
+        private class ActionContext: BaseContext {
+            private class OnDispose: IDisposable {
+                private readonly Action action;
+                public OnDispose(Action action) {
+                    this.action = action;
+                }
+                public void Dispose() => this.action();
+            }
+            public ActionContext(BaseContext parent = null, params Action[] actions): base(parent) {
+                foreach (var action in actions) {
+                    this.Own(new OnDispose(action));
+                }
+            }
+            public void OwnLate(object service) => this.Own(service);
         }
         private class Target<T>: IInject<T> where T: class {
             public T context;
@@ -125,6 +141,52 @@ namespace RamenSea.Foundation3DTests.Contexts {
             var game = new GameContext();
             game.Dispose();
             Assert.Throws<ObjectDisposedException>(() => new MatchContext(game));
+        }
+        [Test]
+        public void DisposeContinuesAfterErrors() {
+            var game = new GameContext();
+            new MatchContext(game, "match");
+            var bad = new ActionContext(game, () => game.log.Add("dispose first"), () => throw new Exception("bad"));
+            Assert.Throws<AggregateException>(() => game.Dispose());
+            CollectionAssert.AreEqual(
+                new[] { "dispose first", "dispose match", "dispose b", "dispose a" }, game.log);
+            bad.Dispose();
+        }
+        [Test, Timeout(10000)]
+        public void ParentDisposesAfterChildError() {
+            var game = new GameContext();
+            var bad = new ActionContext(game, () => throw new Exception("bad"));
+            Assert.Throws<AggregateException>(() => bad.Dispose());
+            game.Dispose();
+            CollectionAssert.AreEqual(new[] { "dispose b", "dispose a" }, game.log);
+        }
+        [Test, Timeout(10000)]
+        public void ChildServiceCanDisposeParent() {
+            var game = new GameContext();
+            var child = new ActionContext(game, () => game.Dispose());
+            child.Dispose();
+            CollectionAssert.AreEqual(new[] { "dispose b", "dispose a" }, game.log);
+        }
+        [Test]
+        public void ThrowsAfterDispose() {
+            var context = new ActionContext();
+            context.Dispose();
+            Assert.Throws<ObjectDisposedException>(() => context.OwnLate(new object()));
+            Assert.Throws<ObjectDisposedException>(() => context.Inject(new Target<ActionContext>()));
+        }
+        [Test]
+        public void OwnRejectsNull() {
+            Assert.Throws<ArgumentNullException>(() => new ActionContext().OwnLate(null));
+        }
+        [Test, Timeout(30000)]
+        public void ChildrenCanRunOnManyThreads() {
+            var root = new ActionContext();
+            Parallel.For(0, 20000, i => {
+                var child = new ActionContext(root);
+                child.Inject(new Target<ActionContext>());
+                child.Dispose();
+            });
+            root.Dispose();
         }
     }
 }

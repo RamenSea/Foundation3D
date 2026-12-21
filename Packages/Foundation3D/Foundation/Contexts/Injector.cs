@@ -7,12 +7,12 @@ namespace RamenSea.Foundation.Contexts {
     /// Calls one IInject&lt;TContext&gt; of a target. Reflection runs once for each target type.
     /// </summary>
     internal abstract class Injector {
-        private static readonly ConcurrentDictionary<Type, Injector[]> cache = new();
+        private static readonly ConcurrentDictionary<Type, Injector[]> Cache = new();
 
         public abstract Type contextType { get; }
         public abstract void Inject(IInjectable target, BaseContext context);
 
-        public static Injector[] For(Type targetType) => cache.GetOrAdd(targetType, Create);
+        public static Injector[] For(Type targetType) => Cache.GetOrAdd(targetType, Create);
 
         private static Injector[] Create(Type targetType) {
             var injectors = new List<Injector>();
@@ -23,7 +23,8 @@ namespace RamenSea.Foundation.Contexts {
                 }
             }
             if (injectors.Count == 0) {
-                throw new InvalidOperationException($"{targetType.Name} must implement IInject<TContext>, not IInjectable.");
+                throw new InvalidOperationException(
+                    $"{targetType.Name} must implement IInject<TContext>, not IInjectable.");
             }
             return injectors.ToArray();
         }

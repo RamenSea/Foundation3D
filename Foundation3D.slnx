@@ -17,5 +17,6 @@
     <Project Path="Packages/Foundation3D/Foundation3DTests/Foundation3DTests.gen.csproj" />
   </Folder>
   <Project Path="Assets/Assembly-CSharp.gen.csproj" />
+  <Project Path="Assets/Tests/ProjectTests.gen.csproj" />
   <Project Path="Main.EntryPoint.csproj" />
 </Solution>

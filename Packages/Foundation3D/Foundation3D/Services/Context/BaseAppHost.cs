@@ -9,25 +9,25 @@ namespace RamenSea.Foundation3D.Services.Context {
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.APP_HOST)]
     public abstract class BaseAppHost<TContext>: MonoBehaviour where TContext: BaseContext {
-        internal static TContext Current { get; private set; }
+        internal static TContext current { get; private set; }
 
         private TContext context;
 
         protected abstract TContext Create();
 
         protected static void Boot<THost>() where THost: BaseAppHost<TContext> {
-            if (Current == null) {
+            if (current == null) {
                 new GameObject(typeof(THost).Name).AddComponent<THost>();
             }
         }
 
         protected virtual void Awake() {
-            if (Current != null) {
+            if (current != null) {
                 throw new InvalidOperationException($"{typeof(TContext).Name} is already running.");
             }
             DontDestroyOnLoad(this.gameObject);
             this.context = this.Create();
-            Current = this.context;
+            current = this.context;
         }
         protected virtual void Update() {
             this.context?.Tick(Time.deltaTime);
@@ -36,9 +36,8 @@ namespace RamenSea.Foundation3D.Services.Context {
             if (this.context == null) {
                 return;
             }
-            Current = null;
+            current = null;
             this.context.Dispose();
-            this.context = null;
         }
     }
 }

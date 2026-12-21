@@ -16,6 +16,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     public interface IAddressableRecycler {
         public UniTask<AddressableRecyclerObject> Get();
         public Transform? parentTransform { get; set; }
+        public Spawner? spawner { get; set; }
         public UniTask LoadPrefabAsync();
         public void Recycle(AddressableRecyclerObject obj);
         public void Release();
@@ -28,9 +29,10 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public UniTaskCompletionSource? prefabLoad;
         private AsyncOperationHandle<GameObject> handle;
 
-        private readonly Spawner? spawner;
+        public Spawner? spawner { get; set; }
         private bool scriptIsAddressableRecyclerObject;
-        public AddressableRecycler(AssetReference reference, Transform? parentTransform = null, Spawner? spawner = null) {
+        public AddressableRecycler(AssetReference reference, Transform? parentTransform = null,
+            Spawner? spawner = null) {
             this.spawner = spawner;
             this.parentTransform = parentTransform;
             this.reference = reference;
@@ -135,10 +137,22 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         [SerializeField] protected Transform? defaultTransform;
 
         private Dictionary<string, IAddressableRecycler> indexedRecyclers;
+        private Spawner? _spawner;
         /// <summary>
-        /// Set this in Inject to inject the prefabs that this recycler creates.
+        /// Creates and injects the prefabs. Without it, the recycler does not inject them.
+        /// Set it in the Inject of a subclass, or of a component that uses this recycler.
         /// </summary>
-        public Spawner? spawner { get; set; }
+        public Spawner? spawner {
+            get => this._spawner;
+            set {
+                this._spawner = value;
+                if (this.indexedRecyclers != null) {
+                    foreach (var recycler in this.indexedRecyclers.Values) {
+                        recycler.spawner = value;
+                    }
+                }
+            }
+        }
 
         protected virtual void Awake() {
             this.indexedRecyclers = new();

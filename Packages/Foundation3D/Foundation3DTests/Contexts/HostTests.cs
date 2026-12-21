@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using RamenSea.Foundation.Contexts;
@@ -39,12 +40,36 @@ namespace RamenSea.Foundation3DTests.Contexts {
         }
         public class SceneHost: BaseSceneHost<SceneContext, AppContext> {
             public SceneContext sceneContext => this.context;
-            protected override SceneContext Create(AppContext app) => new(app, this.transform);
+            public View prefabToSpawn;
+            public View spawned;
+            public T Find<T>() where T: Component => this.FindInScene<T>();
+            protected override SceneContext Create(AppContext app) {
+                var context = new SceneContext(app, this.transform);
+                if (this.prefabToSpawn != null) {
+                    this.spawned = context.spawner.Spawn(this.prefabToSpawn, this.transform);
+                }
+                return context;
+            }
+        }
+        public class BadView: MonoBehaviour, IInject<HostTests> {
+            public void Inject(HostTests context) { }
+        }
+        public class KeyedView: MonoBehaviour, IInject<SceneContext>, IKeyedRecyclableObject<int> {
+            public bool wasInjectedBeforeAwake;
+            private SceneContext context;
+            public int recyclerKey => 1;
+            public IKeyedRecycler<int> recycler { get; set; }
+            public void Inject(SceneContext context) => this.context = context;
+            private void Awake() => this.wasInjectedBeforeAwake = this.context != null;
         }
         public class View: RecyclableObject, IInject<SceneContext> {
-            public SceneContext context;
+            [NonSerialized] public SceneContext context;
             public bool wasInjectedBeforeAwake;
-            public void Inject(SceneContext context) => this.context = context;
+            public int injections;
+            public void Inject(SceneContext context) {
+                this.context = context;
+                this.injections++;
+            }
             private void Awake() => this.wasInjectedBeforeAwake = this.context != null;
         }
 
@@ -65,13 +90,15 @@ namespace RamenSea.Foundation3DTests.Contexts {
             yield return null;
         }
         // The objects are inactive until the scene is complete, as in a scene load.
-        private SceneHost CreateScene(out View view) {
+        private SceneHost CreateScene(out View view, bool spawnInCreate = false) {
             this.sceneRoot = new GameObject("Scene");
             this.sceneRoot.SetActive(false);
             var host = this.sceneRoot.AddComponent<SceneHost>();
-            view = new GameObject("View").AddComponent<View>();
-            view.gameObject.SetActive(false);
-            view.transform.SetParent(this.sceneRoot.transform);
+            var viewObject = new GameObject("View");
+            viewObject.SetActive(false);
+            viewObject.transform.SetParent(this.sceneRoot.transform);
+            view = viewObject.AddComponent<View>();
+            host.prefabToSpawn = spawnInCreate ? this.prefab : null;
             // The prefab stays out of the scene that the host injects.
             Object.DontDestroyOnLoad(this.prefab.gameObject);
             this.sceneRoot.SetActive(true);
@@ -156,6 +183,65 @@ namespace RamenSea.Foundation3DTests.Contexts {
 
             var plain = new PrefabRecycler<View>(this.prefab, this.sceneRoot.transform);
             Assert.IsFalse(plain.Get().wasInjectedBeforeAwake);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator KeyedRecyclerUsesSpawner() {
+            AppHost.Boot();
+            var scene = this.CreateScene(out _).sceneContext;
+            var keyedPrefab = new GameObject("KeyedPrefab").AddComponent<KeyedView>();
+            keyedPrefab.transform.SetParent(this.sceneRoot.transform);
+            var prefabs = new Dictionary<int, KeyedView> { [1] = keyedPrefab };
+            var recycler = new KeyedPrefabRecycler<int, KeyedView>(prefabs, this.sceneRoot.transform);
+            Assert.IsFalse(recycler.Get(1).wasInjectedBeforeAwake);
+
+            recycler.spawner = scene.spawner;
+            Assert.IsTrue(recycler.Get(1).wasInjectedBeforeAwake);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator ObjectSpawnedInCreateIsInjectedOnce() {
+            AppHost.Boot();
+            var host = this.CreateScene(out _, true);
+            Assert.AreEqual(1, host.spawned.injections);
+            Assert.IsTrue(host.spawned.wasInjectedBeforeAwake);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator SpawnerThrowsAfterOwnerIsDestroyed() {
+            AppHost.Boot();
+            var spawner = this.CreateScene(out _).sceneContext.spawner;
+            Object.Destroy(this.sceneRoot);
+            yield return null;
+            Assert.Throws<InvalidOperationException>(() => spawner.Spawn(this.prefab));
+        }
+        [UnityTest]
+        public IEnumerator SpawnerNamesTheObjectAndRemovesItAfterAnError() {
+            AppHost.Boot();
+            var spawner = this.CreateScene(out _).sceneContext.spawner;
+            var badPrefab = new GameObject("Bad").AddComponent<BadView>();
+            badPrefab.transform.SetParent(this.sceneRoot.transform);
+            var error = Assert.Throws<InvalidOperationException>(() => spawner.Spawn(badPrefab));
+            StringAssert.Contains("BadView on Bad", error.Message);
+            yield return null;
+            Assert.AreEqual(1, Object.FindObjectsByType<BadView>(FindObjectsInactive.Include).Length);
+        }
+        [UnityTest]
+        public IEnumerator TwoHostsInOneSceneThrow() {
+            AppHost.Boot();
+            this.CreateScene(out _);
+            LogAssert.Expect(LogType.Exception, new Regex("more than one"));
+            this.sceneRoot.AddComponent<SceneHost>();
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator FindInSceneFindsOneInactiveObject() {
+            AppHost.Boot();
+            var host = this.CreateScene(out var view);
+            Assert.AreSame(view, host.Find<View>());
+            Assert.Throws<InvalidOperationException>(() => host.Find<BadView>());
+            view.gameObject.AddComponent<View>();
+            Assert.Throws<InvalidOperationException>(() => host.Find<View>());
             yield return null;
         }
     }

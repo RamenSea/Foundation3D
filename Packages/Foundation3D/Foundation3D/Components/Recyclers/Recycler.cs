@@ -85,13 +85,24 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 }
             }
         }
+        public Spawner? spawner {
+            set {
+                foreach (var key in new List<K>(this.indexedPrefabs.Keys)) {
+                    var p = this.indexedPrefabs[key];
+                    p.spawner = value;
+                    this.indexedPrefabs[key] = p;
+                }
+            }
+        }
         [NotNull] public readonly Dictionary<K, PrefabRecycler<T>> indexedPrefabs;
 
-        public KeyedPrefabRecycler([NotNull] Dictionary<K, T> indexedPrefabs, Transform? parentTransform = null, Spawner? spawner = null) {
+        public KeyedPrefabRecycler([NotNull] Dictionary<K, T> indexedPrefabs, Transform? parentTransform = null,
+            Spawner? spawner = null) {
             this._parentTransform = parentTransform;
             this.indexedPrefabs = new();
             foreach (var keyValuePair in indexedPrefabs) {
-                this.indexedPrefabs[keyValuePair.Key] = new PrefabRecycler<T>(keyValuePair.Value, parentTransform, spawner);
+                this.indexedPrefabs[keyValuePair.Key] =
+                    new PrefabRecycler<T>(keyValuePair.Value, parentTransform, spawner);
             }
         }
         public KeyedPrefabRecycler([NotNull] Dictionary<K, PrefabRecycler<T>> indexedPrefabs, Transform? parentTransform = null) {

@@ -534,5 +534,3 @@ test.app
 
 # Hand-written projects that build without Unity
 !DotNet/**/*.csproj
-DotNet/**/bin/
-DotNet/**/obj/
