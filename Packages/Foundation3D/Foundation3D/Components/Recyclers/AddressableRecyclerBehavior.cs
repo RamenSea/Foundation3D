@@ -39,8 +39,15 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public async UniTask<AddressableRecyclerObject> Get() {
             AddressableRecyclerObject o;
             float spawnDelay = 0f;
-            if (this.stack.Count > 0) {
-                o = this.stack.Pop();
+            AddressableRecyclerObject? pooled = null;
+            while (this.stack.Count > 0 && pooled == null) {
+                var candidate = this.stack.Pop();
+                if (candidate != null) {
+                    pooled = candidate;
+                }
+            }
+            if (pooled != null) {
+                o = pooled;
                 o.gameObject.SetActive(true);
             } else {
                 if (this.prefab == null) {
@@ -68,12 +75,28 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 return;
             }
 
-            this.prefabLoad = new UniTaskCompletionSource();
-            this.handle = Addressables.LoadAssetAsync<GameObject>(this.reference);
-            await this.handle.Task;
-            //todo log failures here
-            this.prefab = this.handle.Result.GetComponent<T>();
-            this.prefabLoad.TrySetResult();
+            var load = this.prefabLoad = new UniTaskCompletionSource();
+            try {
+                this.handle = Addressables.LoadAssetAsync<GameObject>(this.reference);
+                await this.handle.Task;
+                if (this.handle.Status != AsyncOperationStatus.Succeeded || this.handle.Result == null) {
+                    throw this.handle.OperationException ?? new BaseFoundationException($"Failed to load addressable {this.reference}");
+                }
+                var component = this.handle.Result.GetComponent<T>();
+                if (component == null) {
+                    throw new BaseFoundationException($"Addressable {this.reference} has no {typeof(T).Name} on its root");
+                }
+                this.prefab = component;
+                load.TrySetResult();
+            } catch (Exception e) {
+                if (this.handle.IsValid()) {
+                    Addressables.Release(this.handle);
+                }
+                this.handle = default;
+                this.prefabLoad = null;
+                load.TrySetException(e);
+                throw;
+            }
         }
         public void Recycle(object o) {
             var castedObj = o as AddressableRecyclerObject;
@@ -84,10 +107,16 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 }
 
                 castedObj = mono.gameObject.GetComponent<AddressableRecyclerObject>();
+                if (castedObj == null) {
+                    throw new BaseFoundationException("Can not recycle this object");
+                }
             }
             this.Recycle(castedObj);
         }
         public void Recycle(AddressableRecyclerObject obj) {
+            if (this.stack.Contains(obj)) {
+                return;
+            }
             obj.gameObject.SetActive(false);
             this.stack.Push(obj);
         }
@@ -134,24 +163,45 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             var o = await r.Get();
             o.recycler = this;
             o.OnGet();
-            return (T) o.script;
+            if (o.script is T typed) {
+                return typed;
+            }
+            var component = o.GetComponent<T>();
+            if (component == null) {
+                throw new BaseFoundationException($"Recycled object for {key.AssetGUID} has no {typeof(T).Name}");
+            }
+            o.script = component;
+            return component;
         }
         public void Recycle(object o) {
-            this.Recycle((AddressableRecyclerObject) o);
+            var aro = o as AddressableRecyclerObject;
+            if (aro == null && o is MonoBehaviour mono) {
+                aro = mono.GetComponent<AddressableRecyclerObject>();
+            }
+            if (aro == null) {
+                throw new BaseFoundationException("Can not recycle this object");
+            }
+            this.Recycle(aro);
         }
         public void Recycle(AddressableRecyclerObject t) {
-            this.OnRecycle(t);
-            IAddressableRecycler? r = this.indexedRecyclers.GetNullable(t.assetReference.AssetGUID);
-            if (r != null) {
-                t.OnRecycle();
-                r.Recycle(t);
+            IAddressableRecycler? r = t.assetReference == null ? null : this.indexedRecyclers.GetNullable(t.assetReference.AssetGUID);
+            if (r == null) {
+                Debug.LogWarning($"{t.name} does not belong to this recycler; deactivating it instead", t);
+                t.gameObject.SetActive(false);
+                return;
             }
+            this.OnRecycle(t);
+            t.OnRecycle();
+            r.Recycle(t);
         }
         protected virtual void OnRecycle(AddressableRecyclerObject t) { }
         protected virtual void Reset() {
             this.defaultTransform = this.transform;
         }
-        private void OnDestroy() {
+        protected virtual void OnDestroy() {
+            if (this.indexedRecyclers == null) {
+                return;
+            }
             foreach (var pair in this.indexedRecyclers) {
                 pair.Value.Release();
             }

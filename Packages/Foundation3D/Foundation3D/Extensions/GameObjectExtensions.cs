@@ -1,6 +1,8 @@
 ﻿#nullable enable
 using RamenSea.Foundation3D.Utility;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace RamenSea.Foundation3D.Extensions {

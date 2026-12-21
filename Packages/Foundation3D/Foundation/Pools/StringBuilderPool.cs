@@ -55,14 +55,20 @@ namespace RamenSea.Foundation.Pools {
         private readonly Stack<StringBuilder> pool = new();
         public StringBuilderScope LocalGet() => new StringBuilderScope(this.LocalGetRaw(), this);
         public StringBuilder LocalGetRaw() {
-            if (this.pool.Count > 0) {
-                return this.pool.Pop();
+            lock (this.pool) {
+                if (this.pool.Count > 0) {
+                    return this.pool.Pop();
+                }
             }
             return new StringBuilder();
         }
         public void Recycle(StringBuilder b) {
             b.Clear();
-            this.pool.Push(b);
+            lock (this.pool) {
+                if (!this.pool.Contains(b)) {
+                    this.pool.Push(b);
+                }
+            }
         }
         
         /**
@@ -80,7 +86,7 @@ namespace RamenSea.Foundation.Pools {
         /// <returns></returns>
         public static StringBuilderScope Get() => GlobalPool.LocalGet();
         public static void GlobalRecycle(StringBuilderScope s) {
-            GlobalPool.Recycle(s.builder);
+            s.Dispose();
         }
         public static void GlobalRecycle(StringBuilder s) {
             GlobalPool.Recycle(s);

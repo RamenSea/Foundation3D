@@ -102,6 +102,9 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
 
         public void Remove(string key);
         public void Save();
+        /// <summary>
+        /// Deletes every PlayerPrefs entry, regardless of keyPrefix.
+        /// </summary>
         public void DeleteAll();
     }
 }

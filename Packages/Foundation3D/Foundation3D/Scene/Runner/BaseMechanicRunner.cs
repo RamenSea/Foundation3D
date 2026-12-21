@@ -3,7 +3,9 @@ using NaughtyAttributes;
 using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation3D.Scene.Mechanic;
 using RamenSea.Foundation3D.Services.Context;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace RamenSea.Foundation3D.Scene.Runner {

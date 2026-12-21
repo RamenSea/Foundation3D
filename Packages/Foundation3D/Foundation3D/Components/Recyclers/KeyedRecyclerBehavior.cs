@@ -11,7 +11,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         protected KeyedPrefabRecycler<K, T> prefabRecycler;
 
         protected virtual void Awake() {
-            this.prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(), this.transform);
+            this.prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(), this.parentTransform != null ? this.parentTransform : this.transform);
         }
         protected virtual Dictionary<K, T> GetIndexedPrefabs() {
             var d = new Dictionary<K, T>();

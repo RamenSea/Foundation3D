@@ -17,7 +17,7 @@ namespace RamenSea.Foundation3D.Extensions {
             t.SetPositionAndRotation(copy.position, copy.rotation);
         }
         public static void SetLocalPositionAndRotation(this Transform t, Transform copy) {
-            t.SetLocalPositionAndRotation(copy.position, copy.rotation);
+            t.SetLocalPositionAndRotation(copy.localPosition, copy.localRotation);
         }
     }
 }

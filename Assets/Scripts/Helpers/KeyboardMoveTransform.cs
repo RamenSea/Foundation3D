@@ -9,15 +9,16 @@ namespace Helpers {
         [SerializeField] private float movePerSecond = 1f;
         
         private void Update() {
-            if (this.moveTransform == null) {
+            var keyboard = Keyboard.current;
+            if (this.moveTransform == null || keyboard == null) {
                 return;
             }
 
 
-            var wIsPressed = Keyboard.current.wKey.isPressed;
-            var aIsPressed = Keyboard.current.aKey.isPressed;
-            var sIsPressed = Keyboard.current.sKey.isPressed;
-            var dIsPressed = Keyboard.current.dKey.isPressed;
+            var wIsPressed = keyboard.wKey.isPressed;
+            var aIsPressed = keyboard.aKey.isPressed;
+            var sIsPressed = keyboard.sKey.isPressed;
+            var dIsPressed = keyboard.dKey.isPressed;
             
             Vector2 moveVector = Vector2.zero;
             if (aIsPressed != dIsPressed) {

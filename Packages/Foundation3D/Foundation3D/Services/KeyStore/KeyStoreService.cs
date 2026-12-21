@@ -71,11 +71,12 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             if (string.IsNullOrEmpty(uuidString)) {
                 return defaultValue;
             }
-            return Guid.Parse(uuidString);
+            return Guid.TryParse(uuidString, out var uuid) ? uuid : defaultValue;
         }
         public string GetString(string key, string defaultValue = null) => PlayerPrefs.GetString(this.GetPrefixedKey(key), defaultValue);
         public void Set(string key, object obj) => this.Set(key, obj, this.defaultAutoSave);
         public void Set(string key, object obj, bool autoSave) {
+            key = this.GetPrefixedKey(key);
             if (obj == null) {
                 PlayerPrefs.DeleteKey(key);
             } else if (obj is bool b) {
@@ -83,11 +84,11 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             } else if (obj is int i) {
                 PlayerPrefs.SetInt(key, i);
             } else if (obj is long l) {
-                PlayerPrefs.SetString(key, l.ToString());
+                PlayerPrefs.SetString(key, l.ToString(System.Globalization.CultureInfo.InvariantCulture));
             } else if (obj is float f) {
                 PlayerPrefs.SetFloat(key, f);
             } else if (obj is double d) {
-                PlayerPrefs.SetString(key, d.ToString());
+                PlayerPrefs.SetString(key, d.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
             } else if (obj is string s) {
                 PlayerPrefs.SetString(key, s);
             } else if (obj is Guid uuid) {

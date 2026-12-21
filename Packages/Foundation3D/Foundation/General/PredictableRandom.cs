@@ -28,6 +28,10 @@ namespace RamenSea.Foundation.General {
              public int[] seedArray;
 
              public void Copy(State other) {
+                 if (other.seedArray == null || other.seedArray.Length != 56) {
+                     throw new ArgumentException("State has no valid seedArray", nameof(other));
+                 }
+                 this.seedArray ??= new int[56];
                  this.iNext = other.iNext;
                  this.iNextP = other.iNextP;
                  other.seedArray.CopyTo(this.seedArray, 0);
@@ -42,7 +46,11 @@ namespace RamenSea.Foundation.General {
 
         private State _state;
         public State state {
-            get => this._state;
+            get => new State {
+                iNext = this._state.iNext,
+                iNextP = this._state.iNextP,
+                seedArray = (int[]) this._state.seedArray.Clone(),
+            };
             set => this._state.Copy(value);
         }
         public PredictableRandom()

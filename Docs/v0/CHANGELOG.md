@@ -1,3 +1,15 @@
+V 0.4.0
+
+- Upgraded base project to Unity 7000.0 (CoreCLR); UniTask, VContainer 1.20.0, NaughtyAttributes 2.1.6
+- Fixed `SerializableUuid` equality (stack overflow) and hash code
+- Fixed player builds failing on unguarded `using UnityEditor`
+- Addressable recycler: failed loads no longer hang, recycling a non-recycler `T` works, `OnDestroy` is overridable
+- Recyclers skip destroyed pooled objects and ignore double recycles
+- KeyStore: `Set` now honours `keyPrefix`; numbers saved with invariant culture; `GetUuid` no longer throws
+- Fixed `HSVColor.FromColor` value, `GetBit(31)`, `PredictableRandom.state` snapshots, `Direction` NaN, `ScaleTo`/`ScaleAspect`, `SetLocalPositionAndRotation(Transform)`
+- `KeyedRecyclerBehavior` uses its serialized parent transform
+- Editor: fixed `SerializableUuid` drawer layout and the Snap To Ground menu path
+
 V 0.3.4
 
 - Updated base project to Unity 6

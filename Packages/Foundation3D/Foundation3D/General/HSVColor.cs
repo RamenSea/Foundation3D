@@ -29,7 +29,7 @@ namespace RamenSea.Foundation3D.General {
             return new HSVColor() {
                 hue = h,
                 saturation = s,
-                value = s,
+                value = v,
                 hdr = false, // should this be default off?
             };
         }

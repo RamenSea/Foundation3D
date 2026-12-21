@@ -37,7 +37,7 @@ namespace RamenSea.Foundation3D.Extensions {
         public static float ScaleAspect(this Vector2 vec, Vector2 container, ScalingMode scaleMode) {
             switch (scaleMode) {
                 case ScalingMode.None:
-                    return vec.AspectRatio();
+                    return 1f;
                 case ScalingMode.AspectFill:
                     return vec.AspectFill(container);
                 case ScalingMode.AspectFit:
@@ -52,7 +52,7 @@ namespace RamenSea.Foundation3D.Extensions {
                 case ScalingMode.None:
                     return vec;
                 case ScalingMode.Fill:
-                    return container / vec;
+                    return container;
                 case ScalingMode.AspectFill:
                 case ScalingMode.AspectFit:
                     var a = vec.ScaleAspect(container, scaleMode);
@@ -98,8 +98,7 @@ namespace RamenSea.Foundation3D.Extensions {
         }
 
         public static Vector2 Direction(this Vector2 vec2, Vector2 target) {
-            var heading = target - vec2;
-            return heading / heading.magnitude;
+            return (target - vec2).normalized;
         }
 
         public static float Distance(this Vector2 vec2, Vector2 target) {

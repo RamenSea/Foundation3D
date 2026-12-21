@@ -26,28 +26,27 @@ namespace RamenSea.Foundation3DEditor.Components {
             string stringUuid = uuid.ToString();
 
 
-            if (GUI.Button(position, "Random")) {
+            const float buttonWidth = 64f;
+            var buttonRect = new Rect(position.x, position.y, buttonWidth, position.height);
+            var fieldRect = new Rect(position.x + buttonWidth + 4f, position.y, position.width - buttonWidth - 4f, position.height);
+
+            if (GUI.Button(buttonRect, "Random")) {
                 stringUuid = Guid.NewGuid().ToString();
                 shouldSave = true;
             }
-            
-            string updated = EditorGUILayout.TextField(stringUuid);
+
+            string updated = EditorGUI.DelayedTextField(fieldRect, stringUuid);
             if (shouldSave == false && stringUuid != updated) {
                 shouldSave = true;
                 stringUuid = updated;
             }
 
-            if (shouldSave) {
-                try {
-                    uuid = Guid.Parse(stringUuid);
-                    uuid.GetULong(out ulong lowBytes, out ulong highBytes);
-                    serializedLowBytes.ulongValue = lowBytes;
-                    serializedHighBytes.ulongValue = highBytes;
-                } catch (Exception e) {
-                    Debug.LogError(e);
-                }
+            if (shouldSave && Guid.TryParse(stringUuid, out uuid)) {
+                uuid.GetULong(out ulong lowBytes, out ulong highBytes);
+                serializedLowBytes.ulongValue = lowBytes;
+                serializedHighBytes.ulongValue = highBytes;
             }
-            
+
             EditorGUI.EndProperty();
         }
     }

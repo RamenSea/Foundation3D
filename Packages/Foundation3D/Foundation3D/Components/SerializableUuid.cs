@@ -38,23 +38,18 @@ namespace RamenSea.Foundation3D.Components {
             this.uuid.GetULong(out this.lowBytes, out this.highBytes);
         }
 
-        public bool Equals(SerializableUuid other) => other != null && this.uuid.Equals(other.uuid);
+        public bool Equals(SerializableUuid other) => other is not null && this.uuid.Equals(other.uuid);
         public override bool Equals(object obj) => obj is SerializableUuid guid && this.uuid.Equals(guid.uuid);
 
-        public override int GetHashCode() {
-            unchecked {
-                var hash = this.lowBytes.GetHashCode();
-                return hash * 486187739 + this.highBytes.GetHashCode();
-            }
-        }
+        public override int GetHashCode() => this.uuid.GetHashCode();
 
         public override string ToString() => this.uuid.ToString();
 
         public static bool operator ==(SerializableUuid lft, SerializableUuid rgt) =>
-            rgt != null && lft != null && lft.uuid == rgt.uuid;
+            ReferenceEquals(lft, rgt) || (lft is not null && rgt is not null && lft.uuid == rgt.uuid);
 
         public static bool operator !=(SerializableUuid lft, SerializableUuid rgt) =>
-            rgt != null && lft != null && lft.uuid != rgt.uuid;
+            !(lft == rgt);
 
         public static implicit operator SerializableUuid(Guid uuid) => new(uuid);
         public static implicit operator Guid(SerializableUuid serializable) => serializable.uuid;

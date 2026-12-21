@@ -30,20 +30,23 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             this.stack = new();
         }
         public T Get() {
-            T t;
-            if (this.stack.Count > 0) {
-                t = this.stack.Pop();
-                t.gameObject.SetActive(true);
-            } else {
-                t = this.prefab.Instantiate(this.parentTransform);
+            while (this.stack.Count > 0) {
+                var pooled = this.stack.Pop();
+                if (pooled != null) {
+                    pooled.gameObject.SetActive(true);
+                    return pooled;
+                }
             }
 
-            return t;
+            return this.prefab.Instantiate(this.parentTransform);
         }
         public void Recycle(object o) {
             this.Recycle((T) o);
         }
         public void Recycle(T t) {
+            if (this.stack.Contains(t)) {
+                return;
+            }
             t.gameObject.SetActive(false);
             this.stack.Push(t);
         }

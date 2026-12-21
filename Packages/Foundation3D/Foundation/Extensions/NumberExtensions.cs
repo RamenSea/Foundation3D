@@ -44,7 +44,7 @@ namespace RamenSea.Foundation.Extensions {
         public static uint ToUInt(this int i) => (uint) i;
         public static ulong ToULong(this int i) => (ulong) i;
         public static bool GetBit(this int i, int rightPosition) {
-            return (i & (1 << rightPosition)) >= 1;
+            return (i & (1 << rightPosition)) != 0;
         }
 
         public static int SetBit(this int i, int rightPosition, bool value) {
