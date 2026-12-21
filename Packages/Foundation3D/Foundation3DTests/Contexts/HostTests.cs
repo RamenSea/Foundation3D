@@ -53,7 +53,15 @@ namespace RamenSea.Foundation3DTests.Contexts {
         public class AppHost: BaseAppHost<AppContext> {
             public static AppContext last;
             public static void Boot() => Boot<AppHost>();
+            public void AddLate() => this.AddService<AppComponent>();
             protected override AppContext Create() => last = new AppContext(this.AddService<AppComponent>());
+        }
+        public class BadAppHost: BaseAppHost<AppContext> {
+            public static void Boot() => Boot<BadAppHost>();
+            protected override AppContext Create() {
+                this.AddService<BadView>();
+                return new AppContext();
+            }
         }
         public class SceneHost: BaseSceneHost<SceneContext, AppContext> {
             public SceneContext sceneContext => this.context;
@@ -183,6 +191,22 @@ namespace RamenSea.Foundation3DTests.Contexts {
             yield return null;
             yield return null;
             Assert.Greater(app.component.updates, 0);
+        }
+        [UnityTest]
+        public IEnumerator AddServiceThrowsAfterCreate() {
+            AppHost.Boot();
+            var host = Object.FindAnyObjectByType<AppHost>();
+            Assert.Throws<InvalidOperationException>(() => host.AddLate());
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator FailedInjectionStopsTheAppContext() {
+            LogAssert.Expect(LogType.Exception, new Regex("BadView on BadView"));
+            BadAppHost.Boot();
+            LogAssert.Expect(LogType.Exception, new Regex("AppContext is not running"));
+            this.CreateScene(out _);
+            Object.Destroy(Object.FindAnyObjectByType<BadAppHost>().gameObject);
+            yield return null;
         }
         [UnityTest]
         public IEnumerator AppServicesSpanScenes() {

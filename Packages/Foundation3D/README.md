@@ -115,11 +115,24 @@ recycler: `this.recycler.spawner = context.spawner`.
 
 The object of the app host stays when a scene unloads, so each service in `GameContext` is available in all scenes.
 
-Such a service can be a component. Add it with `AddService` in the app host. For a prefab, use
-`Instantiate(prefab, this.services)`. The host injects the component before its `Awake`. Give the context an interface,
-so that a server can use the context without the component:
+Such a service can be a component. Add it with `AddService` in `Create` of the app host. The host injects the component
+before its `Awake`. Give the context an interface, so that a server can pass its own `IMusicPlayer`:
 
 ```csharp
+using RamenSea.Foundation.Contexts;
+using RamenSea.Foundation3D.Services.Context;
+using UnityEngine;
+
+public class GameContext: BaseContext {
+    public SaveService save { get; }
+    public IMusicPlayer music { get; }
+
+    public GameContext(IMusicPlayer music) {
+        this.save = this.Own(new SaveService());
+        this.music = music;
+    }
+}
+
 public class MusicPlayer: MonoBehaviour, IMusicPlayer, IInject<GameContext> {
     private SaveService save;
 
@@ -132,17 +145,24 @@ public class GameHost: BaseAppHost<GameContext> {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void OnLoad() => Boot<GameHost>();
 
-    // The constructor of GameContext takes an IMusicPlayer and exposes it as a property.
     protected override GameContext Create() => new(this.AddService<MusicPlayer>());
 }
 ```
 
-Unity updates and destroys a component, so do not give it to `Own`.
+- Unity updates and destroys a component, so do not give it to `Own`.
+- Do not call the component in the constructor of a context, because its `Inject` and `Awake` run later.
+- Do not use other services in the `OnDisable` or `OnDestroy` of the component, because they can be disposed already.
+- For a prefab, use `Instantiate(Resources.Load<MusicPlayer>("MusicPlayer"), this.services)` in `Create`. Do not use a
+  serialized field on the app host. `Boot` makes the host in code, so the field is null.
 
 If a service must live for some scenes only, such as a match with three levels, let a service in `GameContext` keep the
 context of the match:
 
 ```csharp
+using System;
+using RamenSea.Foundation.Contexts;
+using RamenSea.Foundation3D.Services.Context;
+
 public class MatchService: ITickable {
     public MatchContext current { get; private set; }
 
@@ -161,7 +181,8 @@ public class LevelContext: BaseContext {
 }
 
 public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
-    protected override LevelContext Create(GameContext app) => new(app.matches.current);
+    protected override LevelContext Create(GameContext app) =>
+        new(app.matches.current ?? throw new InvalidOperationException("Call Begin before a level loads."));
 }
 ```
 

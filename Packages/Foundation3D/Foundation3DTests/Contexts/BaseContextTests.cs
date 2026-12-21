@@ -141,9 +141,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             match2.Tick(0.1f);
             Assert.AreEqual("tick match2", game.log[^1]);
         }
-        // The guide shows this pattern for a match that is longer than a scene.
         [Test]
-        public void ContextInServiceSpansChildContexts() {
+        public void ParentSpansChildContexts() {
             var game = new GameContext();
             var match = new MatchContext(game);
             for (var i = 0; i < 2; i++) {

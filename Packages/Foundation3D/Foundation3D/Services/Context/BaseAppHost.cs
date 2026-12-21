@@ -6,6 +6,8 @@ namespace RamenSea.Foundation3D.Services.Context {
     /// <summary>
     /// Runs the application context in Unity. It stays alive through scene loads.
     /// Call Boot from a RuntimeInitializeOnLoadMethod with BeforeSceneLoad.
+    /// When the application stops, the context can be disposed before the OnDisable and OnDestroy of the component
+    /// services. Do not use other services there.
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.APP_HOST)]
     public abstract class BaseAppHost<TContext>: MonoBehaviour where TContext: BaseContext {
@@ -25,7 +27,13 @@ namespace RamenSea.Foundation3D.Services.Context {
         /// </summary>
         protected abstract TContext Create();
 
+        /// <summary>
+        /// Makes a service that is a component. Call it only in Create.
+        /// </summary>
         protected T AddService<T>() where T: Component {
+            if (this.services.gameObject.activeSelf) {
+                throw new InvalidOperationException("Call AddService only in Create.");
+            }
             var go = new GameObject(typeof(T).Name);
             go.transform.SetParent(this.services, false);
             return go.AddComponent<T>();
@@ -47,8 +55,8 @@ namespace RamenSea.Foundation3D.Services.Context {
             this.services.SetParent(this.transform, false);
 
             this.context = this.Create();
-            current = this.context;
             this.context.InjectGameObject(this.services.gameObject);
+            current = this.context;
             this.services.gameObject.SetActive(true);
         }
         protected virtual void Update() {
@@ -64,7 +72,9 @@ namespace RamenSea.Foundation3D.Services.Context {
             if (this.context == null) {
                 return;
             }
-            current = null;
+            if (current == this.context) {
+                current = null;
+            }
             this.context.Dispose();
         }
     }
