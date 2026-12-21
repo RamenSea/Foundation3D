@@ -120,8 +120,10 @@ before its `Awake`. Give the context an interface, so that a server can pass its
 
 ```csharp
 using RamenSea.Foundation.Contexts;
-using RamenSea.Foundation3D.Services.Context;
-using UnityEngine;
+
+public interface IMusicPlayer {
+    void Play(string song);
+}
 
 public class GameContext: BaseContext {
     public SaveService save { get; }
@@ -132,12 +134,21 @@ public class GameContext: BaseContext {
         this.music = music;
     }
 }
+```
+
+```csharp
+using RamenSea.Foundation.Contexts;
+using RamenSea.Foundation3D.Services.Context;
+using UnityEngine;
 
 public class MusicPlayer: MonoBehaviour, IMusicPlayer, IInject<GameContext> {
     private SaveService save;
 
     public void Inject(GameContext context) {
         this.save = context.save;
+    }
+    public void Play(string song) {
+        // Play the song.
     }
 }
 
@@ -159,18 +170,17 @@ If a service must live for some scenes only, such as a match with three levels, 
 context of the match:
 
 ```csharp
-using System;
 using RamenSea.Foundation.Contexts;
-using RamenSea.Foundation3D.Services.Context;
 
 public class MatchService: ITickable {
     public MatchContext current { get; private set; }
 
     public void Begin(GameContext game) {
+        this.End();
         this.current = new MatchContext(game);
     }
     public void End() {
-        this.current.Dispose();
+        this.current?.Dispose();
         this.current = null;
     }
     public void Tick(float deltaTime) => this.current?.Tick(deltaTime);
@@ -179,6 +189,11 @@ public class MatchService: ITickable {
 public class LevelContext: BaseContext {
     public LevelContext(MatchContext match): base(match) { }
 }
+```
+
+```csharp
+using System;
+using RamenSea.Foundation3D.Services.Context;
 
 public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
     protected override LevelContext Create(GameContext app) =>
