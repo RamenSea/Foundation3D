@@ -27,7 +27,11 @@ public class MatchContext: BaseContext {
 }
 ```
 
-- `Own` makes the context tick a service that is `ITickable` and dispose a service that is `IDisposable`.
+- `Own` makes the context dispose a service that is `IDisposable`, and update a service that has one of
+  these interfaces:
+  - `ITickable`: `Tick` runs each frame, as `Update`.
+  - `IFixedTickable`: `FixedTick` runs at a fixed rate, as `FixedUpdate`.
+  - `ILateTickable`: `LateTick` runs after all `Tick` calls, as `LateUpdate`.
 - Give a service its dependencies in its constructor.
 - When a context is disposed, it disposes its child contexts first.
 
@@ -72,7 +76,8 @@ public class MatchHost: BaseSceneHost<MatchContext, GameContext> {
 Put each host in its own file. Add `MatchHost` to one object in the scene. Do not add `GameHost` to a scene, because
 `Boot` creates it. `MatchHost` injects each object in its scene before that object's `Awake`.
 
-If a host needs its own `Awake`, `Update` or `OnDestroy`, override the method and call `base`.
+If a host needs its own `Awake`, `Update`, `FixedUpdate`, `LateUpdate` or `OnDestroy`, override the method and
+call `base`.
 
 ### Prefabs
 
@@ -120,6 +125,8 @@ while (isRunning) {
 }
 ```
 
-`Tick` does not tick child contexts. Use one context from one thread. Matches that share a `GameContext` can run on
-different threads, but then the services in `GameContext` must be thread-safe. Stop the match threads before you dispose
-the `GameContext`.
+If a service needs them, also call `FixedTick` at a fixed rate and `LateTick` after `Tick` on all contexts.
+
+`Tick`, `FixedTick` and `LateTick` do not go to child contexts. Use one context from one thread. Matches that share a
+`GameContext` can run on different threads, but then the services in `GameContext` must be thread-safe. Stop the match
+threads before you dispose the `GameContext`.

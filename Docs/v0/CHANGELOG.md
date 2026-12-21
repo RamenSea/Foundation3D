@@ -4,7 +4,8 @@ V 0.5.0
 - Breaking: removed `Composer`, `BaseContextProvider`, `SealedContextProvider` and the VContainer `BaseContext`
 - Breaking: `BaseContext.EXECUTION_ORDER_CONTEXT` and `BaseContextProvider.EXECUTION_ORDER_SCENE_PROVIDER` are now
   `ContextExecutionOrder.APP_HOST` and `ContextExecutionOrder.SCENE_HOST`
-- Added contexts in the `Foundation` assembly: `BaseContext`, `IInject<TContext>`, `ITickable`. They run without Unity
+- Added contexts in the `Foundation` assembly: `BaseContext`, `IInject<TContext>`, `ITickable`, `IFixedTickable`,
+  `ILateTickable`. They run without Unity
 - Added `BaseAppHost`, `BaseSceneHost` and `Spawner` to run contexts in Unity
 - Recyclers can use a `Spawner` to inject the prefabs that they create
 - Added `DotNet/Foundation`, a project file to build `Foundation` without Unity

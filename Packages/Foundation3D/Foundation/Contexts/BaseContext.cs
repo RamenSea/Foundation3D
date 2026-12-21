@@ -7,7 +7,7 @@ namespace RamenSea.Foundation.Contexts {
     /// It needs no Unity code, so the same context can run in a client and in a server.
     /// Use one context from one thread. Contexts that share a parent can run on different threads.
     /// </summary>
-    public abstract class BaseContext: ITickable, IDisposable {
+    public abstract class BaseContext: ITickable, IFixedTickable, ILateTickable, IDisposable {
         private readonly BaseContext parent;
         private readonly List<object> owned = new();
         private readonly List<BaseContext> children = new();
@@ -58,9 +58,23 @@ namespace RamenSea.Foundation.Contexts {
         /// </summary>
         public void Tick(float deltaTime) {
             for (var i = 0; i < this.owned.Count; i++) {
-                if (this.owned[i] is ITickable tickable) {
-                    tickable.Tick(deltaTime);
-                }
+                (this.owned[i] as ITickable)?.Tick(deltaTime);
+            }
+        }
+        /// <summary>
+        /// The same as Tick, for the services that are IFixedTickable. Call it at a fixed rate.
+        /// </summary>
+        public void FixedTick(float deltaTime) {
+            for (var i = 0; i < this.owned.Count; i++) {
+                (this.owned[i] as IFixedTickable)?.FixedTick(deltaTime);
+            }
+        }
+        /// <summary>
+        /// The same as Tick, for the services that are ILateTickable. Call it after Tick on all contexts.
+        /// </summary>
+        public void LateTick(float deltaTime) {
+            for (var i = 0; i < this.owned.Count; i++) {
+                (this.owned[i] as ILateTickable)?.LateTick(deltaTime);
             }
         }
 

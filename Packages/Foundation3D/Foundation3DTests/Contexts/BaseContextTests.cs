@@ -10,7 +10,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
         private interface IHasLog {
             public List<string> log { get; }
         }
-        private class Service: ITickable, IDisposable {
+        private class Service: ITickable, IFixedTickable, ILateTickable, IDisposable {
             private readonly string name;
             private readonly List<string> log;
             public Service(string name, List<string> log) {
@@ -18,6 +18,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 this.log = log;
             }
             public void Tick(float deltaTime) => this.log.Add($"tick {this.name}");
+            public void FixedTick(float deltaTime) => this.log.Add($"fixed {this.name}");
+            public void LateTick(float deltaTime) => this.log.Add($"late {this.name}");
             public void Dispose() => this.log.Add($"dispose {this.name}");
         }
         private class GameContext: BaseContext, IHasLog {
@@ -107,8 +109,11 @@ namespace RamenSea.Foundation3DTests.Contexts {
         [Test]
         public void TicksInOrder() {
             var game = new GameContext();
+            game.FixedTick(0.02f);
             game.Tick(0.1f);
-            CollectionAssert.AreEqual(new[] { "tick a", "tick b" }, game.log);
+            game.LateTick(0.1f);
+            CollectionAssert.AreEqual(
+                new[] { "fixed a", "fixed b", "tick a", "tick b", "late a", "late b" }, game.log);
         }
         [Test]
         public void DisposesInReverseOrderOnce() {

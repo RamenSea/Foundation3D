@@ -32,6 +32,12 @@ namespace RamenSea.Foundation3D.Services.Context {
         protected virtual void Update() {
             this.context?.Tick(Time.deltaTime);
         }
+        protected virtual void FixedUpdate() {
+            this.context?.FixedTick(Time.fixedDeltaTime);
+        }
+        protected virtual void LateUpdate() {
+            this.context?.LateTick(Time.deltaTime);
+        }
         protected virtual void OnDestroy() {
             if (this.context == null) {
                 return;

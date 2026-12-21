@@ -13,10 +13,14 @@ using Object = UnityEngine.Object;
 namespace RamenSea.Foundation3DTests.Contexts {
     // These tests need play mode, because Unity calls Awake only in play mode.
     public class HostTests {
-        public class Counter: ITickable, IDisposable {
+        public class Counter: ITickable, IFixedTickable, ILateTickable, IDisposable {
             public int ticks;
+            public int fixedTicks;
+            public int lateTicks;
             public int disposes;
             public void Tick(float deltaTime) => this.ticks++;
+            public void FixedTick(float deltaTime) => this.fixedTicks++;
+            public void LateTick(float deltaTime) => this.lateTicks++;
             public void Dispose() => this.disposes++;
         }
         public class AppContext: BaseContext {
@@ -122,10 +126,14 @@ namespace RamenSea.Foundation3DTests.Contexts {
             AppHost.Boot();
             var app = AppHost.last;
             var scene = this.CreateScene(out _).sceneContext;
+            yield return new WaitForFixedUpdate();
             yield return null;
             yield return null;
-            Assert.Greater(app.counter.ticks, 0);
-            Assert.Greater(scene.counter.ticks, 0);
+            foreach (var counter in new[] { app.counter, scene.counter }) {
+                Assert.Greater(counter.ticks, 0);
+                Assert.Greater(counter.fixedTicks, 0);
+                Assert.Greater(counter.lateTicks, 0);
+            }
 
             Object.Destroy(this.sceneRoot);
             yield return null;
