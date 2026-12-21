@@ -8,8 +8,8 @@
   "keywords": ["tool"],
   "category": "Tool",
   "dependencies": {
-    "com.cysharp.unitask": "^2.2.5",
-    "com.dbrizov.naughtyattributes": "^2.1.4",
-    "jp.hadashikick.vcontainer": "^1.13.2"
+    "com.cysharp.unitask": "^2.5.11",
+    "com.dbrizov.naughtyattributes": "^2.1.6",
+    "jp.hadashikick.vcontainer": "^1.20.0"
   }
 }

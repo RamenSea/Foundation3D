@@ -9,7 +9,6 @@ namespace RamenSea.Foundation3D.Services.Context {
 
         protected override void Awake() {
             DontDestroyOnLoad(this.gameObject);
-            this.IsRoot = true;
             base.Awake();
         }
         protected override void Configure(IContainerBuilder builder) {

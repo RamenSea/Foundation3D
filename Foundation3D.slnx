@@ -1,0 +1,21 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Analysis" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="StandaloneOSX+Analysis" />
+    <BuildType Name="StandaloneOSX+Checked" />
+    <BuildType Name="StandaloneOSX+Debug" />
+    <BuildType Name="StandaloneOSX+Instrumented" />
+    <BuildType Name="StandaloneOSX+Release" />
+    <BuildType Name="StandaloneOSX+Tests" />
+  </Configurations>
+  <Folder Name="/Packages/">
+    <Project Path="Packages/Foundation3D/Foundation/Foundation.gen.csproj" />
+    <Project Path="Packages/Foundation3D/Foundation3D/Foundation3D.gen.csproj" />
+    <Project Path="Packages/Foundation3D/Foundation3DEditor/Foundation3DEditor.gen.csproj" />
+    <Project Path="Packages/Foundation3D/Foundation3DTests/Foundation3DTests.gen.csproj" />
+  </Folder>
+  <Project Path="Assets/Assembly-CSharp.gen.csproj" />
+  <Project Path="Main.EntryPoint.csproj" />
+</Solution>

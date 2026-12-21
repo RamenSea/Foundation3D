@@ -9,7 +9,7 @@ namespace RamenSea.Foundation3D.Scene.Mechanic {
         
         public virtual int CompareTo(BaseMechanicBehavior other) {
             if (other.sortValue == this.sortValue) {
-                return this.gameObject.GetInstanceID().CompareTo(other.gameObject.GetInstanceID());
+                return this.gameObject.GetEntityId().CompareTo(other.gameObject.GetEntityId());
             }
             return this.sortValue.CompareTo(other.sortValue);
         }
