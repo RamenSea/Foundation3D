@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using JetBrains.Annotations;
 using RamenSea.Foundation3D.Extensions;
+using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
 
 ///
@@ -23,10 +24,12 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public Transform? parentTransform;
         public T prefab;
         public Stack<T> stack;
+        public Spawner? spawner;
 
-        public PrefabRecycler(T prefab, Transform? parentTransform = null) {
+        public PrefabRecycler(T prefab, Transform? parentTransform = null, Spawner? spawner = null) {
             this.prefab = prefab;
             this.parentTransform = parentTransform;
+            this.spawner = spawner;
             this.stack = new();
         }
         public T Get() {
@@ -38,6 +41,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 }
             }
 
+            if (this.spawner != null) {
+                return this.spawner.Spawn(this.prefab, this.parentTransform);
+            }
             return this.prefab.Instantiate(this.parentTransform);
         }
         public void Recycle(object o) {
@@ -81,11 +87,11 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         }
         [NotNull] public readonly Dictionary<K, PrefabRecycler<T>> indexedPrefabs;
 
-        public KeyedPrefabRecycler([NotNull] Dictionary<K, T> indexedPrefabs, Transform? parentTransform = null) {
+        public KeyedPrefabRecycler([NotNull] Dictionary<K, T> indexedPrefabs, Transform? parentTransform = null, Spawner? spawner = null) {
             this._parentTransform = parentTransform;
             this.indexedPrefabs = new();
             foreach (var keyValuePair in indexedPrefabs) {
-                this.indexedPrefabs[keyValuePair.Key] = new PrefabRecycler<T>(keyValuePair.Value, parentTransform);
+                this.indexedPrefabs[keyValuePair.Key] = new PrefabRecycler<T>(keyValuePair.Value, parentTransform, spawner);
             }
         }
         public KeyedPrefabRecycler([NotNull] Dictionary<K, PrefabRecycler<T>> indexedPrefabs, Transform? parentTransform = null) {

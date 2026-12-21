@@ -1,4 +1,5 @@
 using System;
+using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
@@ -10,9 +11,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         [SerializeField] protected T prefab;
         [SerializeField] protected Transform parentingTransform;
         protected PrefabRecycler<T> prefabRecycler;
+        /// <summary>
+        /// Set this in Inject to inject the prefabs that this recycler creates.
+        /// </summary>
+        public Spawner spawner { get; set; }
 
         protected virtual void Awake() {
-            this.prefabRecycler = new PrefabRecycler<T>(this.prefab, this.parentingTransform);
+            this.prefabRecycler = new PrefabRecycler<T>(this.prefab, this.parentingTransform, this.spawner);
         }
         public T Get() {
             var t = this.prefabRecycler.Get();

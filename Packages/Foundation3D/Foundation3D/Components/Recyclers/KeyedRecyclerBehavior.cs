@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NaughtyAttributes;
+using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
@@ -9,9 +10,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         [SerializeField] private string prefabResourceFolder = "";
 
         protected KeyedPrefabRecycler<K, T> prefabRecycler;
+        /// <summary>
+        /// Set this in Inject to inject the prefabs that this recycler creates.
+        /// </summary>
+        public Spawner spawner { get; set; }
 
         protected virtual void Awake() {
-            this.prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(), this.parentTransform != null ? this.parentTransform : this.transform);
+            this.prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(), this.parentTransform != null ? this.parentTransform : this.transform, this.spawner);
         }
         protected virtual Dictionary<K, T> GetIndexedPrefabs() {
             var d = new Dictionary<K, T>();

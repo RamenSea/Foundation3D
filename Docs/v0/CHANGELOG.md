@@ -1,3 +1,12 @@
+V 0.5.0
+
+- Breaking: removed VContainer. A project that uses it must add it to its own manifest
+- Breaking: removed `Composer`, `BaseContextProvider`, `SealedContextProvider` and the VContainer `BaseContext`
+- Added contexts in the `Foundation` assembly: `BaseContext`, `IInject<TContext>`, `ITickable`. They run without Unity
+- Added `BaseAppHost`, `BaseSceneHost` and `Spawner` to run contexts in Unity
+- Recyclers can use a `Spawner` to inject the prefabs that they create
+- Added `DotNet/Foundation`, a project file to build `Foundation` without Unity
+
 V 0.4.0
 
 - Upgraded base project to Unity 7000.0 (CoreCLR); UniTask, VContainer 1.20.0, NaughtyAttributes 2.1.6

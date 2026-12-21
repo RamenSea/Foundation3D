@@ -5,7 +5,7 @@ ago.
 
 Not everything is here and its a WIP right now.
 
-Foundation's current version is: `0.4.0`
+Foundation's current version is: `0.5.0`
 
 ## Installation:
 
@@ -13,10 +13,38 @@ Add to your "package.json" file
 
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "com.dbrizov.naughtyattributes": "https://github.com/dbrizov/NaughtyAttributes.git#upm",
-    "jp.hadashikick.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.20.0",
-    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.4.0",
+    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.5.0",
     "com.unity.addressables": "1.21.14",
 
+
+## Contexts:
+
+A context is a plain C# class that creates services and exposes them as typed properties. It has no Unity code, so a
+server can use the same class.
+
+    public class GameContext: BaseContext {
+        public SaveService save { get; }
+        public GameContext() {
+            this.save = this.Own(new SaveService());
+        }
+    }
+
+An object asks for its context with `IInject`:
+
+    public class ScoreView: MonoBehaviour, IInject<MatchContext> {
+        private ScoreService score;
+        public void Inject(MatchContext context) {
+            this.score = context.score;
+        }
+    }
+
+- In Unity, `BaseAppHost` runs the application context and `BaseSceneHost` runs one context for a scene. The scene host
+  injects each object in its scene before that object's `Awake`. See `Assets/Scripts/Tests/Context`.
+- Use `Spawner` to create prefabs. It injects them before their `Awake`. `Instantiate` does not inject. To use it in a
+  recycler, set the recycler's `spawner` in `Inject`.
+- In a server, call `Tick` and `Dispose` on the context yourself. Reference `DotNet/Foundation/Foundation.csproj`.
+
+Run the tests that do not need Unity: `cd DotNet && dotnet test Foundation.Tests`
 
 Todo:
 

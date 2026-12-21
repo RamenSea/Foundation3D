@@ -12,7 +12,7 @@ namespace RamenSea.Foundation3D.Scene.Runner {
     
     [DefaultExecutionOrder(EXECUTION_ORDER_SCENE_PROVIDER)]
     public class BaseMechanicRunner: MonoBehaviour {
-        public const int EXECUTION_ORDER_SCENE_PROVIDER = BaseContext.EXECUTION_ORDER_CONTEXT + 2;
+        public const int EXECUTION_ORDER_SCENE_PROVIDER = ContextExecutionOrder.AFTER_HOSTS;
         
         [SerializeField] protected BaseMechanicBehavior[] internalMechanics;
         [SerializeField] protected BaseMechanicBehavior[] externalMechanics;

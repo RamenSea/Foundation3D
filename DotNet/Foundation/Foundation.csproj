@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The Foundation assembly without Unity, for servers and tools. The source stays in the Unity package. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <AssemblyName>RamenSea.Foundation</AssemblyName>
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="../../Packages/Foundation3D/Foundation/**/*.cs" LinkBase="Source" />
+    </ItemGroup>
+</Project>

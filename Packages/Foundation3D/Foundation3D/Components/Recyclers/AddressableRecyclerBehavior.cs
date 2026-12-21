@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using RamenSea.Foundation3D.Extensions;
+using RamenSea.Foundation3D.Services.Context;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
 
@@ -27,8 +28,10 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public UniTaskCompletionSource? prefabLoad;
         private AsyncOperationHandle<GameObject> handle;
 
+        private readonly Spawner? spawner;
         private bool scriptIsAddressableRecyclerObject;
-        public AddressableRecycler(AssetReference reference, Transform? parentTransform = null) {
+        public AddressableRecycler(AssetReference reference, Transform? parentTransform = null, Spawner? spawner = null) {
+            this.spawner = spawner;
             this.parentTransform = parentTransform;
             this.reference = reference;
             this.prefab = null;
@@ -55,7 +58,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                     await this.LoadPrefabAsync();
                     spawnDelay = Time.time - loadTime;
                 }
-                var m = this.prefab!.Instantiate(this.parentTransform);
+                var m = this.spawner != null
+                    ? this.spawner.Spawn(this.prefab!, this.parentTransform)
+                    : this.prefab!.Instantiate(this.parentTransform);
                 if (scriptIsAddressableRecyclerObject) {
                     o = (m as AddressableRecyclerObject)!;
                 } else {
@@ -130,6 +135,10 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         [SerializeField] protected Transform? defaultTransform;
 
         private Dictionary<string, IAddressableRecycler> indexedRecyclers;
+        /// <summary>
+        /// Set this in Inject to inject the prefabs that this recycler creates.
+        /// </summary>
+        public Spawner? spawner { get; set; }
 
         protected virtual void Awake() {
             this.indexedRecyclers = new();
@@ -138,7 +147,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public void SetParent<T>(AssetReference key, Transform parent) where T : MonoBehaviour {
             IAddressableRecycler? r = this.indexedRecyclers.GetNullable(key.AssetGUID);
             if (r == null) {
-                r = new AddressableRecycler<T>(key, parent);
+                r = new AddressableRecycler<T>(key, parent, this.spawner);
                 this.indexedRecyclers[key.AssetGUID] = r;
             } else {
                 r.parentTransform = parent;
@@ -148,7 +157,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public UniTask Preload<T>(AssetReference key) where T: MonoBehaviour {
             IAddressableRecycler? r = this.indexedRecyclers.GetNullable(key.AssetGUID);
             if (r == null) {
-                r = new AddressableRecycler<T>(key, this.defaultTransform);
+                r = new AddressableRecycler<T>(key, this.defaultTransform, this.spawner);
                 this.indexedRecyclers[key.AssetGUID] = r;
             }
             return r.LoadPrefabAsync();
@@ -156,7 +165,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public async UniTask<T> Get<T>(AssetReference key) where T: MonoBehaviour {
             IAddressableRecycler? r = this.indexedRecyclers.GetNullable(key.AssetGUID);;
             if (r == null) {
-                r = new AddressableRecycler<T>(key, this.defaultTransform);
+                r = new AddressableRecycler<T>(key, this.defaultTransform, this.spawner);
                 this.indexedRecyclers[key.AssetGUID] = r;
             }
 

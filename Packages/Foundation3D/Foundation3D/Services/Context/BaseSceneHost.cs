@@ -1,0 +1,54 @@
+using System;
+using RamenSea.Foundation.Contexts;
+using UnityEngine;
+
+namespace RamenSea.Foundation3D.Services.Context {
+    /// <summary>
+    /// Runs a context for one scene, and injects each object in that scene before the object's Awake.
+    /// A scene must have only one.
+    /// </summary>
+    [DefaultExecutionOrder(ContextExecutionOrder.SCENE_HOST)]
+    public abstract class BaseSceneHost<TContext, TApp>: MonoBehaviour where TContext: BaseContext where TApp: BaseContext {
+        protected TContext context { private set; get; }
+
+        protected abstract TContext Create(TApp app);
+
+        protected virtual void Awake() {
+            var app = BaseAppHost<TApp>.Current;
+            if (app == null) {
+                throw new InvalidOperationException($"{typeof(TApp).Name} is not running. Call Boot before the scene loads.");
+            }
+
+            this.context = this.Create(app);
+            foreach (var root in this.gameObject.scene.GetRootGameObjects()) {
+                this.context.InjectGameObject(root);
+            }
+        }
+        protected virtual void Update() {
+            this.context?.Tick(Time.deltaTime);
+        }
+        protected virtual void OnDestroy() {
+            this.context?.Dispose();
+            this.context = null;
+        }
+
+        /// <summary>
+        /// Finds the one component of a type in this scene, inactive objects included. Use it only in Create.
+        /// </summary>
+        protected T FindInScene<T>() where T: Component {
+            T found = null;
+            foreach (var root in this.gameObject.scene.GetRootGameObjects()) {
+                foreach (var component in root.GetComponentsInChildren<T>(true)) {
+                    if (found != null) {
+                        throw new InvalidOperationException($"{this.gameObject.scene.name} has more than one {typeof(T).Name}.");
+                    }
+                    found = component;
+                }
+            }
+            if (found == null) {
+                throw new InvalidOperationException($"{this.gameObject.scene.name} has no {typeof(T).Name}.");
+            }
+            return found;
+        }
+    }
+}
