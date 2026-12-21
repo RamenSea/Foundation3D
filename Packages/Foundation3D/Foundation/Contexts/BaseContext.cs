@@ -25,7 +25,8 @@ namespace RamenSea.Foundation.Contexts {
         }
 
         /// <summary>
-        /// The context ticks and disposes each service that it owns.
+        /// The context disposes the service if it is IDisposable,
+        /// and updates it if it is ITickable, IFixedTickable or ILateTickable.
         /// </summary>
         protected T Own<T>(T service) where T: class {
             this.ThrowIfDisposed();
