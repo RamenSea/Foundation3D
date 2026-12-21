@@ -1,17 +1,34 @@
 using System.Collections.Generic;
 using NaughtyAttributes;
+using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
-    public abstract class KeyedRecyclerBehavior<K, T>: MonoBehaviour, ITypedKeyedRecycler<K, T> where T: MonoBehaviour, IKeyedRecyclableObject<K> {
+    public abstract class KeyedRecyclerBehavior<K, T>: MonoBehaviour, ITypedKeyedRecycler<K, T>
+        where T: MonoBehaviour, IKeyedRecyclableObject<K> {
         [SerializeField] protected Transform parentTransform;
         [SerializeField] protected T[] prefabs;
         [SerializeField] private string prefabResourceFolder = "";
 
         protected KeyedPrefabRecycler<K, T> prefabRecycler;
+        private Spawner _spawner;
+        /// <summary>
+        /// Creates and injects the prefabs. Without it, the recycler does not inject them.
+        /// Set it in the Inject of a subclass, or of a component that uses this recycler.
+        /// </summary>
+        public Spawner spawner {
+            get => this._spawner;
+            set {
+                this._spawner = value;
+                if (this.prefabRecycler != null) {
+                    this.prefabRecycler.spawner = value;
+                }
+            }
+        }
 
         protected virtual void Awake() {
-            this.prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(), this.parentTransform != null ? this.parentTransform : this.transform);
+            var parent = this.parentTransform != null ? this.parentTransform : this.transform;
+            this.prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(), parent, this.spawner);
         }
         protected virtual Dictionary<K, T> GetIndexedPrefabs() {
             var d = new Dictionary<K, T>();

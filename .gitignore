@@ -531,3 +531,6 @@ test.app
 
 # Library stuff
 !Packages/Foundation3D
+
+# Hand-written projects that build without Unity
+!DotNet/**/*.csproj

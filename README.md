@@ -5,7 +5,7 @@ ago.
 
 Not everything is here and its a WIP right now.
 
-Foundation's current version is: `0.4.0`
+Foundation's current version is: `0.5.0`
 
 ## Installation:
 
@@ -13,10 +13,16 @@ Add to your "package.json" file
 
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "com.dbrizov.naughtyattributes": "https://github.com/dbrizov/NaughtyAttributes.git#upm",
-    "jp.hadashikick.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer#1.20.0",
-    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.4.0",
+    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.5.0",
     "com.unity.addressables": "1.21.14",
 
+
+## Contexts:
+
+`Foundation` has a small dependency injection system for Unity and for plain C# servers. See the
+[guide](Packages/Foundation3D/README.md).
+
+Run the tests that do not need Unity: `cd DotNet && dotnet test Foundation.Tests`
 
 Todo:
 
@@ -31,6 +37,5 @@ Todo:
 - Backport some of the vector2,3 helper code to C# built in vector class so `Foundation` can utilize it
 - Add and sanitize a few of my common service classes
 - Add documenation explaining stuff
-- finalize a spec for the context to make using it easy in a normal project
 - consider having this rely on DotTween
 - Create deploy script

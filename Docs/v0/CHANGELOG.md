@@ -1,3 +1,17 @@
+V 0.5.0
+
+- Breaking: removed VContainer. A project that uses it must add it to its own manifest
+- Breaking: removed `Composer`, `BaseContextProvider`, `SealedContextProvider` and the VContainer `BaseContext`
+- Breaking: `BaseContext.EXECUTION_ORDER_CONTEXT` and `BaseContextProvider.EXECUTION_ORDER_SCENE_PROVIDER` are now
+  `ContextExecutionOrder.APP_HOST` and `ContextExecutionOrder.SCENE_HOST`
+- Added contexts in the `Foundation` assembly: `BaseContext`, `IInject<TContext>`, `ITickable`, `IFixedTickable`,
+  `ILateTickable`. They run without Unity
+- Added `BaseAppHost`, `BaseSceneHost` and `Spawner` to run contexts in Unity
+- Added `BaseAppHost.AddService` for services that are components and stay in all scenes
+- Recyclers can use a `Spawner` to inject the prefabs that they create
+- Added `DotNet/Foundation`, a project file to build `Foundation` without Unity
+- Added a guide for contexts to the package `README.md`
+
 V 0.4.0
 
 - Upgraded base project to Unity 7000.0 (CoreCLR); UniTask, VContainer 1.20.0, NaughtyAttributes 2.1.6
