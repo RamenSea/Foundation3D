@@ -201,7 +201,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
         }
         [UnityTest]
         public IEnumerator FailedInjectionStopsTheAppContext() {
-            LogAssert.Expect(LogType.Exception, new Regex("BadView on BadView"));
+            LogAssert.Expect(LogType.Exception, new Regex("BadView needs HostTests"));
             BadAppHost.Boot();
             LogAssert.Expect(LogType.Exception, new Regex("AppContext is not running"));
             this.CreateScene(out _);
