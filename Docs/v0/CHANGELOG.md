@@ -7,6 +7,7 @@ V 0.5.0
 - Added contexts in the `Foundation` assembly: `BaseContext`, `IInject<TContext>`, `ITickable`, `IFixedTickable`,
   `ILateTickable`. They run without Unity
 - Added `BaseAppHost`, `BaseSceneHost` and `Spawner` to run contexts in Unity
+- Added `BaseAppHost.AddService` for services that are components and stay in all scenes
 - Recyclers can use a `Spawner` to inject the prefabs that they create
 - Added `DotNet/Foundation`, a project file to build `Foundation` without Unity
 - Added a guide for contexts to the package `README.md`

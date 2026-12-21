@@ -111,6 +111,64 @@ the constructor of a context, because its properties are not all set.
 A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the
 recycler: `this.recycler.spawner = context.spawner`.
 
+### Services that outlive a scene
+
+The object of the app host stays when a scene unloads, so each service in `GameContext` is available in all scenes.
+
+Such a service can be a component. Add it with `AddService` in the app host. For a prefab, use
+`Instantiate(prefab, this.services)`. The host injects the component before its `Awake`. Give the context an interface,
+so that a server can use the context without the component:
+
+```csharp
+public class MusicPlayer: MonoBehaviour, IMusicPlayer, IInject<GameContext> {
+    private SaveService save;
+
+    public void Inject(GameContext context) {
+        this.save = context.save;
+    }
+}
+
+public class GameHost: BaseAppHost<GameContext> {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void OnLoad() => Boot<GameHost>();
+
+    // The constructor of GameContext takes an IMusicPlayer and exposes it as a property.
+    protected override GameContext Create() => new(this.AddService<MusicPlayer>());
+}
+```
+
+Unity updates and destroys a component, so do not give it to `Own`.
+
+If a service must live for some scenes only, such as a match with three levels, let a service in `GameContext` keep the
+context of the match:
+
+```csharp
+public class MatchService: ITickable {
+    public MatchContext current { get; private set; }
+
+    public void Begin(GameContext game) {
+        this.current = new MatchContext(game);
+    }
+    public void End() {
+        this.current.Dispose();
+        this.current = null;
+    }
+    public void Tick(float deltaTime) => this.current?.Tick(deltaTime);
+}
+
+public class LevelContext: BaseContext {
+    public LevelContext(MatchContext match): base(match) { }
+}
+
+public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
+    protected override LevelContext Create(GameContext app) => new(app.matches.current);
+}
+```
+
+`GameContext` makes the service with `this.matches = this.Own(new MatchService())`. Call `Begin` before the first level
+loads and `End` after the last level unloads. If a service in the match needs `FixedTick` or `LateTick`, forward
+them too.
+
 ## 4. Run the contexts in a server
 
 Add the Foundation3D repository as a git submodule and reference `DotNet/Foundation/Foundation.csproj`. Keep the full

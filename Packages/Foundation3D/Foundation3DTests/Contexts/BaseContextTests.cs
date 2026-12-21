@@ -141,6 +141,22 @@ namespace RamenSea.Foundation3DTests.Contexts {
             match2.Tick(0.1f);
             Assert.AreEqual("tick match2", game.log[^1]);
         }
+        // The guide shows this pattern for a match that is longer than a scene.
+        [Test]
+        public void ContextInServiceSpansChildContexts() {
+            var game = new GameContext();
+            var match = new MatchContext(game);
+            for (var i = 0; i < 2; i++) {
+                var level = new ActionContext(match);
+                var target = new TwoContexts();
+                level.Inject(target);
+                Assert.AreSame(match, target.match);
+                level.Dispose();
+            }
+            Assert.IsEmpty(game.log);
+            game.Dispose();
+            CollectionAssert.AreEqual(new[] { "dispose match", "dispose b", "dispose a" }, game.log);
+        }
         [Test]
         public void DisposedContextCannotBeParent() {
             var game = new GameContext();

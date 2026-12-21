@@ -13,7 +13,23 @@ namespace RamenSea.Foundation3D.Services.Context {
 
         private TContext context;
 
+        /// <summary>
+        /// The parent of the services that are components. It is inactive in Create, so that the host can inject the
+        /// components before their Awake.
+        /// </summary>
+        protected Transform services { get; private set; }
+
+        /// <summary>
+        /// Makes the context. For a service that is a component, use AddService, or instantiate its prefab
+        /// below services.
+        /// </summary>
         protected abstract TContext Create();
+
+        protected T AddService<T>() where T: Component {
+            var go = new GameObject(typeof(T).Name);
+            go.transform.SetParent(this.services, false);
+            return go.AddComponent<T>();
+        }
 
         protected static void Boot<THost>() where THost: BaseAppHost<TContext> {
             if (current == null) {
@@ -26,8 +42,14 @@ namespace RamenSea.Foundation3D.Services.Context {
                 throw new InvalidOperationException($"{typeof(TContext).Name} is already running.");
             }
             DontDestroyOnLoad(this.gameObject);
+            this.services = new GameObject("Services").transform;
+            this.services.gameObject.SetActive(false);
+            this.services.SetParent(this.transform, false);
+
             this.context = this.Create();
             current = this.context;
+            this.context.InjectGameObject(this.services.gameObject);
+            this.services.gameObject.SetActive(true);
         }
         protected virtual void Update() {
             this.context?.Tick(Time.deltaTime);

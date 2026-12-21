@@ -7,6 +7,7 @@ using RamenSea.Foundation.Contexts;
 using RamenSea.Foundation3D.Components.Recyclers;
 using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -25,14 +26,26 @@ namespace RamenSea.Foundation3DTests.Contexts {
         }
         public class AppContext: BaseContext {
             public Counter counter { get; }
-            public AppContext() {
+            public AppComponent component { get; }
+            public AppContext(AppComponent component = null) {
                 this.counter = this.Own(new Counter());
+                this.component = component;
             }
+        }
+        public class AppComponent: MonoBehaviour, IInject<AppContext> {
+            [NonSerialized] public AppContext context;
+            public bool wasInjectedBeforeAwake;
+            public int updates;
+            public void Inject(AppContext context) => this.context = context;
+            private void Awake() => this.wasInjectedBeforeAwake = this.context != null;
+            private void Update() => this.updates++;
         }
         public class SceneContext: BaseContext {
             public Counter counter { get; }
             public Spawner spawner { get; }
+            public AppContext app { get; }
             public SceneContext(AppContext app, Transform owner): base(app) {
+                this.app = app;
                 this.counter = this.Own(new Counter());
                 this.spawner = new Spawner(this, owner);
             }
@@ -40,7 +53,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
         public class AppHost: BaseAppHost<AppContext> {
             public static AppContext last;
             public static void Boot() => Boot<AppHost>();
-            protected override AppContext Create() => last = new AppContext();
+            protected override AppContext Create() => last = new AppContext(this.AddService<AppComponent>());
         }
         public class SceneHost: BaseSceneHost<SceneContext, AppContext> {
             public SceneContext sceneContext => this.context;
@@ -160,6 +173,38 @@ namespace RamenSea.Foundation3DTests.Contexts {
             AppHost.Boot();
             Assert.AreEqual(1, Object.FindObjectsByType<AppHost>().Length);
             yield return null;
+        }
+        [UnityTest]
+        public IEnumerator AppHostInjectsComponentServicesBeforeAwake() {
+            AppHost.Boot();
+            var app = AppHost.last;
+            Assert.AreSame(app, app.component.context);
+            Assert.IsTrue(app.component.wasInjectedBeforeAwake);
+            yield return null;
+            yield return null;
+            Assert.Greater(app.component.updates, 0);
+        }
+        [UnityTest]
+        public IEnumerator AppServicesSpanScenes() {
+            AppHost.Boot();
+            var app = AppHost.last;
+            var testScene = SceneManager.GetActiveScene();
+            var contexts = new List<SceneContext>();
+            for (var i = 0; i < 2; i++) {
+                var scene = SceneManager.CreateScene($"Level{i}");
+                SceneManager.SetActiveScene(scene);
+                var context = this.CreateScene(out var view).sceneContext;
+                Assert.AreEqual(scene, view.gameObject.scene);
+                Assert.AreSame(app, view.context.app);
+                contexts.Add(context);
+
+                SceneManager.SetActiveScene(testScene);
+                yield return SceneManager.UnloadSceneAsync(scene);
+                Assert.AreEqual(1, context.counter.disposes);
+                Assert.AreEqual(0, app.counter.disposes);
+                Assert.IsTrue(app.component != null);
+            }
+            Assert.AreNotSame(contexts[0], contexts[1]);
         }
         [UnityTest]
         public IEnumerator SceneHostNeedsAppHost() {
