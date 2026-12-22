@@ -36,6 +36,18 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 this.Own(new Service(name, game.log));
             }
         }
+        // The pattern in the package README for a constructor that can throw.
+        private class FailingContext: BaseContext {
+            public FailingContext(GameContext game): base(game) {
+                try {
+                    this.Own(new Service("failing", game.log));
+                    throw new InvalidOperationException("bad");
+                } catch {
+                    this.Dispose();
+                    throw;
+                }
+            }
+        }
         private class ActionContext: BaseContext {
             private class OnDispose: IDisposable {
                 private readonly Action action;
@@ -193,6 +205,14 @@ namespace RamenSea.Foundation3DTests.Contexts {
             context.Dispose();
             Assert.Throws<ObjectDisposedException>(() => context.OwnLate(new object()));
             Assert.Throws<ObjectDisposedException>(() => context.Inject(new Target<ActionContext>()));
+        }
+        [Test]
+        public void ConstructorCanDisposeItsServicesAfterAnError() {
+            var game = new GameContext();
+            Assert.Throws<InvalidOperationException>(() => new FailingContext(game));
+            CollectionAssert.AreEqual(new[] { "dispose failing" }, game.log);
+            game.Dispose();
+            CollectionAssert.AreEqual(new[] { "dispose failing", "dispose b", "dispose a" }, game.log);
         }
         [Test]
         public void OwnRejectsNull() {

@@ -172,7 +172,7 @@ context of the match:
 ```csharp
 using RamenSea.Foundation.Contexts;
 
-public class MatchService: ITickable {
+public class MatchService: ITickable, IFixedTickable, ILateTickable {
     public MatchContext current { get; private set; }
 
     public void Begin(GameContext game) {
@@ -184,6 +184,8 @@ public class MatchService: ITickable {
         this.current = null;
     }
     public void Tick(float deltaTime) => this.current?.Tick(deltaTime);
+    public void FixedTick(float deltaTime) => this.current?.FixedTick(deltaTime);
+    public void LateTick(float deltaTime) => this.current?.LateTick(deltaTime);
 }
 
 public class LevelContext: BaseContext {
@@ -194,23 +196,32 @@ public class LevelContext: BaseContext {
 ```csharp
 using System;
 using RamenSea.Foundation3D.Services.Context;
+using UnityEngine;
 
 public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
+    [SerializeField, Tooltip("On in the first level only.")] private bool startsMatch;
+
     protected override LevelContext Create(GameContext app) {
+        var starts = this.startsMatch;
 #if UNITY_EDITOR
-        // Makes a match when you press Play in a level scene.
-        if (app.matches.current == null) {
+        // Makes a match when you press Play in a later level.
+        starts |= app.matches.current == null;
+#endif
+        if (starts) {
             app.matches.Begin(app);
         }
-#endif
-        return new(app.matches.current ?? throw new InvalidOperationException("Call Begin before a level loads."));
+        return new(app.matches.current ?? throw new InvalidOperationException("Load the first level first."));
     }
 }
 ```
 
-`GameContext` makes the service with `this.matches = this.Own(new MatchService())`. Call `Begin` before the first level
-loads and `End` after the last level unloads. If a service in the match needs `FixedTick` or `LateTick`, forward
-them too.
+`GameContext` makes the service with `this.matches = this.Own(new MatchService())`.
+
+- Turn on `startsMatch` in the scene of the first level only. If it is off there, a restart keeps the old match with no
+  error.
+- To restart the match, load the first level again. Its host calls `Begin`, which ends the old match.
+- Do not call `Begin` from a button, because the old level still runs in that frame.
+- To leave the match, load the menu. Its host calls `app.matches.End()` in `Create`.
 
 ## 4. Run the contexts in a server
 
@@ -227,6 +238,20 @@ while (isRunning) {
 ```
 
 If a service needs them, also call `FixedTick` at a fixed rate and `LateTick` after `Tick` on all contexts.
+
+If the constructor of a context throws, the services that it already made stay alive until its parent is disposed. A
+server can run for a long time, so dispose them in the constructor:
+
+```csharp
+public MatchContext(GameContext game): base(game) {
+    try {
+        this.score = this.Own(new ScoreService(game.save));
+    } catch {
+        this.Dispose();
+        throw;
+    }
+}
+```
 
 `Tick`, `FixedTick` and `LateTick` do not go to child contexts. Use one context from one thread. Matches that share a
 `GameContext` can run on different threads, but then the services in `GameContext` must be thread-safe. Stop the match
