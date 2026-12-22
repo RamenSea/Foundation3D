@@ -16,12 +16,14 @@ Unreleased
 - `Instantiate` works in edit mode for an object that is not a prefab. It returned null
 - `VariationAudioSource` finds its `AudioSource` in a player build too
 - `EditorGizmo`: the public fields exist in a player build, and a direction gizmo does not write a mesh into the scene
-- Addressable recycler: `Get` is canceled if a recycler that was never active is destroyed during the load
+- Addressable recycler: `Get` and `Preload` are canceled if a recycler that was never active is destroyed during the load
+- Recyclers: a reused UI object is the last sibling, as a new one is, so a list that is filled again has the correct order
 - Snap To Ground lifts an object that is partly below the ground, works with a pivot above the collider, ignores triggers,
-  and keeps the move of a prefab instance
+  and keeps the move of a prefab instance. It also uses the lowest collider, such as the legs of a table, works in Prefab
+  Mode, and moves stacked objects from the lowest to the highest
 - The uuid field in the Inspector has the correct indent, and Random is off when more than one object is selected
 - The agent guide installer does not change an `AGENTS.md` that is not UTF-8
-- The package declares the audio, IMGUI and physics modules that it uses
+- The package declares the audio, IMGUI, JSON and physics modules that it uses
 
 V 0.6.0
 

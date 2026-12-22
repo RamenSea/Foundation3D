@@ -53,6 +53,10 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             if (t.parent != parent) {
                 t.SetParent(parent, false);
             }
+            if (t is RectTransform) {
+                // The order in the hierarchy is the order in a layout group and the draw order.
+                t.SetAsLastSibling();
+            }
             if (t is RectTransform rect && prefab is RectTransform prefabRect) {
                 rect.anchorMin = prefabRect.anchorMin;
                 rect.anchorMax = prefabRect.anchorMax;

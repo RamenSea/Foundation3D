@@ -538,3 +538,12 @@ test.app
 
 # Unity writes this file with the path of its own install
 /NuGet.config
+
+# An Addressables build makes these. The content of the platform folders is ignored above.
+/Assets/AddressableAssetsData/link.xml*
+/Assets/AddressableAssetsData/Android.meta
+/Assets/AddressableAssetsData/iOS.meta
+/Assets/AddressableAssetsData/Linux.meta
+/Assets/AddressableAssetsData/OSX.meta
+/Assets/AddressableAssetsData/WebGL.meta
+/Assets/AddressableAssetsData/Windows.meta

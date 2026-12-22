@@ -1,7 +1,9 @@
 using NUnit.Framework;
 using RamenSea.Foundation3DEditor.Tools.General;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace RamenSea.Foundation3DEditorTests.Tools {
     public class SnapToGroundTests {
@@ -46,6 +48,55 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             child.SetParent(parent, true);
             Snap(parent);
             Assert.AreEqual(GROUND + 0.5f, child.position.y, 0.01f);
+        }
+        [Test]
+        public void PutsTheLegsOfATableOnTheGround() {
+            var table = new GameObject("Table").transform;
+            table.SetParent(this.root.transform);
+            table.position = new Vector3(0, GROUND + 5f, 0);
+            var top = this.Make(PrimitiveType.Cube, table.position);
+            top.localScale = new Vector3(4, 0.2f, 4);
+            top.SetParent(table, true);
+            var leg = this.Make(PrimitiveType.Cube, table.position + new Vector3(1.5f, -1f, 1.5f));
+            leg.localScale = new Vector3(0.2f, 2f, 0.2f);
+            leg.SetParent(table, true);
+            Snap(table);
+            Assert.AreEqual(GROUND + 1f, leg.position.y, 0.01f);
+        }
+        [Test]
+        public void StackedObjectsKeepTheirOrder() {
+            var upper = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 6f, 0));
+            var lower = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
+            Selection.objects = new Object[] { upper.gameObject, lower.gameObject };
+            SnapToGround.Perform();
+            Assert.AreEqual(GROUND + 0.5f, lower.position.y, 0.01f);
+            Assert.AreEqual(GROUND + 1.5f, upper.position.y, 0.01f);
+        }
+        [Test]
+        public void DoesNotMoveAnInactiveObject() {
+            var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
+            cube.gameObject.SetActive(false);
+            Snap(cube);
+            Assert.AreEqual(GROUND + 3f, cube.position.y, 0.01f);
+        }
+        // Prefab Mode uses a preview scene, which has its own physics scene.
+        [Test]
+        public void UsesTheGroundOfItsOwnScene() {
+            var preview = EditorSceneManager.NewPreviewScene();
+            try {
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                SceneManager.MoveGameObjectToScene(ground, preview);
+                SceneManager.MoveGameObjectToScene(cube, preview);
+                // The ground of the open scene is between them.
+                ground.transform.position = new Vector3(0, GROUND - 10.5f, 0);
+                cube.transform.position = new Vector3(0, GROUND + 3f, 0);
+                Snap(cube.transform);
+                Assert.AreEqual(GROUND - 9.5f, cube.transform.position.y, 0.01f);
+            } finally {
+                Selection.objects = new Object[0];
+                EditorSceneManager.ClosePreviewScene(preview);
+            }
         }
         [Test]
         public void IgnoresATrigger() {

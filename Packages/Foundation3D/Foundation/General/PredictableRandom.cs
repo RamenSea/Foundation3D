@@ -63,9 +63,6 @@ namespace RamenSea.Foundation.General {
             this.Reseed(seed);
         }
         public PredictableRandom(State state) {
-            this._state = new State() {
-                seedArray = new int[56],
-            };
             this.state = state;
         }
 

@@ -36,6 +36,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         // The current load, also after it is complete. All callers share it. Release removes it.
         private UniTaskCompletionSource? prefabLoad;
         private AsyncOperationHandle<GameObject> handle;
+        // The component that made this recycler, if any.
+        internal MonoBehaviour? owner;
 
         public AddressableRecycler(AssetReference reference, Transform? parentTransform = null,
             Spawner? spawner = null) {
@@ -98,6 +100,11 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 await operation.Task;
                 if (this.prefabLoad != load) {
                     return; // Release ended this load and released the handle.
+                }
+                if (this.owner is not null && this.owner == null) {
+                    // The owner was never active, so its OnDestroy did not release this recycler.
+                    this.Release();
+                    return;
                 }
                 if (operation.Status != AsyncOperationStatus.Succeeded || operation.Result == null) {
                     throw operation.OperationException ?? new BaseFoundationException($"Failed to load addressable {this.reference}");
@@ -195,7 +202,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             }
             var r = this.indexedRecyclers.GetNullable(key.AssetGUID);
             if (r == null) {
-                r = new AddressableRecycler<T>(key, this.defaultTransform, this.spawner);
+                r = new AddressableRecycler<T>(key, this.defaultTransform, this.spawner) { owner = this };
                 this.indexedRecyclers[key.AssetGUID] = r;
             }
             return r;
@@ -220,12 +227,6 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public async UniTask<T> Get<T>(AssetReference key, CancellationToken cancellationToken = default) where T: MonoBehaviour {
             var r = this.For<T>(key);
             var o = await r.Get(cancellationToken);
-            if (this.isGone) {
-                // This recycler was never active, so its OnDestroy did not cancel the load.
-                Destroy(o.gameObject);
-                r.Release();
-                throw new OperationCanceledException("The recycler is destroyed");
-            }
             var component = o.script as T;
             if (component == null) {
                 component = o.GetComponent<T>();

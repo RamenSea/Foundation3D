@@ -134,7 +134,8 @@ public class BulletRecycler: RecyclerBehavior<Bullet> { }
 ```
 
 - `Get` returns an active object below the parent of the recycler, with the local position, rotation and scale of the
-  prefab. Set a different parent or position after each `Get`. You must reset all other state, usually in `OnEnable`.
+  prefab. A UI object is also the last sibling. Set a different parent or position after each `Get`. You must reset all
+  other state, usually in `OnEnable`.
 - `Awake` and `OnEnable` of a new object run before `Get` sets `recycler`. Do not call `Recycle` there.
 - A second `Recycle` of the same object does nothing.
 - A recycler that is destroyed also destroys the objects in its pool. Objects in use stay only if they are not below the
@@ -198,7 +199,8 @@ public class GameHost: BaseAppHost<GameContext> {
 
 - Unity updates and destroys a component, so do not give it to `Own`.
 - Do not call the component in the constructor of a context, because its `Inject` and `Awake` run later.
-- Do not use other services in the `OnDisable` or `OnDestroy` of the component, because they can be disposed already.
+- In the `OnDisable` or `OnDestroy` of the component, only unsubscribe or unregister from other services, because they can
+  be disposed already. Make the service accept that after its `Dispose`.
 - For a prefab, use `Instantiate(Resources.Load<MusicPlayer>("MusicPlayer"), this.services)` in `Create`. Do not use a
   serialized field on the app host. `Boot` makes the host in code, so the field is null.
 
