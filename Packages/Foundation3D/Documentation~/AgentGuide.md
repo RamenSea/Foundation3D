@@ -11,9 +11,11 @@ can skip `Library`, so open the path directly:
 
 ### Unity rules
 
-If a Unity skill disagrees with this section, follow this section.
+Version: Unity 7 (7000.0).
 
-Version: Unity 7 (7000.0). Before you use a Unity API that is new to the project, check it in the 7000.0 script reference on docs.unity.com.
+Use Unity's official agent skills, such as unity-cli, for how to compile, run tests, use Play mode, edit scenes and assets, and find API pages.
+This section does not repeat them. If you do not have them, ask the user to run `unity skill install <client>`.
+If a Unity skill disagrees with this section, follow this section.
 
 Your job
 - A human tests and designs the game in the Unity Editor.
@@ -27,13 +29,13 @@ Your job
 - At the end, tell the user which scene to open, what to try, where the values are, and each step to do in the Editor.
 
 Check before you finish
-- Compile, then run the tests that your change can affect. Use the Unity CLI, not the screen.
-- If the change affects play, the user wants proof in Play mode, also when a Unity skill says to stop at zero console errors.
-  Play the scene that the user will open and make sure that frames advance. Use the change through real input, not only through a method call.
-  Then read the game state and the new console errors.
-- If the Editor is already in Play mode, that session belongs to the user. Do not change it or stop it.
+- If the change affects play, the user wants proof in Play mode. Do not stop at zero console errors, as the Unity skills say.
+- Play the scene that the user will open. Use the change through real input, not only through a method call.
+  Send key down and key up in separate frames. Then read the game state to make sure that the input arrived.
+- If the change affects the flow of a match, play from the start to the end state. Restart two times and make sure that no old state remains.
+- After a fix, repeat the checks that the fix can affect.
 - Capture a frame only if the change is visual.
-- Tell the user what you ran, what you saw and what you did not check. Do not judge how the game feels.
+- List each thing that the user asked for as seen in play, failed or not checked. Do not judge how the game feels.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
@@ -42,7 +44,6 @@ Work in code
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
-- Do not edit .unity, .prefab or .asset files by hand. Write an Editor script, or tell the user the exact steps.
 - In an Editor script, set serialized fields with SerializedObject and ApplyModifiedProperties, then save the scene or the assets.
   A direct write to a prefab instance in a scene can be lost with no error.
 - Move or rename a file together with its .meta file.
@@ -67,6 +68,8 @@ public class MatchSettingsAsset: ScriptableObject {
 - A service keeps the settings object and reads a field each time it uses the value. Do not copy a value in a constructor.
   Do not keep an item of a settings list, or its index. Find the item in the list each time, by an id field.
   Game code must not write to a settings object. In the Editor, that changes the asset.
+- When you rename a serialized field, keep its saved values. In Unity code, add [FormerlySerializedAs("oldName")]. Shared code cannot use it:
+  add the new field, copy the value in each asset with an Editor script, then remove the old field.
 - Do not put a design value in a constant. Put it in a scene object only if it is for that scene, such as level setup.
   A scene object loses a change from Play mode. An asset keeps it.
 - A value that only the component of one prefab reads can be a [SerializeField] on it, with [Range] or [Min] and a [Tooltip] with the unit.

@@ -1,7 +1,9 @@
 V 0.5.1
 
-- The agent guide tells agents to check a change in Play mode before they finish, and to follow the guide when a Unity
-  skill disagrees with it
+- The agent guide points to Unity's official agent skills and no longer repeats what they cover. The guide wins when they
+  disagree
+- The agent guide tells agents to check a change in Play mode before they finish
+- The agent guide tells agents how to keep saved values when they rename a serialized field
 
 V 0.5.0
 
