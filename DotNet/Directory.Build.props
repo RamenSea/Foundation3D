@@ -1,0 +1,2 @@
+<!-- Stops the search of MSBuild here, so that the settings of a server repository do not apply to this source. -->
+<Project />

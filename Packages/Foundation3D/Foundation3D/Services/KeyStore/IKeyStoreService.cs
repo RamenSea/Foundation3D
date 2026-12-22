@@ -19,8 +19,9 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
     public struct UnityJsonSerializer: IKeyStoreJsonSerializer {
         public bool CanSerialize(Type t) {
             // JsonUtility writes {} for these types, which loses the value.
-            return !(t.IsPrimitive || t.IsEnum || t.IsArray || t == typeof(string) || t == typeof(decimal) ||
-                     t == typeof(DateTime) || t == typeof(DateTimeOffset) || t == typeof(TimeSpan) ||
+            return !(t.IsEnum || t.IsArray || t == typeof(System.Numerics.BigInteger) ||
+                     // Generic structs stay. ValueTuple works, and Nullable is only for reads.
+                     (t.Namespace == "System" && (t.IsClass || !t.IsGenericType)) ||
                      (t.Namespace?.StartsWith("System.Collections") ?? false));
         }
         public string Serialize(object obj, bool prettyPrint = false) {

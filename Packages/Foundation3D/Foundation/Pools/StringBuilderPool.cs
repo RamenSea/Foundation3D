@@ -71,10 +71,10 @@ namespace RamenSea.Foundation.Pools {
             return new StringBuilder();
         }
         public void Recycle(StringBuilder b) {
-            b.Clear();
             if (b.Capacity > MAX_POOLED_CAPACITY) {
                 return;
             }
+            b.Clear();
             lock (this.pool) {
                 if (!this.pool.Contains(b)) {
                     this.pool.Push(b);

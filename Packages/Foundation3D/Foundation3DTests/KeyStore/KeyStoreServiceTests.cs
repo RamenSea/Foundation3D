@@ -47,10 +47,16 @@ namespace RamenSea.Foundation3DTests.KeyStore {
             Assert.AreEqual(3, this.store.GetDeserializedObject<Save>(KEY).level);
         }
         [Test]
+        public void StoresAValueTuple() {
+            this.store.Set(KEY, (1, 2));
+            Assert.AreEqual((1, 2), this.store.GetDeserializedObject<(int, int)>(KEY));
+        }
+        [Test]
         public void TypesThatJsonUtilityLosesThrowAndKeepTheOldValue() {
             this.store.Set(KEY, "old");
             foreach (var value in new object[] {
                          new List<int> { 1 }, new[] { 1 }, new Dictionary<int, int>(), Mode.B, 5u, 5m, DateTime.UtcNow,
+                         new System.Numerics.BigInteger(5), new Version(1, 2), Tuple.Create(1, 2),
                      }) {
                 Assert.Throws<BaseFoundationException>(() => this.store.Set(KEY, value), value.GetType().Name);
             }

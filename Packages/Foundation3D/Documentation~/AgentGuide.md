@@ -52,6 +52,9 @@ Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
 - Put game rules, contexts and settings classes in shared code: plain C# in an assembly definition that references Foundation
   and has noEngineReferences: true. Do not turn that off. For vectors, use System.Numerics and convert in the component.
+- Put Unity code in an assembly definition too, because tests cannot reference Assembly-CSharp. Reference the shared assembly,
+  Foundation, Foundation3D, and each package that it uses, such as NaughtyAttributes.Core. Editor scripts need their own
+  assembly definition, for the Editor platform only.
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
