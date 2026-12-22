@@ -133,6 +133,8 @@ public class Bullet: RecyclableObject {
 public class BulletRecycler: RecyclerBehavior<Bullet> { }
 ```
 
+Put each component in its own file.
+
 - `Get` returns an active object below the parent of the recycler, with the local position, rotation and scale of the
   prefab. A UI object is also the last sibling. Set a different parent or position after each `Get`. You must reset all
   other state, usually in `OnEnable`.

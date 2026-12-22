@@ -97,6 +97,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         [Button("Fetch Prefabs", EButtonEnableMode.Editor)]
         public void EditorFetchPrefabsFromResources() {
             if (this.prefabResourceFolder != null) {
+                UnityEditor.Undo.RecordObject(this, "Fetch Prefabs");
                 this.prefabs = Resources.LoadAll<T>(this.prefabResourceFolder);
             }
         }

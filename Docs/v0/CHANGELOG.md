@@ -2,7 +2,7 @@ Unreleased
 
 - Breaking: removed the empty `ILogger` and `ConsoleLogger`
 - Breaking: with `UnityJsonSerializer`, `Set` of a key store throws for a type that `JsonUtility` can not write, such as a
-  list, an array or an enum. It stored `{}` before and lost the value
+  list, an array, an enum, a `Tuple` or a `BigInteger`. It stored `{}` before and lost the value
 - Breaking: `GetDeserializedObject` of `KeyStoreService` throws if `jsonSerializer` is not set, as `Set` does
 - `KeyStoreService`: `Remove` and `DeleteAll` save when `defaultAutoSave` is on, and `GetString` returns the default, also
   null, for a missing key
@@ -17,12 +17,16 @@ Unreleased
 - `VariationAudioSource` finds its `AudioSource` in a player build too
 - `EditorGizmo`: the public fields exist in a player build, and a direction gizmo does not write a mesh into the scene
 - Addressable recycler: `Get` and `Preload` are canceled if a recycler that was never active is destroyed during the load
+- Recyclers: Fetch Prefabs of a keyed recycler can be undone
 - Recyclers: a reused UI object is the last sibling, as a new one is, so a list that is filled again has the correct order
 - Snap To Ground lifts an object that is partly below the ground, works with a pivot above the collider, ignores triggers,
   and keeps the move of a prefab instance. It also uses the lowest collider, such as the legs of a table, works in Prefab
   Mode, and moves stacked objects from the lowest to the highest
 - The uuid field in the Inspector has the correct indent, and Random is off when more than one object is selected
-- The agent guide installer does not change an `AGENTS.md` that is not UTF-8
+- The agent guide installer does not change an `AGENTS.md` that it can not read without loss, such as a Windows-1252 file
+  with special characters
+- The .NET project ignores the `Directory.Build.props` of a repository that contains it
+- The agent guide tells agents to put Unity code in an assembly definition, so that tests can use it
 - The package declares the audio, IMGUI, JSON and physics modules that it uses
 
 V 0.6.0

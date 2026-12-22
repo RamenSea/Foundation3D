@@ -8,7 +8,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public AssetReference assetReference { internal set; get; }
         public IRecycler recycler { internal set; get; }
         /// <summary>
-        /// The seconds that Get waited for the prefab to load. It is 0 if the prefab was loaded already.
+        /// The seconds of game time (Time.time) that Get waited for the prefab to load. It follows Time.timeScale, so it
+        /// is 0 while the game is paused. It is also 0 if the prefab was loaded already.
         /// </summary>
         public float spawnedDelay { internal set; get; }
         [CanBeNull] internal MonoBehaviour script;
