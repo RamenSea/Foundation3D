@@ -1,4 +1,4 @@
-Unreleased
+V 0.6.0
 
 - The agent guide points to Unity's official agent skills and no longer repeats what they cover. The guide wins when they
   disagree
@@ -25,6 +25,7 @@ Unreleased
 - Addressable recycler: an asset stays loaded while an object that uses it exists, is not released twice, and a failed
   load is reported one time
 - Added a guide for recyclers to the package `README.md`
+- The root `README.md` has the correct install steps, Unity version and Addressables version
 - Fixed the match sample in the package `README.md`: a restart now makes a new match, and `FixedTick` and `LateTick` reach it
 - The package `README.md` shows how to dispose the services of a context when its constructor throws
 - The agent guide tells agents how to restart a match and how to count a cooldown

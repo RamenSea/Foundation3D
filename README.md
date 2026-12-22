@@ -5,16 +5,16 @@ ago.
 
 Not everything is here and its a WIP right now.
 
-Foundation's current version is: `0.5.0`
+Foundation's current version is: `0.6.0`
 
 ## Installation:
 
-Add to your "package.json" file
+The package needs Unity 7000.0 or later. Add these lines to the `dependencies` in `Packages/manifest.json`:
 
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "com.dbrizov.naughtyattributes": "https://github.com/dbrizov/NaughtyAttributes.git#upm",
-    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.5.0",
-    "com.unity.addressables": "1.21.14",
+    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.6.0",
+    "com.unity.addressables": "5.0.0",
 
 
 ## Agent guide:
@@ -41,11 +41,15 @@ package, so an agent loads it only when it needs it.
 `Foundation` has a small dependency injection system for Unity and for plain C# servers. See the
 [guide](Packages/Foundation3D/README.md).
 
-Run the tests that do not need Unity: `cd DotNet && dotnet test Foundation.Tests`
+Run the tests that do not need Unity, with the .NET 10 SDK: `cd DotNet && dotnet test Foundation.Tests`
+
+## Recyclers
+
+`Foundation3D` has recyclers that reuse the instances of prefabs, addressable prefabs included. See the
+[recycler guide](Packages/Foundation3D/README.md#recyclers).
 
 Todo:
 
-- Create a versioning system so projects can be locked to a tag
 - Break out `Foundation` into its own repo so non Unity projects can depend on it
 - Create a Foundation3D.Netcode project to house all the shared netcode i have
 - Create a Foundation2D for the 2D specific code
