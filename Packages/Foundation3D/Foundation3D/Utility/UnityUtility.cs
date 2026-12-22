@@ -3,7 +3,9 @@
 namespace RamenSea.Foundation3D.Utility {
     public static class UnityUtility {
         /// <summary>
-        /// Determines if the referenced object is truly null and not just a destroyed Unity Object (such as a MonoBehavior)
+        /// Determines if the referenced object is truly null and not just a destroyed Unity Object (such as a MonoBehavior).
+        /// In the Editor outside play mode, it also returns true for a destroyed object, because Unity can give an
+        /// unassigned field a placeholder object that is not a true null.
         /// </summary>
         /// <param name="unityObject"></param>
         /// <returns></returns>

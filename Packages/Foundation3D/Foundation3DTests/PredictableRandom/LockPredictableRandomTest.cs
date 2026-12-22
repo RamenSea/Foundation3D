@@ -1,7 +1,5 @@
 using System;
 using NUnit.Framework;
-using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace RamenSea.Foundation3DTests.PredictableRandom {
     /// <summary>
@@ -175,6 +173,32 @@ namespace RamenSea.Foundation3DTests.PredictableRandom {
             foreach (var predictedValue in predictedValues) {
                 Assert.AreEqual(predictedValue, r.Next());
             }
+        }
+        // The values are from System.Random(1) on .NET 10.
+        [Test]
+        public void OtherMethodsAreLockedToValues() {
+            var r = new Foundation.General.PredictableRandom(1);
+            int[] Draw(Func<int> next) {
+                r.Reseed(1);
+                return new[] { next(), next(), next(), next() };
+            }
+            CollectionAssert.AreEqual(new[] { 24, 11, 46, 77 }, Draw(() => r.Next(100)));
+            CollectionAssert.AreEqual(new[] { -26, -39, -4, 27 }, Draw(() => r.Next(-50, 50)));
+            CollectionAssert.AreEqual(new[] { -534011720, -1002897800, 1412011071, 760389091 },
+                Draw(() => r.Next(int.MinValue, int.MaxValue)));
+
+            r.Reseed(1);
+            Assert.AreEqual(0.24866858415709278, r.NextDouble());
+            Assert.AreEqual(0.11074397718102856, r.NextDouble());
+
+            r.Reseed(1);
+            var bytes = new byte[4];
+            r.NextBytes(bytes);
+            CollectionAssert.AreEqual(new byte[] { 70, 208, 134, 130 }, bytes);
+
+            r.Reseed(int.MinValue);
+            Assert.AreEqual(1559595546, r.Next());
+            Assert.AreEqual(1755192844, r.Next());
         }
     }
 }

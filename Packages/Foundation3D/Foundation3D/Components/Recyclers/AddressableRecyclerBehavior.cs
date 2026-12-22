@@ -220,6 +220,12 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public async UniTask<T> Get<T>(AssetReference key, CancellationToken cancellationToken = default) where T: MonoBehaviour {
             var r = this.For<T>(key);
             var o = await r.Get(cancellationToken);
+            if (this.isGone) {
+                // This recycler was never active, so its OnDestroy did not cancel the load.
+                Destroy(o.gameObject);
+                r.Release();
+                throw new OperationCanceledException("The recycler is destroyed");
+            }
             var component = o.script as T;
             if (component == null) {
                 component = o.GetComponent<T>();

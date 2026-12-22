@@ -22,6 +22,9 @@ namespace RamenSea.Foundation.Extensions {
             return collection.Count > 0;
         }
 
+        /// <summary>
+        /// Maps each item and leaves out null results. It does not flatten nested lists. Use LINQ SelectMany for that.
+        /// </summary>
         public static List<TMapTo> FlatMap<TMapTo, TMapFrom>(this List<TMapFrom> array,
                                                              Func<TMapFrom, TMapTo> mapFromTo) {
             var a = new List<TMapTo>();
@@ -33,6 +36,9 @@ namespace RamenSea.Foundation.Extensions {
             return a;
         }
 
+        /// <summary>
+        /// Maps each item and leaves out null results. It does not flatten nested lists. Use LINQ SelectMany for that.
+        /// </summary>
         public static List<TMapTo> FlatMap<TMapTo, TMapFrom>(this TMapFrom[] array,
                                                              Func<TMapFrom, TMapTo> mapFromTo) {
             var a = new List<TMapTo>();

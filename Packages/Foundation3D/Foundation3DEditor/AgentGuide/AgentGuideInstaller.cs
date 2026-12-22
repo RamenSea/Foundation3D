@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -54,7 +55,8 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
 
         private static bool Write(PackageInfo package) {
             var guide = File.ReadAllText(Path.Combine(package.resolvedPath, GUIDE_PATH));
-            var current = File.Exists(agentsPath) ? File.ReadAllText(agentsPath) : "";
+            // Throws if the file is not UTF-8, because a write would destroy its special characters.
+            var current = File.Exists(agentsPath) ? File.ReadAllText(agentsPath, new UTF8Encoding(false, true)) : "";
             var updated = AgentGuideSection.Write(current, guide, package.version);
             if (updated == current) {
                 return false;

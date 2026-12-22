@@ -18,7 +18,10 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
     /// </summary>
     public struct UnityJsonSerializer: IKeyStoreJsonSerializer {
         public bool CanSerialize(Type t) {
-            return true; //todo Unity JSON
+            // JsonUtility writes {} for these types, which loses the value.
+            return !(t.IsPrimitive || t.IsEnum || t.IsArray || t == typeof(string) || t == typeof(decimal) ||
+                     t == typeof(DateTime) || t == typeof(DateTimeOffset) || t == typeof(TimeSpan) ||
+                     (t.Namespace?.StartsWith("System.Collections") ?? false));
         }
         public string Serialize(object obj, bool prettyPrint = false) {
             return JsonUtility.ToJson(obj, prettyPrint: prettyPrint);
@@ -76,6 +79,8 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         /// Set the object to the key store with the key.
         /// Not all primitives are supported, please see the list up top.
         ///
+        /// The type of obj selects the storage, so it must match the getter: use 1f for GetFloat and 5L for GetLong.
+        ///
         /// If a null obj is passed in, the key will be removed from the keystore
         /// </summary>
         /// <param name="key"></param>
@@ -92,6 +97,9 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         public float GetFloat([NotNull] string key, float defaultValue = 0);
         public double GetDouble([NotNull] string key, double defaultValue = 0);
         
+        /// <summary>
+        /// Throws if jsonSerializer is not set.
+        /// </summary>
         [CanBeNull]
         public T GetDeserializedObject<T>([NotNull] string key, T defaultValue = default);
         

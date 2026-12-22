@@ -1,3 +1,28 @@
+Unreleased
+
+- Breaking: removed the empty `ILogger` and `ConsoleLogger`
+- Breaking: with `UnityJsonSerializer`, `Set` of a key store throws for a type that `JsonUtility` can not write, such as a
+  list, an array or an enum. It stored `{}` before and lost the value
+- Breaking: `GetDeserializedObject` of `KeyStoreService` throws if `jsonSerializer` is not set, as `Set` does
+- `KeyStoreService`: `Remove` and `DeleteAll` save when `defaultAutoSave` is on, and `GetString` returns the default, also
+  null, for a missing key
+- `SerializableUuid.Empty` is a new instance each time, so a loaded field can not change it
+- `NextBool(1)` is always true. It was false about one time in 33 million
+- `StringBuilderPool` does not keep a builder with a capacity of more than 1 million chars
+- `StringBuilderScope` has `Append` and `Insert` for `char`, `int` and `char[]`
+- `PredictableRandom.State.Copy` does not write into the array of another copy of the state
+- `AngleRadian` and `AngleDegree` are correct for a vector with a negative zero, such as `-Vector2.up`
+- `HSVColor` keeps an HDR color
+- `Instantiate` works in edit mode for an object that is not a prefab. It returned null
+- `VariationAudioSource` finds its `AudioSource` in a player build too
+- `EditorGizmo`: the public fields exist in a player build, and a direction gizmo does not write a mesh into the scene
+- Addressable recycler: `Get` is canceled if a recycler that was never active is destroyed during the load
+- Snap To Ground lifts an object that is partly below the ground, works with a pivot above the collider, ignores triggers,
+  and keeps the move of a prefab instance
+- The uuid field in the Inspector has the correct indent, and Random is off when more than one object is selected
+- The agent guide installer does not change an `AGENTS.md` that is not UTF-8
+- The package declares the audio, IMGUI and physics modules that it uses
+
 V 0.6.0
 
 - The agent guide points to Unity's official agent skills and no longer repeats what they cover. The guide wins when they

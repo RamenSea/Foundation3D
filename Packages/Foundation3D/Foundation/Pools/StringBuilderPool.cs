@@ -19,9 +19,15 @@ namespace RamenSea.Foundation.Pools {
         public int Length => this.builder.Length; //break convention here to match StringBuilder's api
         public StringBuilder Append(string value) => this.builder.Append(value);
         public StringBuilder Append(object value) => this.builder.Append(value);
+        public StringBuilder Append(char value) => this.builder.Append(value);
+        public StringBuilder Append(int value) => this.builder.Append(value);
+        public StringBuilder Append(char[] value) => this.builder.Append(value);
 
         public StringBuilder Insert(int index, string value) => this.builder.Insert(index, value);
         public StringBuilder Insert(int index, object value) => this.builder.Insert(index, value);
+        public StringBuilder Insert(int index, char value) => this.builder.Insert(index, value);
+        public StringBuilder Insert(int index, int value) => this.builder.Insert(index, value);
+        public StringBuilder Insert(int index, char[] value) => this.builder.Insert(index, value);
         
         public override string ToString() => this.builder.ToString();
         public override int GetHashCode() => this.builder.GetHashCode();
@@ -52,6 +58,8 @@ namespace RamenSea.Foundation.Pools {
     /// string s = sb.ToString();
     /// </example>
     public class StringBuilderPool {
+        // In chars. Clear keeps the capacity, so a larger builder in the pool would hold its memory forever.
+        private const int MAX_POOLED_CAPACITY = 1024 * 1024;
         private readonly Stack<StringBuilder> pool = new();
         public StringBuilderScope LocalGet() => new StringBuilderScope(this.LocalGetRaw(), this);
         public StringBuilder LocalGetRaw() {
@@ -64,6 +72,9 @@ namespace RamenSea.Foundation.Pools {
         }
         public void Recycle(StringBuilder b) {
             b.Clear();
+            if (b.Capacity > MAX_POOLED_CAPACITY) {
+                return;
+            }
             lock (this.pool) {
                 if (!this.pool.Contains(b)) {
                     this.pool.Push(b);

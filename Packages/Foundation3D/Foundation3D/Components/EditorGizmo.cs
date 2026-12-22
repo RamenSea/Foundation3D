@@ -18,8 +18,6 @@ namespace RamenSea.Foundation3D.Components {
         WireDirection,
     }
     public class EditorGizmo: MonoBehaviour {
-#if UNITY_EDITOR
-
         public EditorGizmoShape shape = EditorGizmoShape.Cube;
 
         public bool onlyDrawWhenSelected = false;
@@ -27,15 +25,18 @@ namespace RamenSea.Foundation3D.Components {
         public Vector3 size = new Vector3(0.2f, 0.2f, 0.2f);
         public Color color = new Color(1.0f, 0f, 0f, 0.3f);
 
-        [SerializeField] [HideInInspector] private Mesh pyramidMesh1; //todo figure out a better way to cache this in the editor
+#if UNITY_EDITOR
+        // The methods exist only in the Editor. Put an override in #if UNITY_EDITOR.
+
+        private static Mesh pyramidMesh1;
 
 #pragma warning disable CS1998
         protected async UniTask<Mesh> GetDirectionMesh() {
 #pragma warning restore CS1998
-            if (this.pyramidMesh1 == null) {
-                this.pyramidMesh1 = AssetDatabase.LoadAssetAtPath<Mesh>("Packages/com.ramensea.foundation3d/Foundation3DEditor/Meshes/Pyramid.fbx");
+            if (pyramidMesh1 == null) {
+                pyramidMesh1 = AssetDatabase.LoadAssetAtPath<Mesh>("Packages/com.ramensea.foundation3d/Foundation3DEditor/Meshes/Pyramid.fbx");
             }
-            return this.pyramidMesh1;
+            return pyramidMesh1;
         }
         protected virtual void OnDrawGizmos() {
             if (this.onlyDrawWhenSelected == false) {

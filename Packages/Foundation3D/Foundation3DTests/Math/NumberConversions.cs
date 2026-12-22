@@ -2,8 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using RamenSea.Foundation.Extensions;
-using UnityEngine;
-using UnityEngine.TestTools;
 
 namespace RamenSea.Foundation3DTests.Math {
     public class NumberConversions {
@@ -13,13 +11,13 @@ namespace RamenSea.Foundation3DTests.Math {
             Assert.AreEqual(((short) 1).ToByte(), (byte) 1); 
             Assert.AreEqual(((short) 255).ToByte(), (byte) 255); 
             Assert.AreEqual(((short) 256).ToByte(), (byte) 0); 
-            Assert.AreEqual(((short) 256 * 4).ToByte(), (byte) 0); 
+            Assert.AreEqual(((short) (256 * 4)).ToByte(), (byte) 0); 
             Assert.AreEqual(((short) 257).ToByte(), (byte) 1); 
             
             Assert.AreEqual(((ushort) 1).ToByte(), (byte) 1); 
             Assert.AreEqual(((ushort) 255).ToByte(), (byte) 255); 
             Assert.AreEqual(((ushort) 256).ToByte(), (byte) 0); 
-            Assert.AreEqual(((ushort) 256 * 4).ToByte(), (byte) 0); 
+            Assert.AreEqual(((ushort) (256 * 4)).ToByte(), (byte) 0); 
             Assert.AreEqual(((ushort) 257).ToByte(), (byte) 1); 
             
             Assert.AreEqual(((int) 1).ToByte(), (byte) 1); 

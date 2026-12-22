@@ -35,6 +35,10 @@ namespace RamenSea.Foundation3D.Components.Audio {
         /// </summary>
         [Button("Test Play")]
         public virtual void Play() {
+            // OnValidate runs only in the Editor.
+            if (this.audioSource == null) {
+                this.audioSource = this.gameObject.GetComponent<AudioSource>();
+            }
             if (this.predictableRandom != null) {
                 this.audioSource.pitch = this.predictableRandom.Next(this.minPitch, this.maxPitch);
                 this.audioSource.volume = this.predictableRandom.Next(this.minVolume, this.maxVolume);

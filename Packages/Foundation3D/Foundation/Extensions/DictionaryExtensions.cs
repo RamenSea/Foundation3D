@@ -8,10 +8,12 @@ namespace RamenSea.Foundation.Extensions {
             return default;
         }
 
+#nullable enable annotations
         public static V? GetNullable<K, V>(this Dictionary<K, V> d, K key) where V : class {
             if (d.TryGetValue(key, out var nullable)) return nullable;
 
             return null;
         }
+#nullable restore
     }
 }
