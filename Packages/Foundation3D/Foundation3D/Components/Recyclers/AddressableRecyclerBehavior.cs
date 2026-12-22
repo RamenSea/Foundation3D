@@ -178,7 +178,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
 
         private readonly Dictionary<string, IAddressableRecycler> indexedRecyclers = new();
         private bool hasDestroyTrigger;
-        // OnDestroy does not run on an object that was never active, so isDestroyed is not sufficient.
+        // Set late, or not at all, if this object was never active, so isGone also checks for null.
         private bool isDestroyed;
         private bool isGone => this.isDestroyed || this == null;
         private Spawner? _spawner;

@@ -32,6 +32,11 @@ namespace Tests {
             this.recycler = new GameObject("Recycler").AddComponent<CountingRecycler>();
             this.recycler.SetParent<AddressableRecyclerObject>(Good(), this.root.transform);
         }
+        // Without it, each early load gets its own operation, and the watch handles of these tests prove nothing.
+        [UnitySetUp]
+        public IEnumerator InitializeAddressables() {
+            yield return Addressables.InitializeAsync();
+        }
         [UnityTearDown]
         public IEnumerator TearDown() {
             if (this.recycler != null) {
@@ -103,9 +108,17 @@ namespace Tests {
         [UnityTest]
         public IEnumerator DestroyOfARecyclerThatWasNeverActiveCancelsALoadThatFails() => UniTask.ToCoroutine(async () => {
             var neverActive = this.NeverActiveRecycler();
+            var watch = Addressables.LoadAssetAsync<GameObject>(NoComponent());
+            // It waits for the load before Get does, so the recycler is gone just before its load ends.
+            async UniTask DestroyWhenLoaded() {
+                await watch.Task;
+                Object.DestroyImmediate(neverActive.gameObject);
+            }
+            var destroy = DestroyWhenLoaded();
             var get = neverActive.Get<AddressableRecyclerObject>(NoComponent());
-            Object.DestroyImmediate(neverActive.gameObject);
+            await destroy;
             await AssertCanceled(get);
+            Addressables.Release(watch);
         });
         [UnityTest]
         public IEnumerator DestroyOfARecyclerThatWasNeverActiveUnloadsAPreloadedAsset() => UniTask.ToCoroutine(async () => {
@@ -137,12 +150,29 @@ namespace Tests {
             Assert.IsFalse(watch.IsValid(), "The object still holds the asset");
         });
         [UnityTest]
+        public IEnumerator DestroyOfAnObjectThatBecameActiveReleasesTheAssetOnce() => UniTask.ToCoroutine(async () => {
+            this.root.SetActive(false);
+            var used = await this.recycler.Get<AddressableRecyclerObject>(Good());
+            this.root.SetActive(true);
+            var watch = Addressables.LoadAssetAsync<GameObject>(Good());
+            await watch.Task;
+            Object.Destroy(this.recycler.gameObject);
+            Object.Destroy(used.gameObject);
+            await UniTask.DelayFrame(2);
+
+            Assert.IsTrue(watch.IsValid(), "The object released the asset twice");
+            Addressables.Release(watch);
+            await UniTask.DelayFrame(2);
+            Assert.IsFalse(watch.IsValid(), "The object still holds the asset");
+        });
+        [UnityTest]
         public IEnumerator RecycleDestroysTheObjectOfADestroyedRecyclerThatWasNeverActive() => UniTask.ToCoroutine(async () => {
             var neverActive = this.NeverActiveRecycler();
             var used = await neverActive.Get<AddressableRecyclerObject>(Good());
             Object.DestroyImmediate(neverActive.gameObject);
             Assert.IsTrue(used != null);
             used.Recycle();
+            Assert.AreEqual(0, neverActive.hooks);
             await UniTask.DelayFrame(2);
             Assert.IsTrue(used == null);
         });
