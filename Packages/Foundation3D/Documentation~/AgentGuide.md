@@ -78,6 +78,7 @@ public class MatchSettingsAsset: ScriptableObject {
 }
 ```
 - [Range], [Min] and [Tooltip] are Unity code. In a settings class, put the unit in the field name and the limits in Clamp.
+  Unity does not serialize System.Numerics types and gives no error. In a settings class, use a float for each axis.
 - A scene host gets the asset from a [SerializeField] and gives asset.value to its context.
   The app host loads the asset with Resources.Load in Create, because its serialized fields are null.
 - A service keeps the settings object and reads a field each time it uses the value. Do not copy a value in a constructor.

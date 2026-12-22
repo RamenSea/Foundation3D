@@ -71,8 +71,10 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             // A CLAUDE.md that is a link to AGENTS.md has the section itself.
             if (claudePaths.Count > 0 && !claudePaths.Select(path => File.ReadAllText(path))
                     .Any(text => text.Contains("AGENTS.md") || AgentGuideSection.Contains(text))) {
+                // Claude Code resolves an import from the folder of the file that has it.
+                var import = claudePaths[0].EndsWith(".claude/CLAUDE.md") ? "@../AGENTS.md" : "@AGENTS.md";
                 Debug.LogWarning($"Claude Code reads {claudePaths[0]} and skips AGENTS.md. " +
-                                 "Add an import of AGENTS.md to it, such as a line with only @AGENTS.md.");
+                                 $"Add an import of AGENTS.md to it, such as a line with only {import}.");
             }
         }
     }
