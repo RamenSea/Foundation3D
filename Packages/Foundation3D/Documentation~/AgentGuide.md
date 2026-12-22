@@ -100,6 +100,8 @@ Dependencies (Foundation3D contexts)
 - Create an object that has IInject with context.spawner.Spawn, not with Instantiate or AddComponent. Set the spawner of a recycler in Inject.
   Spawner is Unity code. Put it in a client subclass of the context, as in the README.
 - A service that must be a component: AddService<T>() in Create of the app host, exposed through an interface.
+- For a cooldown or a repeated action in a service, count a field down only while it is above 0. At the action, add the
+  interval (left += interval). Do not set it (left = interval), because a fast weapon then loses up to 14% of its rate.
 - Do not add static Instance fields, a service locator or another DI package.
 - Test services in plain C#, with no scene and with new settings objects. Test hosts and components in PlayMode.
   For a rule with timing or movement, check the state at each tick, not only at the end.
@@ -130,6 +132,8 @@ Lifecycle
   Do nothing else with services in OnDisable or OnDestroy, because they can be disposed already when a scene unloads or the game stops.
 - In a component, pass destroyCancellationToken to async work. A pooled object must cancel its work in OnDisable.
   In a service, make a CancellationTokenSource and cancel it in Dispose.
+- To restart a match, load its first scene again and set Time.timeScale to 1. If a service in the app context keeps the match,
+  the match does not end with the scene: the host of the first scene must begin a new one in Create, as in README.md.
 - Keep each Addressables handle that you load. Release it when its owner is destroyed or disposed.
 - Do not keep state in static fields or static events. They can stay between Play sessions. If Unity code must have one,
   use [AutoStaticsCleanup] and make its type partial. This attribute does not compile in shared code.
