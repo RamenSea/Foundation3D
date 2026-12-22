@@ -1,13 +1,8 @@
 #nullable enable
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
-using JetBrains.Annotations;
 using RamenSea.Foundation3D.Extensions;
 using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
-
-///
-/// HEAVILY A WIP
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
     public interface IRecycler {
@@ -18,47 +13,54 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     }
     public interface IRecyclableObject {
         public IRecycler recycler { get; set; }
-        public void Recycle() => this.recycler.Recycle(this);
+        public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this);
     }
-    public struct PrefabRecycler<T>: ITypedRecycler<T> where T: MonoBehaviour {
+    /// <summary>
+    /// Reuses the instances of one prefab. It does not set the recycler property of an object, so give objects
+    /// back with Recycle on this class.
+    /// </summary>
+    public class PrefabRecycler<T>: ITypedRecycler<T> where T: MonoBehaviour {
         public Transform? parentTransform;
         public T prefab;
-        public Stack<T> stack;
         public Spawner? spawner;
+        private readonly RecyclerPool<T> pool = new();
 
         public PrefabRecycler(T prefab, Transform? parentTransform = null, Spawner? spawner = null) {
             this.prefab = prefab;
             this.parentTransform = parentTransform;
             this.spawner = spawner;
-            this.stack = new();
         }
+        /// <summary>
+        /// Returns an active object below parentTransform, with the local position, rotation and scale of the prefab.
+        /// </summary>
         public T Get() {
-            while (this.stack.Count > 0) {
-                var pooled = this.stack.Pop();
-                if (pooled != null) {
-                    pooled.gameObject.SetActive(true);
-                    return pooled;
-                }
+            var pooled = this.pool.Take(this.prefab.transform, this.parentTransform);
+            if (pooled != null) {
+                return pooled;
             }
 
-            if (this.spawner != null) {
-                return this.spawner.Spawn(this.prefab, this.parentTransform);
-            }
-            return this.prefab.Instantiate(this.parentTransform);
+            var created = this.spawner != null
+                ? this.spawner.Spawn(this.prefab, this.parentTransform)
+                : this.prefab.Instantiate(this.parentTransform);
+            created.gameObject.SetActive(true); // the prefab can be inactive
+            return created;
         }
-        public void Recycle(object o) {
-            this.Recycle((T) o);
-        }
-        public void Recycle(T t) {
-            if (this.stack.Contains(t)) {
-                return;
-            }
-            t.gameObject.SetActive(false);
-            this.stack.Push(t);
-        }
+        public void Recycle(object o) => this.Recycle((T) o);
+        /// <summary>
+        /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
+        /// </summary>
+        public void Recycle(T t) => this.pool.Add(t);
+        /// <summary>
+        /// True if the object is in the pool, which means that it is not in use.
+        /// </summary>
+        public bool Contains(T t) => this.pool.Contains(t);
+        /// <summary>
+        /// Destroys the objects in the pool. It does not change the objects in use.
+        /// </summary>
+        public void Clear() => this.pool.Clear();
     }
-    
-    
+
+
     public interface IKeyedRecycler<K> {
         public void Recycle(K key, object o);
     }
@@ -68,52 +70,53 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     public interface IKeyedRecyclableObject<K> {
         public K recyclerKey { get; }
         public IKeyedRecycler<K> recycler { get; set; }
-        public void Recycle() => this.recycler.Recycle(this.recyclerKey, this);
+        public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this.recyclerKey, this);
     }
-    public class KeyedPrefabRecycler<K, T>: ITypedKeyedRecycler<K, T> where T : MonoBehaviour {
-        protected Transform? _parentTransform;
+    /// <summary>
+    /// Reuses the instances of several prefabs, with one PrefabRecycler for each key.
+    /// </summary>
+    public class KeyedPrefabRecycler<K, T>: ITypedKeyedRecycler<K, T> where K: notnull where T: MonoBehaviour {
+        private Transform? _parentTransform;
         public Transform? parentTransform {
-            get => _parentTransform;
+            get => this._parentTransform;
             set {
-                if (this._parentTransform != value) {
-                    this._parentTransform = value;
-                    foreach (var keyValuePair in this.indexedPrefabs) {
-                        var p = this.indexedPrefabs[keyValuePair.Key];
-                        p.parentTransform = value;
-                        this.indexedPrefabs[keyValuePair.Key] = p;
-                    }
+                this._parentTransform = value;
+                foreach (var recycler in this.indexedPrefabs.Values) {
+                    recycler.parentTransform = value;
                 }
             }
         }
+        private Spawner? _spawner;
         public Spawner? spawner {
+            get => this._spawner;
             set {
-                foreach (var key in new List<K>(this.indexedPrefabs.Keys)) {
-                    var p = this.indexedPrefabs[key];
-                    p.spawner = value;
-                    this.indexedPrefabs[key] = p;
+                this._spawner = value;
+                foreach (var recycler in this.indexedPrefabs.Values) {
+                    recycler.spawner = value;
                 }
             }
         }
-        [NotNull] public readonly Dictionary<K, PrefabRecycler<T>> indexedPrefabs;
+        public readonly Dictionary<K, PrefabRecycler<T>> indexedPrefabs = new();
 
-        public KeyedPrefabRecycler([NotNull] Dictionary<K, T> indexedPrefabs, Transform? parentTransform = null,
+        public KeyedPrefabRecycler(Dictionary<K, T> indexedPrefabs, Transform? parentTransform = null,
             Spawner? spawner = null) {
             this._parentTransform = parentTransform;
-            this.indexedPrefabs = new();
-            foreach (var keyValuePair in indexedPrefabs) {
-                this.indexedPrefabs[keyValuePair.Key] =
-                    new PrefabRecycler<T>(keyValuePair.Value, parentTransform, spawner);
+            this._spawner = spawner;
+            foreach (var pair in indexedPrefabs) {
+                this.indexedPrefabs[pair.Key] = new PrefabRecycler<T>(pair.Value, parentTransform, spawner);
             }
-        }
-        public KeyedPrefabRecycler([NotNull] Dictionary<K, PrefabRecycler<T>> indexedPrefabs, Transform? parentTransform = null) {
-            this._parentTransform = parentTransform;
-            this.indexedPrefabs = indexedPrefabs;
         }
 
         public T Get(K key) => this.indexedPrefabs[key].Get();
-        public void Recycle(K key, object o) {
-            this.Recycle(key, (T) o);
-        }
+        public void Recycle(K key, object o) => this.Recycle(key, (T) o);
         public void Recycle(K key, T t) => this.indexedPrefabs[key].Recycle(t);
+        /// <inheritdoc cref="PrefabRecycler{T}.Contains"/>
+        public bool Contains(K key, T t) => this.indexedPrefabs[key].Contains(t);
+        /// <inheritdoc cref="PrefabRecycler{T}.Clear"/>
+        public void Clear() {
+            foreach (var recycler in this.indexedPrefabs.Values) {
+                recycler.Clear();
+            }
+        }
     }
 }

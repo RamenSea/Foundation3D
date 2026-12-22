@@ -5,6 +5,26 @@ Unreleased
 - The agent guide tells agents to check a change in Play mode, and the diff of scenes and prefabs, before they finish
 - Added `Documentation~/GameDesign.md`, a guide for agents that write a game design. The agent guide points to it
 - The agent guide tells agents how to keep saved values when they rename a serialized field
+- Breaking: `Get` of a recycler resets the parent and the local position, rotation and scale of a reused object to those
+  of a new one. Set them after each `Get`
+- Breaking: `PrefabRecycler` is a class, not a struct, and its `stack` is private
+- Breaking: a recycler that is destroyed also destroys the objects in its pool. `RecyclerBehavior`,
+  `KeyedRecyclerBehavior` and `AddressableRecyclerObject` have a virtual `OnDestroy` now. Override it and call `base`
+- Breaking: `prefabRecycler` of `RecyclerBehavior` and `KeyedRecyclerBehavior` is read-only
+- Breaking: removed the `KeyedPrefabRecycler` constructor that takes `PrefabRecycler` values. It ignored its parent
+- Breaking: `TypedRecyclerBehavior` uses the `recyclerKey` of a prefab in `Get`, as it did in `Recycle`
+- Breaking: `IAddressableRecycler.Get` takes a `CancellationToken`, and the interface has `Contains`. `prefabLoad` of
+  `AddressableRecycler` is private, and `prefab` is read-only
+- Recyclers: `RecyclableObject` and `TypedRecyclerObject` have a public `Recycle()`
+- Recyclers: an object that recycles itself in `OnDisable` is no longer given to two callers
+- Recyclers: a double recycle no longer runs `OnRecycle` twice, and `Recycle` stays fast with a large pool
+- Recyclers: they work before their `Awake`, and a copy of an inactive prefab is active after `Get`
+- Recyclers: clear errors for an object with no recycler, an empty prefab slot and two prefabs with the same key
+- Recyclers: added `Contains` and `Clear` to the pools
+- Addressable recycler: `Get` takes a `CancellationToken`. A recycler that is destroyed during a load cancels it
+- Addressable recycler: an asset stays loaded while an object that uses it exists, is not released twice, and a failed
+  load is reported one time
+- Added a guide for recyclers to the package `README.md`
 - Fixed the match sample in the package `README.md`: a restart now makes a new match, and `FixedTick` and `LateTick` reach it
 - The package `README.md` shows how to dispose the services of a context when its constructor throws
 - The agent guide tells agents how to restart a match and how to count a cooldown

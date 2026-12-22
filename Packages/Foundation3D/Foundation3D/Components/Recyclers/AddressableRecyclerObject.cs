@@ -1,16 +1,30 @@
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
     public class AddressableRecyclerObject: MonoBehaviour {
         public AssetReference assetReference { internal set; get; }
         public IRecycler recycler { internal set; get; }
+        /// <summary>
+        /// The seconds that Get waited for the prefab to load. It is 0 if the prefab was loaded already.
+        /// </summary>
         public float spawnedDelay { internal set; get; }
         [CanBeNull] internal MonoBehaviour script;
+        // Keeps the asset loaded while this object exists, because the object can outlive its recycler.
+        internal AsyncOperationHandle<GameObject> asset;
 
-        public void Recycle() => this.recycler.Recycle(this);
+        public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this);
         public virtual void OnGet() {}
         public virtual void OnRecycle() {}
+        /// <summary>
+        /// Releases the asset. A subclass that overrides it must call base.
+        /// </summary>
+        protected virtual void OnDestroy() {
+            if (this.asset.IsValid()) {
+                Addressables.Release(this.asset);
+            }
+        }
     }
 }

@@ -1,7 +1,6 @@
-using UnityEngine;
-
 namespace RamenSea.Foundation3D.Components.Recyclers {
-    public class SealedRecyclerBehavior: RecyclerBehavior<RecyclableObject> {
-        
-    }
+    /// <summary>
+    /// A RecyclerBehavior that needs no subclass. The prefab needs a RecyclableObject on its root.
+    /// </summary>
+    public class SealedRecyclerBehavior: RecyclerBehavior<RecyclableObject> { }
 }
