@@ -101,7 +101,8 @@ Dependencies (Foundation3D contexts)
   Spawner is Unity code. Put it in a client subclass of the context, as in the README.
 - A service that must be a component: AddService<T>() in Create of the app host, exposed through an interface.
 - For a cooldown or a repeated action in a service, count a field down only while it is above 0. At the action, add the
-  interval (left += interval). Do not set it (left = interval), because a fast weapon then loses up to 14% of its rate.
+  interval (left += interval). Do not set it (left = interval), because a fast weapon then loses part of its rate, such as
+  14% at 10 shots per second and 60 Hz.
 - Do not add static Instance fields, a service locator or another DI package.
 - Test services in plain C#, with no scene and with new settings objects. Test hosts and components in PlayMode.
   For a rule with timing or movement, check the state at each tick, not only at the end.

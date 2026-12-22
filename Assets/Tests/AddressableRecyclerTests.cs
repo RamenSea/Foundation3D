@@ -79,10 +79,11 @@ namespace Tests {
             neverActive.SetParent<AddressableRecyclerObject>(Good(), this.root.transform);
             var first = neverActive.Get<AddressableRecyclerObject>(Good());
             var second = neverActive.Get<AddressableRecyclerObject>(Good());
+            var preload = neverActive.Preload<AddressableRecyclerObject>(Good()).ContinueWith(() => (AddressableRecyclerObject) null);
             Object.DestroyImmediate(inactive);
             await AssertCanceled(first);
             await AssertCanceled(second);
-            await UniTask.DelayFrame(2);
+            await AssertCanceled(preload);
             Assert.AreEqual(0, this.Children());
         });
         [UnityTest]

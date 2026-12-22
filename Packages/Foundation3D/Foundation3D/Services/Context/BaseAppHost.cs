@@ -7,7 +7,7 @@ namespace RamenSea.Foundation3D.Services.Context {
     /// Runs the application context in Unity. It stays alive through scene loads.
     /// Call Boot from a RuntimeInitializeOnLoadMethod with BeforeSceneLoad.
     /// When the application stops, the context can be disposed before the OnDisable and OnDestroy of the component
-    /// services. Do not use other services there.
+    /// services. There, only unsubscribe or unregister from services, and make the service accept that after its Dispose.
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.APP_HOST)]
     public abstract class BaseAppHost<TContext>: MonoBehaviour where TContext: BaseContext {

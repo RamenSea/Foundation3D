@@ -100,6 +100,19 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             Assert.AreNotSame(pool.Get(), pool.Get());
         }
         [Test]
+        public void AUiListThatIsFilledAgainKeepsItsOrder() {
+            this.prefab.gameObject.AddComponent<RectTransform>();
+            var list = this.MakeTransform("List");
+            var recycler = this.MakeRecycler(list);
+            var rows = new[] { recycler.Get(), recycler.Get(), recycler.Get() };
+            foreach (var row in rows) {
+                row.Recycle();
+            }
+            for (var i = 0; i < rows.Length; i++) {
+                Assert.AreEqual(rows.Length - 1, recycler.Get().transform.GetSiblingIndex());
+            }
+        }
+        [Test]
         public void GetSkipsADestroyedObject() {
             var recycler = this.MakeRecycler();
             var item = recycler.Get();
