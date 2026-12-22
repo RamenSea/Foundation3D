@@ -116,6 +116,7 @@ Prefabs
 - Game code must not write to a prefab. In the Editor, that changes the asset. Write to the instance.
 - Inject and Awake run one time for a pooled object. OnEnable runs in each Get, before the caller sets a value.
   Reset state in OnEnable. Start work in a method that the caller calls after Get.
+  Get resets the parent and the local position, rotation and scale to those of the prefab. Set yours after each Get.
 
 References
 - Do not use GameObject.Find, FindWithTag, SendMessage, Find*ByType or Find*OfType in runtime code. Keep the reference that the Spawner or the recycler returns.

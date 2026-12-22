@@ -2,7 +2,12 @@
     "name": "ProjectTests",
     "references": [
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Foundation",
+        "Foundation3D",
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "overrideReferences": true,
     "precompiledReferences": [

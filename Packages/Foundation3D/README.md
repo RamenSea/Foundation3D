@@ -108,8 +108,40 @@ To spawn, a component implements `IInject<ClientMatchContext>`, keeps `context.s
 Components with `IInject<MatchContext>` still work, because a `ClientMatchContext` is a `MatchContext`. Do not spawn in
 the constructor of a context, because its properties are not all set.
 
-A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the
-recycler: `this.recycler.spawner = context.spawner`.
+### Recyclers
+
+A recycler keeps objects that are not in use and gives them out again. Add one of these components to the scene:
+
+| Component | Use it for | The root of a prefab needs |
+| --- | --- | --- |
+| `SealedRecyclerBehavior` | one prefab, no code | `RecyclableObject` |
+| `RecyclerBehavior<T>` | one prefab, in a subclass for your type | `T`, an `IRecyclableObject` |
+| `KeyedRecyclerBehavior<K, T>` | several prefabs, one for each key | `T`, an `IKeyedRecyclableObject<K>` |
+| `TypedRecyclerBehavior<T>` | several prefabs, the key is the type of the component | `T`, such as a subclass of `TypedRecyclerObject` |
+| `AddressableRecyclerBehavior` | addressable prefabs, loaded on the first `Get` | the component that you ask for |
+
+Without a component, use `PrefabRecycler<T>`, `KeyedPrefabRecycler<K, T>` or `AddressableRecycler<T>`. These do not set
+`recycler` on an object, so give it back with `pool.Recycle(bullet)`.
+
+```csharp
+public class Bullet: RecyclableObject {
+    private void OnCollisionEnter(Collision collision) => this.Recycle();
+}
+public class BulletRecycler: RecyclerBehavior<Bullet> { }
+```
+
+- `Get` returns an active object below the parent of the recycler, with the local position, rotation and scale of the
+  prefab. Set a different parent or position after each `Get`. You must reset all other state, usually in `OnEnable`.
+- `Awake` and `OnEnable` of a new object run before `Get` sets `recycler`. Do not call `Recycle` there.
+- A second `Recycle` of the same object does nothing.
+- A recycler that is destroyed also destroys the objects in its pool. Objects in use stay. `Recycle` then destroys them.
+- A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the
+  recycler: `this.recycler.spawner = context.spawner`. Set it before the first `Get` and do not change it later. The
+  recycler must not outlive the context of the spawner.
+- Pass `destroyCancellationToken` to the `Get` of an `AddressableRecyclerBehavior`. Then a load that ends after the caller
+  is destroyed makes no object.
+- If your class has its own `OnDestroy`, override the method of the recycler or of `AddressableRecyclerObject`, and
+  call `base`.
 
 ### Services that outlive a scene
 
