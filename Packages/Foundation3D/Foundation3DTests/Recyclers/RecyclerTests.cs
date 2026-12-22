@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -13,7 +14,7 @@ namespace RamenSea.Foundation3DTests.Recyclers {
     public class RecyclerTests {
         public class Item: RecyclableObject {
             public bool recycleOnDisable;
-            public int enables;
+            [NonSerialized] public int enables;
             private void OnEnable() => this.enables++;
             private void OnDisable() {
                 if (this.recycleOnDisable) {
@@ -58,11 +59,12 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             Object.Destroy(this.root);
             yield return null;
         }
-        private T Make<T>(string name) where T: Component {
-            var go = new GameObject(name);
-            go.transform.SetParent(this.root.transform, false);
-            return go.AddComponent<T>();
+        private Transform MakeTransform(string name) {
+            var t = new GameObject(name).transform;
+            t.SetParent(this.root.transform, false);
+            return t;
         }
+        private T Make<T>(string name) where T: Component => this.MakeTransform(name).gameObject.AddComponent<T>();
         private ItemRecycler MakeRecycler(Transform parent = null) {
             var recycler = this.Make<ItemRecycler>("Recycler");
             recycler.SetUp(this.prefab, parent != null ? parent : this.root.transform);
@@ -118,7 +120,7 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             this.prefab.transform.localPosition = new Vector3(1, 2, 3);
             var recycler = this.MakeRecycler();
             var item = recycler.Get();
-            var enemy = this.Make<Transform>("Enemy");
+            var enemy = this.MakeTransform("Enemy");
             enemy.localScale = Vector3.one * 4;
             item.transform.SetParent(enemy, true);
             item.transform.localPosition = Vector3.one * 9;
@@ -166,7 +168,7 @@ namespace RamenSea.Foundation3DTests.Recyclers {
         }
         [Test]
         public void GetWorksBeforeAwake() {
-            var inactive = this.Make<Transform>("Inactive");
+            var inactive = this.MakeTransform("Inactive");
             inactive.gameObject.SetActive(false);
             var recycler = inactive.gameObject.AddComponent<ItemRecycler>();
             recycler.SetUp(this.prefab, this.root.transform);
@@ -183,7 +185,7 @@ namespace RamenSea.Foundation3DTests.Recyclers {
         }
         [UnityTest]
         public IEnumerator DestroyedRecyclerRemovesItsPoolAndKeepsObjectsInUse() {
-            var other = this.Make<Transform>("Other");
+            var other = this.MakeTransform("Other");
             var recycler = this.MakeRecycler(other);
             var pooled = recycler.Get();
             var used = recycler.Get();
@@ -228,7 +230,7 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             var pool = new KeyedPrefabRecycler<int, KeyedItem>(prefabs, this.root.transform);
             var item = pool.Get(0);
             pool.Recycle(0, item);
-            var other = this.Make<Transform>("Other");
+            var other = this.MakeTransform("Other");
             pool.parentTransform = other;
             Assert.AreSame(item, pool.Get(0));
             Assert.AreSame(other, item.transform.parent);

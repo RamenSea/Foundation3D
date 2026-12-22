@@ -72,7 +72,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 o = m as AddressableRecyclerObject ?? m.gameObject.AddGetComponent<AddressableRecyclerObject>();
                 o.script = m;
                 o.assetReference = this.reference;
-                Addressables.ResourceManager.Acquire(this.handle);
+                _ = Addressables.ResourceManager.Acquire(this.handle);
                 o.asset = this.handle;
                 o.gameObject.SetActive(true); // the prefab can be inactive
             }
