@@ -68,7 +68,9 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         private static void WarnIfClaudeSkipsAgentsFile() {
             var claudePaths = new[] { "CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md" }
                 .Select(path => Path.Combine(projectPath, path)).Where(File.Exists).ToList();
-            if (claudePaths.Count > 0 && !claudePaths.Any(path => File.ReadAllText(path).Contains("AGENTS.md"))) {
+            // A CLAUDE.md that is a link to AGENTS.md has the section itself.
+            if (claudePaths.Count > 0 && !claudePaths.Select(path => File.ReadAllText(path))
+                    .Any(text => text.Contains("AGENTS.md") || AgentGuideSection.Contains(text))) {
                 Debug.LogWarning($"Claude Code reads {claudePaths[0]} and skips AGENTS.md. " +
                                  "Add an import of AGENTS.md to it, such as a line with only @AGENTS.md.");
             }
