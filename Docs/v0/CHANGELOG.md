@@ -25,6 +25,11 @@ Unreleased
 - The uuid field in the Inspector has the correct indent, and Random is off when more than one object is selected
 - The agent guide installer does not change an `AGENTS.md` that it can not read without loss, such as a Windows-1252 file
   with special characters
+- Install Agent Guide gives no false warning when `CLAUDE.md` is a link to `AGENTS.md`, and its warning
+  has the correct import line for `.claude/CLAUDE.md`
+- The agent guide tells agents not to use `System.Numerics` types in a settings class, because Unity does not save them
+- No compiler warnings from the package in Unity 7: the nullable annotation in `DictionaryExtensions`, the serialization
+  constructor of `BaseFoundationException`, and `prefabResourceFolder` of `KeyedRecyclerBehavior` in player builds
 - The .NET project ignores the `Directory.Build.props` of a repository that contains it
 - The agent guide tells agents to put Unity code in an assembly definition, so that tests can use it
 - The package declares the audio, IMGUI, JSON and physics modules that it uses

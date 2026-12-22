@@ -12,7 +12,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         where T: MonoBehaviour, IKeyedRecyclableObject<K> {
         [SerializeField] protected Transform parentTransform;
         [SerializeField] protected T[] prefabs;
+#pragma warning disable CS0414 // Only the Editor reads it.
         [SerializeField] private string prefabResourceFolder = "";
+#pragma warning restore CS0414
 
         private KeyedPrefabRecycler<K, T> _prefabRecycler;
         // Made on first use, because another component can call Get before the Awake of this one.
