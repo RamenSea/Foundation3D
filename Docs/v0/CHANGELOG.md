@@ -1,4 +1,4 @@
-Unreleased
+V 0.7.0
 
 - Breaking: removed the empty `ILogger` and `ConsoleLogger`
 - Breaking: with `UnityJsonSerializer`, `Set` of a key store throws for a type that `JsonUtility` can not write, such as a
