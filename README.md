@@ -5,7 +5,7 @@ ago.
 
 Not everything is here and its a WIP right now.
 
-Foundation's current version is: `0.7.0`
+Foundation's current version is: `0.7.1`
 
 ## Installation:
 
@@ -13,7 +13,7 @@ The package needs Unity 7000.0 or later. Add these lines to the `dependencies` i
 
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "com.dbrizov.naughtyattributes": "https://github.com/dbrizov/NaughtyAttributes.git#upm",
-    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.7.0",
+    "com.ramensea.foundation3d": "https://github.com/RamenSea/Foundation3D.git?path=/Packages/Foundation3D#0.7.1",
     "com.unity.addressables": "5.0.0",
 
 

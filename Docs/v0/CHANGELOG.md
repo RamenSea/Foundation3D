@@ -1,4 +1,4 @@
-Unreleased
+V 0.7.1
 
 - Addressable recycler: a recycler or an object that was never active no longer keeps the asset loaded after it is
   destroyed
