@@ -41,7 +41,7 @@ Check before you finish
 - After a fix, repeat the checks that the fix can affect.
 - Capture a frame only if the change is visual.
 - List each thing that the user asked for as seen in play, failed or not checked.
-  Do not say that the work is done if a thing is not seen in play.
+  Do not say that the work is done if a thing that affects play was not seen in play.
 
 Design decisions
 - The user decides what is fun, how the game feels and how hard it is. Do not report on these as if you had tested them.
