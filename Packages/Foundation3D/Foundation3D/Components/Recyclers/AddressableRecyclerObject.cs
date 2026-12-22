@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks.Triggers;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -19,12 +20,22 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this);
         public virtual void OnGet() {}
         public virtual void OnRecycle() {}
+        internal void ReleaseAssetIfNeverActive() {
+            if (!this.gameObject.activeInHierarchy) {
+                // The trigger of UniTask also works for an object that is never active. OnDestroy does not.
+                this.GetAsyncDestroyTrigger().CancellationToken.Register(this.ReleaseAsset);
+            }
+        }
         /// <summary>
         /// Releases the asset. A subclass that overrides it must call base.
         /// </summary>
-        protected virtual void OnDestroy() {
-            if (this.asset.IsValid()) {
-                Addressables.Release(this.asset);
+        protected virtual void OnDestroy() => this.ReleaseAsset();
+        private void ReleaseAsset() {
+            // Clear the field first, because OnDestroy and the trigger can both run.
+            var released = this.asset;
+            this.asset = default;
+            if (released.IsValid()) {
+                Addressables.Release(released);
             }
         }
     }
