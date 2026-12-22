@@ -31,10 +31,10 @@ namespace RamenSea.Foundation.General {
                  if (other.seedArray == null || other.seedArray.Length != 56) {
                      throw new ArgumentException("State has no valid seedArray", nameof(other));
                  }
-                 this.seedArray ??= new int[56];
                  this.iNext = other.iNext;
                  this.iNextP = other.iNextP;
-                 other.seedArray.CopyTo(this.seedArray, 0);
+                 // A copied State shares its array, so do not write into the current one.
+                 this.seedArray = (int[]) other.seedArray.Clone();
              }
          }
         //
@@ -208,7 +208,7 @@ namespace RamenSea.Foundation.General {
 
 
         /*==================================NextBytes===================================
-        **Action:  Fills the byte array with random bytes [0..0x7f].  The entire array is filled.
+        **Action:  Fills the byte array with random bytes [0..0xff].  The entire array is filled.
         **Returns:Void
         **Arugments:  buffer -- the array to be filled.
         **Exceptions: None

@@ -19,7 +19,8 @@ namespace RamenSea.Foundation3D.Extensions {
 
         public static T Instantiate<T>(this T t, Transform? parent = null) where T : Object {
 #if UNITY_EDITOR
-            if (UnityUtility.IsPlayMode() == false) {
+            // InstantiatePrefab returns null for an object that is not a prefab asset.
+            if (UnityUtility.IsPlayMode() == false && PrefabUtility.IsPartOfPrefabAsset(t)) {
                 var prefab = (T)PrefabUtility.InstantiatePrefab(t, parent);
                 return prefab;
             }

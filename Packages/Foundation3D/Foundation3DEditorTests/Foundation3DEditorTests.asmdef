@@ -4,6 +4,7 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
+        "Foundation3D",
         "Foundation3DEditor"
     ],
     "includePlatforms": [

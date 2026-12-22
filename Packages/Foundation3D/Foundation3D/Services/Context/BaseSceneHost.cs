@@ -13,7 +13,7 @@ namespace RamenSea.Foundation3D.Services.Context {
     /// Runs a context for one scene, and injects each object in that scene before the object's Awake.
     /// A scene must have only one.
     /// When the scene unloads, the context can be disposed before the OnDisable and OnDestroy of the other objects.
-    /// Do not use services there.
+    /// There, only unsubscribe or unregister from services, and make the service accept that after its Dispose.
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.SCENE_HOST)]
     public abstract class BaseSceneHost<TContext, TApp>: BaseSceneHost

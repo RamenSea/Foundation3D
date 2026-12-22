@@ -72,6 +72,20 @@ namespace Tests {
             Assert.AreEqual(0, this.Children());
         });
         [UnityTest]
+        public IEnumerator DestroyOfARecyclerThatWasNeverActiveCancelsGet() => UniTask.ToCoroutine(async () => {
+            var inactive = new GameObject("Inactive");
+            inactive.SetActive(false);
+            var neverActive = inactive.AddComponent<CountingRecycler>();
+            neverActive.SetParent<AddressableRecyclerObject>(Good(), this.root.transform);
+            var first = neverActive.Get<AddressableRecyclerObject>(Good());
+            var second = neverActive.Get<AddressableRecyclerObject>(Good());
+            Object.DestroyImmediate(inactive);
+            await AssertCanceled(first);
+            await AssertCanceled(second);
+            await UniTask.DelayFrame(2);
+            Assert.AreEqual(0, this.Children());
+        });
+        [UnityTest]
         public IEnumerator TokenCancelsOneGetOnly() => UniTask.ToCoroutine(async () => {
             using var source = new CancellationTokenSource();
             var canceled = this.recycler.Get<AddressableRecyclerObject>(Good(), source.Token);

@@ -4,10 +4,12 @@ using UnityEngine;
 
 namespace RamenSea.Foundation3D.Extensions {
     public static class Vector2Extensions {
+        /// <summary>The angle is clockwise from up (+Y).</summary>
         public static Vector2 RadianToDirection(this float radian) {
             return new Vector2(Mathf.Sin(radian), Mathf.Cos(radian));
         }
 
+        /// <summary>The angle is clockwise from up (+Y).</summary>
         public static Vector2 DegreeToDirection(this float degree) {
             return (degree * Mathf.Deg2Rad).RadianToDirection();
         }
@@ -74,22 +76,24 @@ namespace RamenSea.Foundation3D.Extensions {
             return container.y / vector2.y;
         }
 
+        /// <summary>The angle clockwise from up (+Y), from 0 to a full turn.</summary>
         public static float Angle(this Vector2 vector2, bool inRadian = false) {
             if (inRadian) {
                 return vector2.AngleRadian();
             }
             return vector2.AngleDegree();
         }
+        /// <summary>The angle clockwise from up (+Y), from 0 to 2 PI.</summary>
         public static float AngleRadian(this Vector2 vector2) {
-            if (vector2.x < 0)
-                return Mathf.PI * 2f - Mathf.Atan2(vector2.x, vector2.y) * -1;
-            return Mathf.Atan2(vector2.x, vector2.y);
+            var angle = Mathf.Atan2(vector2.x, vector2.y);
+            return angle < 0f ? angle + Mathf.PI * 2f : angle;
         }
+        /// <summary>The angle clockwise from up (+Y), from 0 to 360.</summary>
         public static float AngleDegree(this Vector2 vector2) {
-            if (vector2.x < 0)
-                return 360 - Mathf.Atan2(vector2.x, vector2.y) * Mathf.Rad2Deg * -1;
-            return Mathf.Atan2(vector2.x, vector2.y) * Mathf.Rad2Deg;
+            var angle = Mathf.Atan2(vector2.x, vector2.y) * Mathf.Rad2Deg;
+            return angle < 0f ? angle + 360f : angle;
         }
+        /// <summary>Turns counter-clockwise, opposite to AngleRadian. Use -radian to turn clockwise.</summary>
         public static Vector2 Rotate(this Vector2 vector2, float radian) {
             return new Vector2(
                 vector2.x * Mathf.Cos(radian) - vector2.y * Mathf.Sin(radian),

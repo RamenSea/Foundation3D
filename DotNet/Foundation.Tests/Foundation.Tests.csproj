@@ -6,6 +6,10 @@
     </PropertyGroup>
     <ItemGroup>
         <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Contexts/BaseContextTests.cs" LinkBase="Source" />
+        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Extensions/RandomExtensionsTests.cs" LinkBase="Source" />
+        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Math/NumberConversions.cs" LinkBase="Source" />
+        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Pools/StringBuilderPoolTests.cs" LinkBase="Source" />
+        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/PredictableRandom/*.cs" LinkBase="Source" />
         <Compile Include="../../Packages/Foundation3D/Foundation3DEditor/AgentGuide/AgentGuideSection.cs" LinkBase="Source" />
         <Compile Include="../../Packages/Foundation3D/Foundation3DEditorTests/AgentGuide/AgentGuideSectionTests.cs" LinkBase="Source" />
     </ItemGroup>

@@ -54,7 +54,10 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         }
 
         public T GetDeserializedObject<T>(string key, T defaultValue = default) {
-            if (this.jsonSerializer == null || this.jsonSerializer.CanSerialize(typeof(T)) == false) {
+            if (this.jsonSerializer == null) {
+                throw new BaseFoundationException("jsonSerializer is not set");
+            }
+            if (this.jsonSerializer.CanSerialize(typeof(T)) == false) {
                 return defaultValue;
             }
 
@@ -73,7 +76,9 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             }
             return Guid.TryParse(uuidString, out var uuid) ? uuid : defaultValue;
         }
-        public string GetString(string key, string defaultValue = null) => PlayerPrefs.GetString(this.GetPrefixedKey(key), defaultValue);
+        // PlayerPrefs can return "" for a missing key when the default is null.
+        public string GetString(string key, string defaultValue = null) =>
+            this.Contains(key) ? PlayerPrefs.GetString(this.GetPrefixedKey(key), defaultValue) : defaultValue;
         public void Set(string key, object obj) => this.Set(key, obj, this.defaultAutoSave);
         public void Set(string key, object obj, bool autoSave) {
             key = this.GetPrefixedKey(key);
@@ -104,9 +109,14 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             }
         }
 
-        public void Remove(string key) => PlayerPrefs.DeleteKey(this.GetPrefixedKey(key));
+        public void Remove(string key) => this.Set(key, null);
         public void Save() => PlayerPrefs.Save();
         
-        public void DeleteAll() => PlayerPrefs.DeleteAll();
+        public void DeleteAll() {
+            PlayerPrefs.DeleteAll();
+            if (this.defaultAutoSave) {
+                this.Save();
+            }
+        }
     }
 }

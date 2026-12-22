@@ -137,7 +137,8 @@ public class BulletRecycler: RecyclerBehavior<Bullet> { }
   prefab. Set a different parent or position after each `Get`. You must reset all other state, usually in `OnEnable`.
 - `Awake` and `OnEnable` of a new object run before `Get` sets `recycler`. Do not call `Recycle` there.
 - A second `Recycle` of the same object does nothing.
-- A recycler that is destroyed also destroys the objects in its pool. Objects in use stay. `Recycle` then destroys them.
+- A recycler that is destroyed also destroys the objects in its pool. Objects in use stay only if they are not below the
+  destroyed object, and the default parent is the recycler itself. `Recycle` then destroys them.
 - A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the
   recycler: `this.recycler.spawner = context.spawner`. Set it before the first `Get` and do not change it later. The
   recycler must not outlive the context of the spawner.
@@ -274,8 +275,8 @@ while (isRunning) {
 
 If a service needs them, also call `FixedTick` at a fixed rate and `LateTick` after `Tick` on all contexts.
 
-If the constructor of a context throws, the services that it already made stay alive until its parent is disposed. A
-server can run for a long time, so dispose them in the constructor:
+If the constructor of a context throws, the services that it already made stay alive until its parent is disposed, or
+are never disposed if it has no parent. A server can run for a long time, so dispose them in the constructor:
 
 ```csharp
 public MatchContext(GameContext game): base(game) {

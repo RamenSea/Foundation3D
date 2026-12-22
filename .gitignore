@@ -171,7 +171,6 @@ crashlytics-build.properties
 mono_crash.*
 
 # Build results
-[Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
@@ -227,14 +226,12 @@ StyleCopReport.xml
 *_p.c
 *_h.h
 *.ilk
-*.obj
 *.iobj
 *.pch
 *.pdb
 *.ipdb
 *.pgc
 *.pgd
-*.rsp
 *.sbr
 *.tlb
 *.tli
@@ -538,3 +535,6 @@ test.app
 
 # Unity does not import a folder with ~ at the end, but the package must contain it
 !Packages/Foundation3D/Documentation~/
+
+# Unity writes this file with the path of its own install
+/NuGet.config

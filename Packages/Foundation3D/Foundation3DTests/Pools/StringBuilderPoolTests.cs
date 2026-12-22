@@ -1,0 +1,33 @@
+using NUnit.Framework;
+using RamenSea.Foundation.Pools;
+
+namespace RamenSea.Foundation3DTests.Pools {
+    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
+    public class StringBuilderPoolTests {
+        [Test]
+        public void ReusesABuilderButNotAVeryLargeOne() {
+            var pool = new StringBuilderPool();
+            var small = pool.LocalGetRaw();
+            small.Append("text");
+            pool.Recycle(small);
+            var reused = pool.LocalGetRaw();
+            Assert.AreSame(small, reused);
+            Assert.AreEqual(0, reused.Length);
+
+            reused.Append('a', 2 * 1024 * 1024);
+            pool.Recycle(reused);
+            Assert.AreNotSame(reused, pool.LocalGetRaw());
+        }
+        [Test]
+        public void ScopeWritesCharsAndNumbersAsStringBuilderDoes() {
+            using var scope = new StringBuilderPool().LocalGet();
+            scope.Append(new[] { 'a', 'b' });
+            scope.Append('c');
+            scope.Append(5);
+            scope.Insert(0, new[] { 'x', 'y' });
+            scope.Insert(0, 'z');
+            scope.Insert(0, 7);
+            Assert.AreEqual("7zxyabc5", scope.ToString());
+        }
+    }
+}

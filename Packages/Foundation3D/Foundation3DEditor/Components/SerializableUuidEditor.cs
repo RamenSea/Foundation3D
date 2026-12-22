@@ -15,6 +15,9 @@ namespace RamenSea.Foundation3DEditor.Components {
             
             EditorGUI.BeginProperty(position, label, property);
             position = EditorGUI.PrefixLabel(position, label);
+            // PrefixLabel applied the indent already.
+            int indentLevel = EditorGUI.indentLevel;
+            EditorGUI.indentLevel = 0;
  
             // Get the stored properties
             // Uuid is stored as two ulongs
@@ -30,9 +33,16 @@ namespace RamenSea.Foundation3DEditor.Components {
             var buttonRect = new Rect(position.x, position.y, buttonWidth, position.height);
             var fieldRect = new Rect(position.x + buttonWidth + 4f, position.y, position.width - buttonWidth - 4f, position.height);
 
-            if (GUI.Button(buttonRect, "Random")) {
-                stringUuid = Guid.NewGuid().ToString();
-                shouldSave = true;
+            // Ends an edit in the text field before the click, so that its old text does not replace the random value.
+            if (Event.current.type == EventType.MouseDown && buttonRect.Contains(Event.current.mousePosition)) {
+                GUIUtility.keyboardControl = 0;
+            }
+            // It would give all selected objects the same uuid.
+            using (new EditorGUI.DisabledScope(property.serializedObject.isEditingMultipleObjects)) {
+                if (GUI.Button(buttonRect, "Random")) {
+                    stringUuid = Guid.NewGuid().ToString();
+                    shouldSave = true;
+                }
             }
 
             string updated = EditorGUI.DelayedTextField(fieldRect, stringUuid);
@@ -47,6 +57,7 @@ namespace RamenSea.Foundation3DEditor.Components {
                 serializedHighBytes.ulongValue = highBytes;
             }
 
+            EditorGUI.indentLevel = indentLevel;
             EditorGUI.EndProperty();
         }
     }

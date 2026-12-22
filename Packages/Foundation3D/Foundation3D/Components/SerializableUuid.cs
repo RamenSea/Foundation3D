@@ -13,7 +13,8 @@ namespace RamenSea.Foundation3D.Components {
         [SerializeField] private ulong lowBytes;
         [SerializeField] private ulong highBytes;
 
-        public static readonly SerializableUuid Empty = new SerializableUuid(Guid.Empty);
+        // A new instance each time, because Unity can deserialize into the instance that a field holds.
+        public static SerializableUuid Empty => new SerializableUuid(Guid.Empty);
         public SerializableUuid() {
             this.uuid = Guid.NewGuid();
             this.lowBytes = 0;

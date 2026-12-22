@@ -4,6 +4,24 @@ using RamenSea.Foundation.Extensions;
 namespace RamenSea.Foundation3DTests.PredictableRandom {
     public class PredictableRandomStateTest {
         [Test]
+        public void StateDoesNotChangeWithLaterDraws() {
+            var r = new Foundation.General.PredictableRandom(1);
+            r.Next();
+            var saved = r.state;
+            var expected = new[] { r.Next(), r.Next(), r.Next() };
+            r.state = saved;
+            CollectionAssert.AreEqual(expected, new[] { r.Next(), r.Next(), r.Next() });
+        }
+        [Test]
+        public void CopyDoesNotWriteIntoASharedArray() {
+            var first = new Foundation.General.PredictableRandom(1).state;
+            var expected = (int[]) first.seedArray.Clone();
+            var second = first;
+            second.Copy(new Foundation.General.PredictableRandom(2).state);
+            CollectionAssert.AreEqual(expected, first.seedArray);
+            CollectionAssert.AreNotEqual(expected, second.seedArray);
+        }
+        [Test]
         public void TestState() {
             var r1 = new Foundation.General.PredictableRandom(1);
             var r2 = new Foundation.General.PredictableRandom(2);

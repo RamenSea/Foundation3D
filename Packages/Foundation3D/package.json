@@ -13,8 +13,11 @@
   ],
   "category": "Tool",
   "dependencies": {
-    "com.cysharp.unitask": "^2.5.11",
-    "com.dbrizov.naughtyattributes": "^2.1.6",
-    "com.unity.addressables": "5.0.0"
+    "com.cysharp.unitask": "2.5.11",
+    "com.dbrizov.naughtyattributes": "2.1.6",
+    "com.unity.addressables": "5.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
   }
 }
