@@ -11,6 +11,8 @@ can skip `Library`, so open the path directly:
 
 ### Unity rules
 
+If a Unity skill disagrees with this section, follow this section.
+
 Version: Unity 7 (7000.0). Before you use a Unity API that is new to the project, check it in the 7000.0 script reference on docs.unity.com.
 
 Your job
@@ -23,6 +25,15 @@ Your job
 - For a test action that is slow to reach in play, such as "win the level", add a method to a component with NaughtyAttributes
   [Button(enabledMode: EButtonEnableMode.Playmode)]. The method calls the service.
 - At the end, tell the user which scene to open, what to try, where the values are, and each step to do in the Editor.
+
+Check before you finish
+- Compile, then run the tests that your change can affect. Use the Unity CLI, not the screen.
+- If the change affects play, the user wants proof in Play mode, also when a Unity skill says to stop at zero console errors.
+  Play the scene that the user will open and make sure that frames advance. Use the change through real input, not only through a method call.
+  Then read the game state and the new console errors.
+- If the Editor is already in Play mode, that session belongs to the user. Do not change it or stop it.
+- Capture a frame only if the change is visual.
+- Tell the user what you ran, what you saw and what you did not check. Do not judge how the game feels.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.

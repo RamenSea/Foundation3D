@@ -1,3 +1,8 @@
+V 0.5.1
+
+- The agent guide tells agents to check a change in Play mode before they finish, and to follow the guide when a Unity
+  skill disagrees with it
+
 V 0.5.0
 
 - Breaking: removed VContainer. A project that uses it must add it to its own manifest
