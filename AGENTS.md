@@ -27,5 +27,5 @@ After the merge:
 5. Make a GitHub release for the tag, with the title `V 0.5.0` and the changelog section as its text.
 
 - Do not move or delete a tag that is pushed. Games can use it already. Make a new version for a fix.
-- A cloud agent can not push a tag, because GitHub refuses it with error 403. Push it from the user's computer, or give the user the
-  link `https://github.com/RamenSea/Foundation3D/releases/new?tag=<version>&target=v0`.
+- A cloud agent can not push a tag or make a release, because it gets error 403. Push the tag from the user's computer, if the user
+  agrees. For the release, give the user the link `https://github.com/RamenSea/Foundation3D/releases/new?tag=<version>`.
