@@ -5,6 +5,9 @@ Unreleased
 - The agent guide tells agents to check a change in Play mode, and the diff of scenes and prefabs, before they finish
 - Added `Documentation~/GameDesign.md`, a guide for agents that write a game design. The agent guide points to it
 - The agent guide tells agents how to keep saved values when they rename a serialized field
+- Fixed the match sample in the package `README.md`: a restart now makes a new match, and `FixedTick` and `LateTick` reach it
+- The package `README.md` shows how to dispose the services of a context when its constructor throws
+- The agent guide tells agents how to restart a match and how to count a cooldown
 
 V 0.5.0
 
