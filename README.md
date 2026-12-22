@@ -28,6 +28,7 @@ This writes a Foundation3D section, with the package version, in `AGENTS.md` in 
 package changes, Unity updates the section. Commit `AGENTS.md` after an update.
 
 - Text outside the section does not change. Write the rules of your game there.
+- If an update breaks the code of the game while Unity is closed, the section updates after the code compiles again.
 - To stop the updates, delete the section and its two marker lines.
 - If the game has a `CLAUDE.md`, add the line `@AGENTS.md` to it. Without that line, Claude Code does not read `AGENTS.md`.
 
