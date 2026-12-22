@@ -45,20 +45,23 @@ Check before you finish
   Do not say that the work is done if a thing that affects play was not seen in play.
 
 Write game design
-- Before you write a design, read the designs and settings assets that the game already has. Ask the user for the feeling that the game must give, if you do not know it.
-- For a new game or a large mechanic, give the user two or three different ideas first. Write the full design only for the one that the user chooses.
-- Write one short file for each mechanic, in Docs/Design. Do not write the code before the user accepts the design. Use these parts:
+- First read the designs and settings assets that the game already has. If you do not know the feeling that the game must give, ask the user.
+- For a new game or a large mechanic, first give the user two or three ideas. They must differ in what the player does, not only in theme or numbers.
+- If the open question is how something feels, build a small playable version of each idea, so that the user can compare them in play.
+  Do not build the full mechanic or level before the user accepts its design.
+- Write one short file for each mechanic, in Docs/Design, with these parts:
   - Goal: what the player does, and the feeling that it must give, in two sentences.
-  - Rules: a numbered list. Give each rule exact conditions and numbers with units.
+  - Rules: a numbered list, with exact conditions, and numbers with units.
   - Edge cases: pause, death, restart, two inputs at once, and each mechanic that this one touches.
-  - Values: the name of each value in the settings asset, its start value and its limits. The asset is the source of truth after that.
+  - Values: the name of each value in the settings asset, its start value and its limits. After that, the asset is the source of truth.
   - Checks: one line for each rule that a test or a Play mode run can prove.
-- Look for problems in the design before you show it: an option that is always the best, a loop that helps only the player who leads,
-  a state that the player cannot leave, and a rule that contradicts another.
-- Mark each guess as a guess. The user decides what is fun, how the game feels and how hard it is. Do not report on these as if you had tested them.
+  - Not in this version: ideas that the user did not accept. Do not build them.
+- For a level, first write "This level teaches X by making the player do Y". Do not add a part only to improve a number.
+- The user decides what is fun, how the game feels and how hard it is. Mark your guesses about these as guesses.
+  After people play, change the design from their comments. Do not change it again and again from your own score.
 - To balance numbers, play many matches in plain C# with simple bots and a different PredictableRandom seed for each match.
   Give the user the win rates and the values that you suggest. Bots compare options. They do not show how people play.
-- When the code and the design differ, tell the user and correct the one that is wrong. Do not leave them different.
+- If the code and the design differ, tell the user and correct the one that is wrong.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
