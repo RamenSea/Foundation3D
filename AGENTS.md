@@ -3,17 +3,26 @@
 These rules are for work on this repository. The guide for games that use the package is
 `Packages/Foundation3D/Documentation~/AgentGuide.md`.
 
+## Versions
+
+Change the version only for a release, not in each pull request. A release can hold many pull requests.
+
+In a normal pull request:
+- Do not change the version in `Packages/Foundation3D/package.json` or `README.md`, and do not make a tag.
+- Add a line for the change to the `Unreleased` section at the top of `Docs/v0/CHANGELOG.md`. Make the section if it is not there.
+  Start a breaking change with "Breaking:".
+
 ## Release a version
 
 A game installs the package by a git tag, such as `...Foundation3D.git?path=/Packages/Foundation3D#0.5.0`. A version that has no
 tag can not be installed, and the links in the agent guide do not work.
 
-Before the merge, in the pull request that has the change:
+Release only when the user asks for it. Make one pull request for the release:
 1. Set the new version in `Packages/Foundation3D/package.json`, and in the two places in `README.md`: the current version and the
    install line.
-2. Add a `V <version>` section at the top of `Docs/v0/CHANGELOG.md`. Start a breaking change with "Breaking:".
+2. In `Docs/v0/CHANGELOG.md`, rename the `Unreleased` section to `V <version>`.
 
-After the merge:
+After the merge of that pull request:
 1. Make sure that all pull requests for this version are in `v0` and that the tests pass.
 2. Ask the user before you tag, unless they already told you to release this version.
 3. Tag the merge commit on `v0`. The tag name is the version only, with no `v`, and it must be the same as in `package.json`:

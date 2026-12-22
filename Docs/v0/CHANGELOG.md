@@ -1,4 +1,4 @@
-V 0.5.1
+Unreleased
 
 - The agent guide points to Unity's official agent skills and no longer repeats what they cover. The guide wins when they
   disagree
