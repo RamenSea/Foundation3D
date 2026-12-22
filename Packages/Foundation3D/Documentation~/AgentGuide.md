@@ -18,7 +18,8 @@ This section does not repeat them. If you do not have them, ask the user to run 
 If a Unity skill disagrees with this section, follow this section.
 
 Your job
-- A human tests and designs the game in the Unity Editor.
+- You write the code. When the user asks, you also write the game design.
+- The user plays, tunes and changes the game in the Unity Editor, and decides if it is good.
 - The user must be able to open a scene, press Play and try your change. Each scene with a scene host must start alone.
   If its context needs state from an earlier scene, such as a match, the host makes a default one in the Editor (#if UNITY_EDITOR) and throws in a build.
 - Show each value that controls the game in the Inspector: speeds, damage, rates, timings, curves, level setup.
@@ -43,11 +44,21 @@ Check before you finish
 - List each thing that the user asked for as seen in play, failed or not checked.
   Do not say that the work is done if a thing that affects play was not seen in play.
 
-Design decisions
-- The user decides what is fun, how the game feels and how hard it is. Do not report on these as if you had tested them.
-- If a design choice is open, give the user two or three options, or choose a simple default, put it in the Inspector and tell the user.
+Write game design
+- Before you write a design, read the designs and settings assets that the game already has. Ask the user for the feeling that the game must give, if you do not know it.
+- For a new game or a large mechanic, give the user two or three different ideas first. Write the full design only for the one that the user chooses.
+- Write one short file for each mechanic, in Docs/Design. Do not write the code before the user accepts the design. Use these parts:
+  - Goal: what the player does, and the feeling that it must give, in two sentences.
+  - Rules: a numbered list. Give each rule exact conditions and numbers with units.
+  - Edge cases: pause, death, restart, two inputs at once, and each mechanic that this one touches.
+  - Values: the name of each value in the settings asset, its start value and its limits. The asset is the source of truth after that.
+  - Checks: one line for each rule that a test or a Play mode run can prove.
+- Look for problems in the design before you show it: an option that is always the best, a loop that helps only the player who leads,
+  a state that the player cannot leave, and a rule that contradicts another.
+- Mark each guess as a guess. The user decides what is fun, how the game feels and how hard it is. Do not report on these as if you had tested them.
 - To balance numbers, play many matches in plain C# with simple bots and a different PredictableRandom seed for each match.
   Give the user the win rates and the values that you suggest. Bots compare options. They do not show how people play.
+- When the code and the design differ, tell the user and correct the one that is wrong. Do not leave them different.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
