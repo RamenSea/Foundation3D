@@ -33,9 +33,21 @@ Check before you finish
 - Play the scene that the user will open. Use the change through real input, not only through a method call.
   Send key down and key up in separate frames. Then read the game state to make sure that the input arrived.
 - If the change affects the flow of a match, play from the start to the end state. Restart two times and make sure that no old state remains.
+  If the game saves, stop Play mode, start it again and check the loaded state.
+- If the change affects a level, go through each new exit, jump and door with real input, and only with the abilities that the player has there.
+- Read the version control diff of each scene, prefab and asset that you changed. It must have only your change, and no reference that became {fileID: 0} by accident.
+- Play mode, a save or a build can change other files, such as fonts and project settings. Undo such a change only if your run made it.
+  Do not touch a file that the user had already changed.
 - After a fix, repeat the checks that the fix can affect.
 - Capture a frame only if the change is visual.
-- List each thing that the user asked for as seen in play, failed or not checked. Do not judge how the game feels.
+- List each thing that the user asked for as seen in play, failed or not checked.
+  Do not say that the work is done if a thing is not seen in play.
+
+Design decisions
+- The user decides what is fun, how the game feels and how hard it is. Do not report on these as if you had tested them.
+- If a design choice is open, give the user two or three options, or choose a simple default, put it in the Inspector and tell the user.
+- To balance numbers, play many matches in plain C# with simple bots and a different PredictableRandom seed for each match.
+  Give the user the win rates and the values that you suggest. Bots compare options. They do not show how people play.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
@@ -90,6 +102,7 @@ Dependencies (Foundation3D contexts)
 - A service that must be a component: AddService<T>() in Create of the app host, exposed through an interface.
 - Do not add static Instance fields, a service locator or another DI package.
 - Test services in plain C#, with no scene and with new settings objects. Test hosts and components in PlayMode.
+  For a rule with timing or movement, check the state at each tick, not only at the end.
 
 Prefabs
 - Make a prefab for each object that code creates or that is in more than one place. Give it one main component on the root.

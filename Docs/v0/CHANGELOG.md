@@ -2,7 +2,8 @@ Unreleased
 
 - The agent guide points to Unity's official agent skills and no longer repeats what they cover. The guide wins when they
   disagree
-- The agent guide tells agents to check a change in Play mode before they finish
+- The agent guide tells agents to check a change in Play mode, and the diff of scenes and prefabs, before they finish
+- The agent guide says which design decisions stay with the user, and how to test balance with bots
 - The agent guide tells agents how to keep saved values when they rename a serialized field
 
 V 0.5.0
