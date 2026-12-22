@@ -1,3 +1,8 @@
+Unreleased
+
+- Addressable recycler: a recycler or an object that was never active no longer keeps the asset loaded after it is
+  destroyed
+
 V 0.7.0
 
 - Breaking: removed the empty `ILogger` and `ConsoleLogger`

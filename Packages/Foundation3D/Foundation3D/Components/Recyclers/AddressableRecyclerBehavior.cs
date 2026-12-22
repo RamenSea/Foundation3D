@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks.Triggers;
 using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
 using UnityEngine;
@@ -77,6 +78,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 _ = Addressables.ResourceManager.Acquire(this.handle);
                 o.asset = this.handle;
                 o.gameObject.SetActive(true); // the prefab can be inactive
+                o.ReleaseAssetIfNeverActive();
             }
 
             o.spawnedDelay = spawnDelay;
@@ -102,7 +104,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                     return; // Release ended this load and released the handle.
                 }
                 if (this.owner is not null && this.owner == null) {
-                    // The owner was never active, so its OnDestroy did not release this recycler.
+                    // The owner was never active, and the load ended before its destroy trigger ran.
                     this.Release();
                     return;
                 }
@@ -175,7 +177,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         [SerializeField] protected Transform? defaultTransform;
 
         private readonly Dictionary<string, IAddressableRecycler> indexedRecyclers = new();
-        // OnDestroy does not run on an object that was never active, so isDestroyed is not sufficient.
+        private bool hasDestroyTrigger;
+        // Set late, or not at all, if this object was never active, so isGone also checks for null.
         private bool isDestroyed;
         private bool isGone => this.isDestroyed || this == null;
         private Spawner? _spawner;
@@ -199,6 +202,11 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         private IAddressableRecycler For<T>(AssetReference key) where T: MonoBehaviour {
             if (this.isGone) {
                 throw new OperationCanceledException("The recycler is destroyed");
+            }
+            if (!this.hasDestroyTrigger && !this.gameObject.activeInHierarchy) {
+                this.hasDestroyTrigger = true;
+                // The trigger of UniTask also works for an object that is never active. OnDestroy does not.
+                this.GetAsyncDestroyTrigger().CancellationToken.Register(this.ReleaseAll);
             }
             var r = this.indexedRecyclers.GetNullable(key.AssetGUID);
             if (r == null) {
@@ -282,7 +290,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         protected virtual void Reset() {
             this.defaultTransform = this.transform;
         }
-        protected virtual void OnDestroy() {
+        protected virtual void OnDestroy() => this.ReleaseAll();
+        private void ReleaseAll() {
             this.isDestroyed = true;
             foreach (var pair in this.indexedRecyclers) {
                 pair.Value.Release();
