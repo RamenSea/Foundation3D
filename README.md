@@ -17,6 +17,22 @@ Add to your "package.json" file
     "com.unity.addressables": "1.21.14",
 
 
+## Agent guide:
+
+The package has a guide for AI agents. To add it to a game, use the menu item `Foundation3D > Install Agent Guide`, or
+the command line with the project closed:
+
+    <path to Unity> -batchmode -quit -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
+
+This writes a Foundation3D section, with the package version, in `AGENTS.md` in the Unity project folder. When the
+package changes, Unity updates the section. Commit `AGENTS.md` after an update.
+
+- Text outside the section does not change. Write the rules of your game there.
+- To stop the updates, delete the section and its two marker lines.
+- If the game has a `CLAUDE.md`, add the line `@AGENTS.md` to it. Without that line, Claude Code does not read `AGENTS.md`.
+
+The text of the guide is in [AgentGuide.md](Packages/Foundation3D/Documentation~/AgentGuide.md).
+
 ## Contexts:
 
 `Foundation` has a small dependency injection system for Unity and for plain C# servers. See the

@@ -11,6 +11,8 @@ V 0.5.0
 - Recyclers can use a `Spawner` to inject the prefabs that they create
 - Added `DotNet/Foundation`, a project file to build `Foundation` without Unity
 - Added a guide for contexts to the package `README.md`
+- Added a guide for AI agents. `Foundation3D > Install Agent Guide` puts it in the `AGENTS.md` of a game, and package
+  updates keep it current
 
 V 0.4.0
 

@@ -6,6 +6,8 @@
     </PropertyGroup>
     <ItemGroup>
         <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Contexts/BaseContextTests.cs" LinkBase="Source" />
+        <Compile Include="../../Packages/Foundation3D/Foundation3DEditor/AgentGuide/AgentGuideSection.cs" LinkBase="Source" />
+        <Compile Include="../../Packages/Foundation3D/Foundation3DEditorTests/AgentGuide/AgentGuideSectionTests.cs" LinkBase="Source" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
