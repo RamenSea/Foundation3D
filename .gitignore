@@ -534,3 +534,7 @@ test.app
 
 # Hand-written projects that build without Unity
 !DotNet/**/*.csproj
+
+
+# Unity does not import a folder with ~ at the end, but the package must contain it
+!Packages/Foundation3D/Documentation~/

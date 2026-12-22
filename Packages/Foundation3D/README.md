@@ -196,8 +196,15 @@ using System;
 using RamenSea.Foundation3D.Services.Context;
 
 public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
-    protected override LevelContext Create(GameContext app) =>
-        new(app.matches.current ?? throw new InvalidOperationException("Call Begin before a level loads."));
+    protected override LevelContext Create(GameContext app) {
+#if UNITY_EDITOR
+        // Makes a match when you press Play in a level scene.
+        if (app.matches.current == null) {
+            app.matches.Begin(app);
+        }
+#endif
+        return new(app.matches.current ?? throw new InvalidOperationException("Call Begin before a level loads."));
+    }
 }
 ```
 
