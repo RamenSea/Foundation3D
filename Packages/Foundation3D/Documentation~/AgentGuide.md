@@ -14,12 +14,13 @@ can skip `Library`, so open the path directly:
 Version: Unity 7 (7000.0).
 
 Use Unity's official agent skills, such as unity-cli, for how to compile, run tests, use Play mode, edit scenes and assets, and find API pages.
-This section does not repeat them. If you do not have them, ask the user to run `unity skill install <client>`.
+If you do not have them, ask the user to run `unity skill install <client>`.
 If a Unity skill disagrees with this section, follow this section.
 
 Your job
 - You write the code. When the user asks, you also write the game design.
-- The user plays, tunes and changes the game in the Unity Editor, and decides if it is good.
+- The user plays, tunes and changes the game in the Unity Editor, and decides if it is fun, how it feels and how hard it is.
+  Do not report on these as if you had tested them.
 - The user must be able to open a scene, press Play and try your change. Each scene with a scene host must start alone.
   If its context needs state from an earlier scene, such as a match, the host makes a default one in the Editor (#if UNITY_EDITOR) and throws in a build.
 - Show each value that controls the game in the Inspector: speeds, damage, rates, timings, curves, level setup.
@@ -31,37 +32,21 @@ Your job
 
 Check before you finish
 - If the change affects play, the user wants proof in Play mode. Unity skills tell you to stop at zero console errors. That is not enough here.
-- Play the scene that the user will open. Use the change through real input, not only through a method call.
-  Send key down and key up in separate frames. Then read the game state to make sure that the input arrived.
-- If the change affects the flow of a match, play from the start to the end state. Restart two times and make sure that no old state remains.
-  If the game saves, stop Play mode, start it again and check the loaded state.
-- If the change affects a level, go through each new exit, jump and door with real input, and only with the abilities that the player has there.
+- Play the scene that the user will open. Use the change through simulated input, not only through a method call. Then read the game state
+  to make sure that the input arrived. If it does not arrive, check through a method call and tell the user that input was not checked.
+- If the change affects the flow of a match, such as the start, the end state, a restart or a scene change, play from the start to the end state.
+  Use a test button or a settings value to reach the end fast. Then restart and make sure that no old state remains.
+- If the change affects saved data, stop Play mode, start it again and check the loaded state.
 - Read the version control diff of each scene, prefab and asset that you changed. It must have only your change, and no reference that became {fileID: 0} by accident.
-- Play mode, a save or a build can change other files, such as fonts and project settings. Undo such a change only if your run made it.
-  Do not touch a file that the user had already changed.
+- Play mode, a save or a build can change files that are not part of your task, such as fonts and project settings.
+  Do not commit them and do not undo them. List them for the user.
 - After a fix, repeat the checks that the fix can affect.
-- Capture a frame only if the change is visual.
 - List each thing that the user asked for as seen in play, failed or not checked.
   Do not say that the work is done if a thing that affects play was not seen in play.
 
-Write game design
-- First read the designs and settings assets that the game already has. If you do not know the feeling that the game must give, ask the user.
-- For a new game or a large mechanic, first give the user two or three ideas. They must differ in what the player does, not only in theme or numbers.
-- If the open question is how something feels, build a small playable version of each idea, so that the user can compare them in play.
-  Do not build the full mechanic or level before the user accepts its design.
-- Write one short file for each mechanic, in Docs/Design, with these parts:
-  - Goal: what the player does, and the feeling that it must give, in two sentences.
-  - Rules: a numbered list, with exact conditions, and numbers with units.
-  - Edge cases: pause, death, restart, two inputs at once, and each mechanic that this one touches.
-  - Values: the name of each value in the settings asset, its start value and its limits. After that, the asset is the source of truth.
-  - Checks: one line for each rule that a test or a Play mode run can prove.
-  - Not in this version: ideas that the user did not accept. Do not build them.
-- For a level, first write "This level teaches X by making the player do Y". Do not add a part only to improve a number.
-- The user decides what is fun, how the game feels and how hard it is. Mark your guesses about these as guesses.
-  After people play, change the design from their comments. Do not change it again and again from your own score.
-- To balance numbers, play many matches in plain C# with simple bots and a different PredictableRandom seed for each match.
-  Give the user the win rates and the values that you suggest. Bots compare options. They do not show how people play.
-- If the code and the design differ, tell the user and correct the one that is wrong.
+Game design
+- Before you design a mechanic, a level or balance numbers, or write a design file, read `Documentation~/GameDesign.md`.
+  It is in the same folder as the README.md above. Open the path directly.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
@@ -70,6 +55,7 @@ Work in code
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
+- If you cannot reach an Editor, do not edit .unity, .prefab or .asset files by hand. Write an Editor script that the user runs, or tell the user the exact steps.
 - In an Editor script, set serialized fields with SerializedObject and ApplyModifiedProperties, then save the scene or the assets.
   A direct write to a prefab instance in a scene can be lost with no error.
 - Move or rename a file together with its .meta file.
