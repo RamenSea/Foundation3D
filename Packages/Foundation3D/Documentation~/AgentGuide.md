@@ -29,7 +29,7 @@ Your job
 - At the end, tell the user which scene to open, what to try, where the values are, and each step to do in the Editor.
 
 Check before you finish
-- If the change affects play, the user wants proof in Play mode. Do not stop at zero console errors, as the Unity skills say.
+- If the change affects play, the user wants proof in Play mode. Unity skills tell you to stop at zero console errors. That is not enough here.
 - Play the scene that the user will open. Use the change through real input, not only through a method call.
   Send key down and key up in separate frames. Then read the game state to make sure that the input arrived.
 - If the change affects the flow of a match, play from the start to the end state. Restart two times and make sure that no old state remains.
