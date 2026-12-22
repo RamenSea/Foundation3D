@@ -124,6 +124,9 @@ Without a component, use `PrefabRecycler<T>`, `KeyedPrefabRecycler<K, T>` or `Ad
 `recycler` on an object, so give it back with `pool.Recycle(bullet)`.
 
 ```csharp
+using RamenSea.Foundation3D.Components.Recyclers;
+using UnityEngine;
+
 public class Bullet: RecyclableObject {
     private void OnCollisionEnter(Collision collision) => this.Recycle();
 }
@@ -258,7 +261,7 @@ public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
 ## 4. Run the contexts in a server
 
 Add the Foundation3D repository as a git submodule and reference `DotNet/Foundation/Foundation.csproj`. Keep the full
-repository, because the project compiles the source in `Packages/`.
+repository, because the project compiles the source in `Packages/`. The server needs .NET 10.
 
 ```csharp
 using var game = new GameContext();
