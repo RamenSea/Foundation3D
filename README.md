@@ -33,6 +33,8 @@ package changes, Unity updates the section. Commit `AGENTS.md` after an update.
 - If the game has a `CLAUDE.md`, add the line `@AGENTS.md` to it. Without that line, Claude Code does not read `AGENTS.md`.
 
 The text of the guide is in [AgentGuide.md](Packages/Foundation3D/Documentation~/AgentGuide.md).
+It sends an agent that works on game design to [GameDesign.md](Packages/Foundation3D/Documentation~/GameDesign.md), which stays in the
+package, so an agent loads it only when it needs it.
 
 ## Contexts:
 

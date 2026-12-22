@@ -11,10 +11,16 @@ can skip `Library`, so open the path directly:
 
 ### Unity rules
 
-Version: Unity 7 (7000.0). Before you use a Unity API that is new to the project, check it in the 7000.0 script reference on docs.unity.com.
+Version: Unity 7 (7000.0).
+
+Use Unity's official agent skills, such as unity-cli, for how to compile, run tests, use Play mode, edit scenes and assets, and find API pages.
+If you do not have them, ask the user to run `unity skill install <client>`.
+If a Unity skill disagrees with this section, follow this section.
 
 Your job
-- A human tests and designs the game in the Unity Editor.
+- You write the code. When the user asks, you also write the game design.
+- The user plays, tunes and changes the game in the Unity Editor, and decides if it is fun, how it feels and how hard it is.
+  Do not report on these as if you had tested them.
 - The user must be able to open a scene, press Play and try your change. Each scene with a scene host must start alone.
   If its context needs state from an earlier scene, such as a match, the host makes a default one in the Editor (#if UNITY_EDITOR) and throws in a build.
 - Show each value that controls the game in the Inspector: speeds, damage, rates, timings, curves, level setup.
@@ -24,6 +30,24 @@ Your job
   [Button(enabledMode: EButtonEnableMode.Playmode)]. The method calls the service.
 - At the end, tell the user which scene to open, what to try, where the values are, and each step to do in the Editor.
 
+Check before you finish
+- If the change affects play, the user wants proof in Play mode. Unity skills tell you to stop at zero console errors. That is not enough here.
+- Play the scene that the user will open. Use the change through simulated input, not only through a method call. Then read the game state
+  to make sure that the input arrived. If it does not arrive, check through a method call and tell the user that input was not checked.
+- If the change affects the flow of a match, such as the start, the end state, a restart or a scene change, play from the start to the end state.
+  Use a test button or a settings value to reach the end fast. Then restart and make sure that no old state remains.
+- If the change affects saved data, stop Play mode, start it again and check the loaded state.
+- Read the version control diff of each scene, prefab and asset that you changed. It must have only your change, and no reference that became {fileID: 0} by accident.
+- Play mode, a save or a build can change files that are not part of your task, such as fonts and project settings.
+  Do not commit them and do not undo them. List them for the user.
+- After a fix, repeat the checks that the fix can affect.
+- List each thing that the user asked for as seen in play, failed or not checked.
+  Do not say that the work is done if a thing that affects play was not seen in play.
+
+Game design
+- Before you design a mechanic, a level or balance numbers, or write a design file, read `Documentation~/GameDesign.md`.
+  It is in the same folder as the README.md above. Open the path directly.
+
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
 - Put game rules, contexts and settings classes in shared code: plain C# in an assembly definition that references Foundation
@@ -31,7 +55,7 @@ Work in code
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
-- Do not edit .unity, .prefab or .asset files by hand. Write an Editor script, or tell the user the exact steps.
+- If you cannot reach an Editor, do not edit .unity, .prefab or .asset files by hand. Write an Editor script that the user runs, or tell the user the exact steps.
 - In an Editor script, set serialized fields with SerializedObject and ApplyModifiedProperties, then save the scene or the assets.
   A direct write to a prefab instance in a scene can be lost with no error.
 - Move or rename a file together with its .meta file.
@@ -56,6 +80,8 @@ public class MatchSettingsAsset: ScriptableObject {
 - A service keeps the settings object and reads a field each time it uses the value. Do not copy a value in a constructor.
   Do not keep an item of a settings list, or its index. Find the item in the list each time, by an id field.
   Game code must not write to a settings object. In the Editor, that changes the asset.
+- When you rename a serialized field, keep its saved values. In Unity code, add [FormerlySerializedAs("oldName")]. Shared code cannot use it:
+  add the new field, copy the value in each asset with an Editor script, then remove the old field.
 - Do not put a design value in a constant. Put it in a scene object only if it is for that scene, such as level setup.
   A scene object loses a change from Play mode. An asset keeps it.
 - A value that only the component of one prefab reads can be a [SerializeField] on it, with [Range] or [Min] and a [Tooltip] with the unit.
@@ -76,6 +102,7 @@ Dependencies (Foundation3D contexts)
 - A service that must be a component: AddService<T>() in Create of the app host, exposed through an interface.
 - Do not add static Instance fields, a service locator or another DI package.
 - Test services in plain C#, with no scene and with new settings objects. Test hosts and components in PlayMode.
+  For a rule with timing or movement, check the state at each tick, not only at the end.
 
 Prefabs
 - Make a prefab for each object that code creates or that is in more than one place. Give it one main component on the root.

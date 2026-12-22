@@ -1,3 +1,11 @@
+Unreleased
+
+- The agent guide points to Unity's official agent skills and no longer repeats what they cover. The guide wins when they
+  disagree
+- The agent guide tells agents to check a change in Play mode, and the diff of scenes and prefabs, before they finish
+- Added `Documentation~/GameDesign.md`, a guide for agents that write a game design. The agent guide points to it
+- The agent guide tells agents how to keep saved values when they rename a serialized field
+
 V 0.5.0
 
 - Breaking: removed VContainer. A project that uses it must add it to its own manifest
