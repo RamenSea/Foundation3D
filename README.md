@@ -30,8 +30,8 @@ package changes, Unity updates the section. Commit `AGENTS.md` after an update.
 - Text outside the section does not change. Write the rules of your game there.
 - If an update breaks the code of the game while Unity is closed, the section updates after the code compiles again.
 - To stop the updates, delete the section and its two marker lines.
-- If the game has a `CLAUDE.md`, add the line `@AGENTS.md` to it, or `@../AGENTS.md` if the file is in `.claude`.
-  Without that line, Claude Code does not read `AGENTS.md`.
+- If the Unity project folder or a folder above it has a `CLAUDE.md`, Claude Code does not read `AGENTS.md`. Then add the
+  line `@AGENTS.md` to a `CLAUDE.md` next to `AGENTS.md`, or `@../AGENTS.md` if that file is in `.claude`.
 
 The text of the guide is in [AgentGuide.md](Packages/Foundation3D/Documentation~/AgentGuide.md).
 It sends an agent that works on game design to [GameDesign.md](Packages/Foundation3D/Documentation~/GameDesign.md), which stays in the

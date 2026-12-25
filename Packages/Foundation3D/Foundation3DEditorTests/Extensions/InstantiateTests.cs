@@ -17,12 +17,33 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
             Object.DestroyImmediate(original);
         }
         [Test]
+        public void CopiesOnlyTheChildOfAPrefabAsset() {
+            var original = new GameObject("Root");
+            new GameObject("Child").transform.SetParent(original.transform);
+            GameObject copy = null;
+            try {
+                var prefab = PrefabUtility.SaveAsPrefabAsset(original, PREFAB_PATH);
+                copy = prefab.transform.GetChild(0).gameObject.Instantiate();
+                StringAssert.StartsWith("Child", copy.name);
+                Assert.IsNull(copy.transform.parent);
+            } finally {
+                if (copy != null) {
+                    Object.DestroyImmediate(copy.transform.root.gameObject);
+                }
+                Object.DestroyImmediate(original);
+                AssetDatabase.DeleteAsset(PREFAB_PATH);
+            }
+        }
+        [Test]
         public void KeepsTheLinkToAPrefabAsset() {
             var original = new GameObject("Original");
             GameObject instance = null;
             try {
                 var prefab = PrefabUtility.SaveAsPrefabAsset(original, PREFAB_PATH);
                 instance = prefab.Instantiate();
+                Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
+                Object.DestroyImmediate(instance);
+                instance = prefab.transform.Instantiate().gameObject;
                 Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
             } finally {
                 Object.DestroyImmediate(instance);

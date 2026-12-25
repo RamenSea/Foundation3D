@@ -108,6 +108,9 @@ To spawn, a component implements `IInject<ClientMatchContext>`, keeps `context.s
 Components with `IInject<MatchContext>` still work, because a `ClientMatchContext` is a `MatchContext`. Do not spawn in
 the constructor of a context, because its properties are not all set.
 
+If you make a client subclass of the app context, use the same type in `BaseAppHost<...>` and as the second type of each
+`BaseSceneHost<..., ...>`.
+
 ### Recyclers
 
 A recycler keeps objects that are not in use and gives them out again. Add one of these components to the scene:
@@ -121,7 +124,8 @@ A recycler keeps objects that are not in use and gives them out again. Add one o
 | `AddressableRecyclerBehavior` | addressable prefabs, loaded on the first `Get` | the component that you ask for |
 
 Without a component, use `PrefabRecycler<T>`, `KeyedPrefabRecycler<K, T>` or `AddressableRecycler<T>`. These do not set
-`recycler` on an object, so give it back with `pool.Recycle(bullet)`.
+`recycler` on an object, so give it back with `pool.Recycle(bullet)`. `AddressableRecycler<T>` also does not call `OnGet`
+and `OnRecycle` of an `AddressableRecyclerObject`.
 
 ```csharp
 using RamenSea.Foundation3D.Components.Recyclers;

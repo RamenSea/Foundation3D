@@ -11,6 +11,13 @@ namespace RamenSea.Foundation3DTests.Extensions {
         }
 
         [Test]
+        public void NextIsNeverMoreThanTheMaximum() {
+            var highest = new Fixed { value = (int.MaxValue - 1) * (1.0 / int.MaxValue) };
+            Assert.AreEqual(0.2f, highest.Next(-0.1f, 0.2f));
+            Assert.AreEqual(0.1f, highest.Next(-1f, 0.1f));
+            Assert.AreEqual(1f, highest.Next(5f, 1f));
+        }
+        [Test]
         public void NextBoolWithAChanceOf1IsAlwaysTrue() {
             // The largest sample. As a float, it is 1.
             var highest = new Fixed { value = (int.MaxValue - 1) * (1.0 / int.MaxValue) };

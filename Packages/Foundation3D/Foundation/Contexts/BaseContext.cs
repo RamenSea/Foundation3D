@@ -56,6 +56,7 @@ namespace RamenSea.Foundation.Contexts {
         /// <summary>
         /// Ticks the owned services in the order that they were added.
         /// It does not tick child contexts. Tick each context yourself, or use a host in Unity.
+        /// If a service throws, the exception goes to the caller, and the services after it do not run in that call.
         /// </summary>
         public void Tick(float deltaTime) {
             for (var i = 0; i < this.owned.Count; i++) {

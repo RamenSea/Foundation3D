@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -66,15 +67,20 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         }
 
         private static void WarnIfClaudeSkipsAgentsFile() {
-            var claudePaths = new[] { "CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md" }
-                .Select(path => Path.Combine(projectPath, path)).Where(File.Exists).ToList();
-            // A CLAUDE.md that is a link to AGENTS.md has the section itself.
-            if (claudePaths.Count > 0 && !claudePaths.Select(path => File.ReadAllText(path))
-                    .Any(text => text.Contains("AGENTS.md") || AgentGuideSection.Contains(text))) {
-                // Claude Code resolves an import from the folder of the file that has it.
-                var import = claudePaths[0].EndsWith(".claude/CLAUDE.md") ? "@../AGENTS.md" : "@AGENTS.md";
-                Debug.LogWarning($"Claude Code reads {claudePaths[0]} and skips AGENTS.md. " +
-                                 $"Add an import of AGENTS.md to it, such as a line with only {import}.");
+            // Claude Code also reads the folders above the project, but not the root of the file system.
+            // The CLAUDE.md of the user does not make it skip AGENTS.md.
+            var userPath = Path.GetFullPath(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude/CLAUDE.md"));
+            var claudePaths = new List<string>();
+            for (var folder = new DirectoryInfo(projectPath); folder.Parent != null; folder = folder.Parent) {
+                claudePaths.AddRange(new[] { "CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md" }
+                    .Select(path => Path.GetFullPath(Path.Combine(folder.FullName, path)))
+                    .Where(path => path != userPath && File.Exists(path)));
+            }
+            if (claudePaths.Count > 0 &&
+                !claudePaths.Any(path => AgentGuideSection.IsLoadedBy(path, File.ReadAllText(path), agentsPath))) {
+                Debug.LogWarning($"Claude Code reads {claudePaths[0]} and skips {agentsPath}. Add a line with only " +
+                                 "@AGENTS.md to a CLAUDE.md next to AGENTS.md. Make that file if it is not there.");
             }
         }
     }

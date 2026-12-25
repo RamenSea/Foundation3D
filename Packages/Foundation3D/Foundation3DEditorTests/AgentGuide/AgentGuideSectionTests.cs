@@ -35,6 +35,16 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
             Assert.AreEqual($"# My game\n\n{SECTION_1}\n".Replace("\n", "\r\n"), text);
             Assert.AreEqual(text, AgentGuideSection.Write(text, GUIDE.Replace("\n", "\r\n"), "1.0.0"));
         }
+        [TestCase("/repo/My Game/CLAUDE.md", "# Rules\n@AGENTS.md", true)]
+        [TestCase("/repo/My Game/CLAUDE.md", SECTION_1, true)]
+        [TestCase("/repo/My Game/.claude/CLAUDE.md", "@../AGENTS.md", true)]
+        [TestCase("/repo/CLAUDE.md", "@My\\ Game/AGENTS.md", true)]
+        [TestCase("/repo/My Game/CLAUDE.md", "See AGENTS.md or `@AGENTS.md`", false)]
+        [TestCase("/repo/My Game/.claude/CLAUDE.md", "@AGENTS.md", false)]
+        [TestCase("/repo/CLAUDE.md", "@AGENTS.md", false)]
+        public void FindsAnImportOfTheAgentsFile(string claudePath, string claudeText, bool isLoaded) {
+            Assert.AreEqual(isLoaded, AgentGuideSection.IsLoadedBy(claudePath, claudeText, "/repo/My Game/AGENTS.md"));
+        }
         [TestCase(AgentGuideSection.BEGIN + "\nText")]
         [TestCase("Text\n" + AgentGuideSection.END)]
         [TestCase(AgentGuideSection.END + "\n" + AgentGuideSection.BEGIN)]

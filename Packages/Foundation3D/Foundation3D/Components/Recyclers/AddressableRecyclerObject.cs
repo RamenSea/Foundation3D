@@ -18,7 +18,15 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         internal AsyncOperationHandle<GameObject> asset;
 
         public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this);
+        /// <summary>
+        /// Runs at the end of each Get of an AddressableRecyclerBehavior, after OnEnable.
+        /// A plain AddressableRecycler does not call it.
+        /// </summary>
         public virtual void OnGet() {}
+        /// <summary>
+        /// Runs before an AddressableRecyclerBehavior puts the object in its pool.
+        /// A plain AddressableRecycler does not call it.
+        /// </summary>
         public virtual void OnRecycle() {}
         internal void ReleaseAssetIfNeverActive() {
             if (!this.gameObject.activeInHierarchy) {

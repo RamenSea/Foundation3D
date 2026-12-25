@@ -8,14 +8,17 @@ namespace RamenSea.Foundation.Extensions {
         public static float Next(this Random r, float minValue, float maxValue) {
             var f = r.NextDouble().ToFloat();
             var diff = maxValue - minValue;
-            return minValue + (f * diff);
+            return AtMost(minValue + (f * diff), minValue, maxValue);
         }
         /// <summary>Returns a value from minValue to maxValue. Rounding can return maxValue.</summary>
         public static float Next(this PredictableRandom r, float minValue, float maxValue) {
             var f = r.NextDouble().ToFloat();
             var diff = maxValue - minValue;
-            return minValue + (f * diff);
+            return AtMost(minValue + (f * diff), minValue, maxValue);
         }
+        // The sum can round to a value above maxValue. A range with minValue above maxValue keeps its value.
+        private static float AtMost(float value, float minValue, float maxValue) =>
+            value > maxValue && minValue <= maxValue ? maxValue : value;
         public static bool NextBool(this Random r, float percentChance) {
             return r.NextDouble() < percentChance;
         }

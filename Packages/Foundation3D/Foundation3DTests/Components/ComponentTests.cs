@@ -14,6 +14,12 @@ namespace RamenSea.Foundation3DTests.Components {
             public SerializableUuid id = SerializableUuid.Empty;
         }
 
+        [Serializable]
+        public class DefaultHolder {
+            public static readonly Guid Default = Guid.Parse("11111111-2222-3333-4444-555555555555");
+            public SerializableUuid id = new(Default);
+        }
+
         [Test]
         public void DeserializationDoesNotChangeEmpty() {
             var saved = new UuidHolder { id = Guid.NewGuid() };
@@ -21,6 +27,10 @@ namespace RamenSea.Foundation3DTests.Components {
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(saved), holder);
             Assert.AreEqual(saved.id, holder.id);
             Assert.AreEqual(Guid.Empty, (Guid) SerializableUuid.Empty);
+        }
+        [Test]
+        public void AMissingFieldKeepsItsDefault() {
+            Assert.AreEqual(DefaultHolder.Default, (Guid) JsonUtility.FromJson<DefaultHolder>("{}").id);
         }
         [UnityTest]
         public IEnumerator VariationAudioSourceFindsItsAudioSource() {

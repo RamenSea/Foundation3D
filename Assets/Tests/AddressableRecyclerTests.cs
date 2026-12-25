@@ -187,6 +187,13 @@ namespace Tests {
             Assert.AreEqual(1, this.Children());
         });
         [UnityTest]
+        public IEnumerator TokenCancelsAGetWithALoadThatFails() => UniTask.ToCoroutine(async () => {
+            using var source = new CancellationTokenSource();
+            var canceled = this.recycler.Get<AddressableRecyclerObject>(NoComponent(), source.Token);
+            source.Cancel();
+            await AssertCanceled(canceled);
+        });
+        [UnityTest]
         public IEnumerator FailedLoadThrowsForEachCallerAndTriesAgain() => UniTask.ToCoroutine(async () => {
             for (var i = 0; i < 2; i++) {
                 try {

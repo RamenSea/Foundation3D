@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace RamenSea.Foundation3DEditor.AgentGuide {
     // The Foundation3D section in the AGENTS.md text of a game. Text outside the markers belongs to the game.
@@ -9,6 +12,14 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         public const string VERSION_TOKEN = "{{version}}";
 
         public static bool Contains(string text) => text.Contains(BEGIN) || text.Contains(END);
+
+        // True if the text of a CLAUDE.md has the section, because it is a link to AGENTS.md, or imports that AGENTS.md.
+        // Claude Code resolves an import from the folder of the file that has it.
+        public static bool IsLoadedBy(string claudePath, string claudeText, string agentsPath) =>
+            Contains(claudeText) || Regex.Matches(claudeText, @"(?<!\S)@((?:\\ |\S)*AGENTS\.md)").Cast<Match>()
+                .Select(match => match.Groups[1].Value.Replace("\\ ", " "))
+                .Any(import => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(claudePath), import)) ==
+                               Path.GetFullPath(agentsPath));
 
         // Replaces the section, or adds it at the end if the text has none. Keeps the line endings of the text.
         public static string Write(string text, string guide, string version) {
