@@ -18,9 +18,10 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
     /// </summary>
     public struct UnityJsonSerializer: IKeyStoreJsonSerializer {
         public bool CanSerialize(Type t) {
+            t = Nullable.GetUnderlyingType(t) ?? t;
             // JsonUtility writes {} for these types, which loses the value.
             return !(t.IsEnum || t.IsArray || t == typeof(System.Numerics.BigInteger) ||
-                     // Generic structs stay. ValueTuple works, and Nullable is only for reads.
+                     // Generic structs stay, because ValueTuple works.
                      (t.Namespace == "System" && (t.IsClass || !t.IsGenericType)) ||
                      (t.Namespace?.StartsWith("System.Collections") ?? false));
         }
@@ -28,12 +29,9 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             return JsonUtility.ToJson(obj, prettyPrint: prettyPrint);
         }
         public T Deserialize<T>(string json, T defaultValue) {
-            var t = JsonUtility.FromJson<T>(json);
-            if (t == null) {
-                return defaultValue;
-            }
-
-            return t;
+            // JsonUtility can not read a Nullable, so this reads the type in it.
+            var obj = JsonUtility.FromJson(json, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T));
+            return obj == null ? defaultValue : (T) obj;
         }
     }
     /// <summary>
