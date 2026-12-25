@@ -42,6 +42,9 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
                 var prefab = PrefabUtility.SaveAsPrefabAsset(original, PREFAB_PATH);
                 instance = prefab.Instantiate();
                 Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
+                Object.DestroyImmediate(instance);
+                instance = prefab.transform.Instantiate().gameObject;
+                Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
             } finally {
                 Object.DestroyImmediate(instance);
                 Object.DestroyImmediate(original);

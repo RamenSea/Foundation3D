@@ -100,6 +100,8 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         
         /// <summary>
         /// Throws if jsonSerializer is not set.
+        /// With UnityJsonSerializer, T can not be a ScriptableObject or MonoBehaviour, although Set accepts them. Read
+        /// those with GetString and JsonUtility.FromJsonOverwrite.
         /// </summary>
         [CanBeNull]
         public T GetDeserializedObject<T>([NotNull] string key, T defaultValue = default);

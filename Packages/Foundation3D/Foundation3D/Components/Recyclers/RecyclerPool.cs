@@ -1,5 +1,7 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks.Triggers;
 using RamenSea.Foundation.General;
 using RamenSea.Foundation3D.Extensions;
 using UnityEngine;
@@ -68,6 +70,19 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 t.SetLocalPositionAndRotation(prefab.localPosition, prefab.localRotation);
             }
             t.localScale = prefab.localScale;
+        }
+    }
+
+    internal static class NeverActive {
+        /// <summary>
+        /// Runs the action after the destroy of an inactive owner. Unity does not call OnDestroy on an object that was
+        /// never active, but the trigger of UniTask also works for it. If the owner became active, both run.
+        /// </summary>
+        public static void OnDestroy(MonoBehaviour owner, Action action) {
+            // In edit mode, the trigger component could be saved in the scene.
+            if (Application.isPlaying && !owner.gameObject.activeInHierarchy) {
+                owner.GetAsyncDestroyTrigger().CancellationToken.Register(action);
+            }
         }
     }
 

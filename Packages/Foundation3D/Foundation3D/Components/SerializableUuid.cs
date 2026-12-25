@@ -16,14 +16,15 @@ namespace RamenSea.Foundation3D.Components {
         // A new instance each time, because Unity can deserialize into the instance that a field holds.
         public static SerializableUuid Empty => new SerializableUuid(Guid.Empty);
         public SerializableUuid() {
+            // The bytes stay 0. If saved data lacks this field, it loads as Empty and not as a new uuid on each load.
             this.uuid = Guid.NewGuid();
             this.lowBytes = 0;
             this.highBytes = 0;
         }
         public SerializableUuid(Guid uuid) {
             this.uuid = uuid;
-            this.lowBytes = 0;
-            this.highBytes = 0;
+            // Unity can call OnAfterDeserialize without data for this field. Then the value stays.
+            uuid.GetULong(out this.lowBytes, out this.highBytes);
         }
         public SerializableUuid(ulong lowBytes, ulong highBytes) {
             this.uuid = UUIDExtensions.CreateUuidFrom(lowBytes, highBytes);

@@ -13,8 +13,15 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
 
         private PrefabRecycler<T> _prefabRecycler;
         // Made on first use, because another component can call Get before the Awake of this one.
-        protected PrefabRecycler<T> prefabRecycler => this._prefabRecycler ??=
-            new PrefabRecycler<T>(this.prefab, this.parentingTransform, this._spawner);
+        protected PrefabRecycler<T> prefabRecycler {
+            get {
+                if (this._prefabRecycler == null) {
+                    this._prefabRecycler = new PrefabRecycler<T>(this.prefab, this.parentingTransform, this._spawner);
+                    NeverActive.OnDestroy(this, this._prefabRecycler.Clear);
+                }
+                return this._prefabRecycler;
+            }
+        }
         private Spawner _spawner;
         /// <summary>
         /// Creates and injects the prefabs. Without it, the recycler does not inject them.
@@ -29,6 +36,10 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 }
             }
         }
+
+        // Set late, or not at all, if this object was never active, so isGone also checks for null.
+        private bool isDestroyed;
+        private bool isGone => this.isDestroyed || this == null;
 
         // Empty, so that a subclass can call base.Awake.
         protected virtual void Awake() { }
@@ -46,7 +57,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// If this recycler is destroyed, it destroys the object.
         /// </summary>
         public void Recycle(T t) {
-            if (this == null) {
+            if (this.isGone) {
                 if (t != null) {
                     Destroy(t.gameObject);
                 }
@@ -66,6 +77,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// </summary>
         protected virtual void OnRecycle(T t) { }
         protected virtual void OnDestroy() {
+            this.isDestroyed = true;
             this._prefabRecycler?.Clear();
         }
     }

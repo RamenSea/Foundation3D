@@ -1,3 +1,16 @@
+Unreleased
+
+- Recyclers: a recycler that was never active also destroys the objects in its pool when it is destroyed
+- Recyclers: `Recycle` in the `OnDestroy` of another component on a destroyed recycler destroys the object
+- Addressable recycler: a canceled `Get` throws `OperationCanceledException` also if the load fails
+- `SerializableUuid`: a default value made from a `Guid` stays if the saved data has no such field. It was `Guid.Empty`
+- `Instantiate` in edit mode copies only the child, if you give it a child of a prefab asset
+- `Next(float, float)` never returns a value above the maximum. Rounding did that about one time in 40 million
+- Install Agent Guide warns about a `CLAUDE.md` in a folder above the project, and about one that names `AGENTS.md`
+  without an import of it
+- The error of a scene host with no app host tells you to check the context type of the app host
+- Docs: hooks of `AddressableRecyclerObject`, an exception in `Tick`, and Unity objects in the key store
+
 V 0.7.1
 
 - Addressable recycler: a recycler or an object that was never active no longer keeps the asset loaded after it is
