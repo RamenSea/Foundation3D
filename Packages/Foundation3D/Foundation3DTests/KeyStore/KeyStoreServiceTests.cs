@@ -55,6 +55,12 @@ namespace RamenSea.Foundation3DTests.KeyStore {
             Assert.AreEqual((1, 2), this.store.GetDeserializedObject<(int, int)>(KEY));
         }
         [Test]
+        public void ReadsAStructAsNullable() {
+            Assert.IsNull(this.store.GetDeserializedObject<UnityEngine.Vector3?>(KEY));
+            this.store.Set(KEY, new UnityEngine.Vector3(1, 2, 3));
+            Assert.AreEqual(new UnityEngine.Vector3(1, 2, 3), this.store.GetDeserializedObject<UnityEngine.Vector3?>(KEY));
+        }
+        [Test]
         public void TypesThatJsonUtilityLosesThrowAndKeepTheOldValue() {
             this.store.Set(KEY, "old");
             foreach (var value in new object[] {
