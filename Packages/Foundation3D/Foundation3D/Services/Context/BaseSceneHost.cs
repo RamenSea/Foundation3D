@@ -29,7 +29,8 @@ namespace RamenSea.Foundation3D.Services.Context {
             var app = BaseAppHost<TApp>.current;
             if (app == null) {
                 throw new InvalidOperationException($"{typeof(TApp).Name} is not running. " +
-                    "Call Boot before the scene loads, or look for an earlier error from its host.");
+                    "Call Boot before the scene loads, look for an earlier error from its host, or check that the " +
+                    $"app host is a BaseAppHost<{typeof(TApp).Name}>. A host of a subclass does not count.");
             }
 
             // Collect before Create, because a Spawner injects the objects that Create makes.

@@ -57,7 +57,11 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             var spawnDelay = 0f;
             if (this.prefab == null) {
                 var loadTime = Time.time;
-                await this.LoadPrefabAsync();
+                try {
+                    await this.LoadPrefabAsync();
+                } catch (Exception) when (cancellationToken.IsCancellationRequested) {
+                    // The next line throws the cancellation instead of the load error.
+                }
                 cancellationToken.ThrowIfCancellationRequested();
                 spawnDelay = Time.time - loadTime;
             }
