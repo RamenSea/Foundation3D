@@ -11,6 +11,12 @@ namespace RamenSea.Foundation3DTests.KeyStore {
         public class Save {
             public int level;
         }
+        public class NotSerializable {
+            public int level;
+        }
+        public class Asset: UnityEngine.ScriptableObject {
+            public int level;
+        }
         public enum Mode { A, B }
 
         private const string KEY = "key";
@@ -61,6 +67,20 @@ namespace RamenSea.Foundation3DTests.KeyStore {
                 Assert.Throws<BaseFoundationException>(() => this.store.Set(KEY, value), value.GetType().Name);
             }
             Assert.AreEqual("old", this.store.GetString(KEY));
+        }
+        [Test]
+        public void StoresAClassWithoutTheSerializableAttribute() {
+            this.store.Set(KEY, new NotSerializable { level = 3 });
+            Assert.AreEqual(3, this.store.GetDeserializedObject<NotSerializable>(KEY).level);
+        }
+        [Test]
+        public void AUnityObjectThrows() {
+            var asset = UnityEngine.ScriptableObject.CreateInstance<Asset>();
+            try {
+                Assert.Throws<BaseFoundationException>(() => this.store.Set(KEY, asset));
+            } finally {
+                UnityEngine.Object.DestroyImmediate(asset);
+            }
         }
         [Test]
         public void GetDeserializedObjectThrowsWithNoSerializer() {

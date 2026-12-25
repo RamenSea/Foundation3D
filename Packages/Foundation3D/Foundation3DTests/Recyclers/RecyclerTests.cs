@@ -38,7 +38,12 @@ namespace RamenSea.Foundation3DTests.Recyclers {
         public class KeyedItemRecycler: KeyedRecyclerBehavior<int, KeyedItem> {
             public int hooks;
             public void SetUp(params KeyedItem[] prefabs) => this.prefabs = prefabs;
+            public void SetParent(Transform parent) => this.parentTransform = parent;
             protected override void OnRecycle(KeyedItem t) => this.hooks++;
+        }
+        public class Owner: MonoBehaviour {
+            public Action onDestroy;
+            private void OnDestroy() => this.onDestroy();
         }
         public class TypedItemA: TypedRecyclerObject { }
         public class TypedItemB: TypedRecyclerObject { }
@@ -211,6 +216,46 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             used.Recycle();
             yield return null;
             Assert.IsTrue(used == null);
+        }
+        [UnityTest]
+        public IEnumerator DestroyOfARecyclerThatWasNeverActiveRemovesItsPool() {
+            var inactive = this.MakeTransform("Inactive");
+            inactive.gameObject.SetActive(false);
+            var recycler = inactive.gameObject.AddComponent<ItemRecycler>();
+            recycler.SetUp(this.prefab, this.root.transform);
+            var item = recycler.Get();
+            item.Recycle();
+            var keyed = inactive.gameObject.AddComponent<KeyedItemRecycler>();
+            keyed.SetUp(this.Make<KeyedItem>("One"));
+            keyed.SetParent(this.root.transform);
+            var keyedItem = keyed.Get(0);
+            keyed.Recycle(0, keyedItem);
+            Object.Destroy(inactive.gameObject);
+            for (var i = 0; i < 3; i++) {
+                yield return null;
+            }
+            Assert.IsTrue(item == null, "RecyclerBehavior");
+            Assert.IsTrue(keyedItem == null, "KeyedRecyclerBehavior");
+        }
+        [UnityTest]
+        public IEnumerator RecycleInTheOnDestroyOfTheOwnerDestroysTheObject() {
+            var recycler = this.MakeRecycler();
+            var used = recycler.Get();
+            var keyed = recycler.gameObject.AddComponent<KeyedItemRecycler>();
+            keyed.SetUp(this.Make<KeyedItem>("One"));
+            keyed.SetParent(this.root.transform);
+            var keyedUsed = keyed.Get(0);
+            // Unity destroys the components in their order, so the recyclers are first.
+            recycler.gameObject.AddComponent<Owner>().onDestroy = () => {
+                used.Recycle();
+                keyed.Recycle(0, keyedUsed);
+            };
+            Object.Destroy(recycler.gameObject);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(used == null, "RecyclerBehavior");
+            Assert.IsTrue(keyedUsed == null, "KeyedRecyclerBehavior");
+            Assert.AreEqual(0, recycler.hooks + keyed.hooks);
         }
         [Test]
         public void KeyedRecyclerKeepsOnePoolForEachKey() {
