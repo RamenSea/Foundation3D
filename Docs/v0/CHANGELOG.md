@@ -10,6 +10,7 @@ Unreleased
 - The error of a scene host with no app host tells you to check the context type of the app host
 - Key store: `GetDeserializedObject` with `UnityJsonSerializer` reads a nullable struct, such as `Vector3?`
 - Docs: hooks of `AddressableRecyclerObject`, an exception in `Tick`, and Unity objects in the key store
+- Docs: a merge policy for agents in the `AGENTS.md` of this repository
 
 V 0.7.1
 
