@@ -3,7 +3,8 @@
 The folder `DotNet` here is a ready project that runs the tests of shared code with the .NET SDK. It works on macOS, Linux
 and Windows, on a build server and in a cloud agent that has no Unity.
 
-1. Copy the folder `DotNet` into the Unity project folder, next to `Assets`. Copy also its hidden file `.gitignore`.
+1. Copy the folder `DotNet` into the Unity project folder, next to `Assets`. Then rename `gitignore.txt` in the copy to
+   `.gitignore`. Without it, git can ignore the project file. Unity removes a `.gitignore` from a package, so it has another name here.
 2. In `DotNet/SharedTests.csproj`, set the paths of the shared code and of its tests. Add each package that they use.
 3. Run `dotnet test` in the folder `DotNet`. For some tests only: `dotnet test --filter MatchTests`.
 4. For a run on each pull request on GitHub, copy `tests.yml` to `.github/workflows/tests.yml`. In a private repository,
