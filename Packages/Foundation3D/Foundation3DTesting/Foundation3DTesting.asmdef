@@ -1,0 +1,22 @@
+{
+    "name": "Foundation3DTesting",
+    "rootNamespace": "RamenSea",
+    "references": [
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "",
+            "define": "FOUNDATION3D_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}
