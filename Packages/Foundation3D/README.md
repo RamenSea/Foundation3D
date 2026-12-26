@@ -33,7 +33,45 @@ public class MatchContext: BaseContext {
   - `IFixedTickable`: `FixedTick` runs at a fixed rate, as `FixedUpdate`.
   - `ILateTickable`: `LateTick` runs after all `Tick` calls, as `LateUpdate`.
 - Give a service its dependencies in its constructor.
-- When a context is disposed, it disposes its child contexts first.
+- When a context is disposed, it disposes its child contexts first, except the groups of the next section.
+
+### Split a large context into groups
+
+When a context has many services, put the services of each area in a child context, and give that to `Own`. Such a child
+is a group. It lives as long as the context that owns it.
+
+```csharp
+using RamenSea.Foundation.Contexts;
+
+public class PipesContext: BaseContext {
+    public PipeService pipes { get; }
+    public PumpService pumps { get; }
+
+    public PipesContext(MatchContext match, SeaService sea): base(match) {
+        this.pipes = this.Own(new PipeService(sea));
+        this.pumps = this.Own(new PumpService(this.pipes));
+    }
+}
+
+public class MatchContext: BaseContext {
+    public SeaService sea { get; }
+    public PipesContext pipes { get; }
+
+    public MatchContext(GameContext game): base(game) {
+        this.sea = this.Own(new SeaService());
+        this.pipes = this.Own(new PipesContext(this, this.sea));
+    }
+}
+```
+
+- The owner updates and disposes the group in its place among the owned services.
+- An object that the owner or one of its child contexts injects can use `IInject<PipesContext>`. If two groups fit,
+  `Inject` throws an error.
+- Give a group the services that it uses in its constructor. Do not read them from the parent, because a property
+  that is not set yet is null, with no error.
+- Give a service the other services that it uses, or its group if it uses most of it. Do not give it the whole context.
+- Do not use `Own` for a context with a shorter life than its parent, such as a level in a match. Give that context the
+  owner as its parent, not a group. Then it is disposed before all services of the owner.
 
 ## 2. Use the services
 
@@ -53,7 +91,8 @@ public class ScoreView: MonoBehaviour, IInject<MatchContext> {
 }
 ```
 
-An object can implement `IInject` for more than one context. `Inject` throws an error if no context fits.
+An object can implement `IInject` for more than one context. `Inject` uses the nearest context that fits: the context
+itself, its groups, its parent, the groups of the parent, and so on. It throws an error if no context fits.
 
 ## 3. Run the contexts in Unity
 
@@ -75,6 +114,18 @@ public class MatchHost: BaseSceneHost<MatchContext, GameContext> {
 
 Put each host in its own file. Add `MatchHost` to one object in the scene. Do not add `GameHost` to a scene, because
 `Boot` creates it. `MatchHost` injects each object in its scene before that object's `Awake`.
+
+A scene that needs no `GameContext`, such as a scene that shows one part of the game alone, can have a host with only one
+context. It does not need an app host. If the game has one, `Boot` still starts it, but this context does not use it:
+
+```csharp
+public class PipesLabHost: BaseSceneHost<PipesLabContext> {
+    protected override PipesLabContext Create() => new();
+}
+```
+
+A PlayMode test can read the context of a scene host: `Object.FindAnyObjectByType<MatchHost>().context`. In the game, use
+`IInject`.
 
 If a host needs its own `Awake`, `Update`, `FixedUpdate`, `LateUpdate` or `OnDestroy`, override the method and
 call `base`.
@@ -297,6 +348,6 @@ public MatchContext(GameContext game): base(game) {
 }
 ```
 
-`Tick`, `FixedTick` and `LateTick` do not go to child contexts. Use one context from one thread. Matches that share a
-`GameContext` can run on different threads, but then the services in `GameContext` must be thread-safe. Stop the match
-threads before you dispose the `GameContext`.
+`Tick`, `FixedTick` and `LateTick` go to groups, but not to other child contexts. Use one context from one thread. Matches
+that share a `GameContext` can run on different threads, but then the services in `GameContext` must be thread-safe. Stop
+the match threads before you dispose the `GameContext`.

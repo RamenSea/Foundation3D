@@ -27,15 +27,30 @@ namespace RamenSea.Foundation.Contexts {
         /// <summary>
         /// The context disposes the service if it is IDisposable,
         /// and updates it if it is ITickable, IFixedTickable or ILateTickable.
+        /// The service can be a child context that groups services: Own(new PipesContext(this)). Then this context also
+        /// updates the group, injects it, and disposes it in the order of the owned services.
         /// </summary>
         protected T Own<T>(T service) where T: class {
             this.ThrowIfDisposed();
+            var group = service as BaseContext;
+            if (group?.parent != null && group.parent != this) {
+                // Its parent would dispose it too early, before the services of this context that can use it.
+                throw new InvalidOperationException($"{this.GetType().Name} can not own {group.GetType().Name}, " +
+                    $"because its parent is a {group.parent.GetType().Name}. Give it this context as its parent.");
+            }
             this.owned.Add(service ?? throw new ArgumentNullException(nameof(service)));
+            if (group != null) {
+                // A group is disposed with the owned services, not before them as the other children.
+                lock (this.children) {
+                    this.children.Remove(group);
+                }
+            }
             return service;
         }
 
         /// <summary>
-        /// Calls each IInject of the target with the nearest context that fits: this one first, then its parents.
+        /// Calls each IInject of the target with the nearest context that fits: this one first, then its groups, then its
+        /// parent and the groups of that, and so on. A group is a context that another context owns.
         /// </summary>
         public void Inject(IInjectable target) {
             this.ThrowIfDisposed();
@@ -45,17 +60,36 @@ namespace RamenSea.Foundation.Contexts {
         }
         private BaseContext Find(Type contextType, IInjectable target) {
             for (var context = this; context != null; context = context.parent) {
-                if (contextType.IsInstanceOfType(context)) {
-                    return context;
+                var found = contextType.IsInstanceOfType(context) ? context : context.FindInGroups(contextType, target);
+                if (found != null) {
+                    return found;
                 }
             }
             throw new InvalidOperationException($"{target.GetType().Name} needs {contextType.Name}, " +
                 $"but {this.GetType().Name} and its parents do not provide it.");
         }
+        private BaseContext FindInGroups(Type contextType, IInjectable target) {
+            BaseContext found = null;
+            for (var i = 0; i < this.owned.Count; i++) {
+                if (this.owned[i] is not BaseContext { isDisposed: false } group) {
+                    continue;
+                }
+                var match = contextType.IsInstanceOfType(group) ? group : group.FindInGroups(contextType, target);
+                if (match == null) {
+                    continue;
+                }
+                if (found != null) {
+                    throw new InvalidOperationException($"{target.GetType().Name} needs {contextType.Name}, " +
+                        $"but {this.GetType().Name} has more than one group that provides it.");
+                }
+                found = match;
+            }
+            return found;
+        }
 
         /// <summary>
         /// Ticks the owned services in the order that they were added.
-        /// It does not tick child contexts. Tick each context yourself, or use a host in Unity.
+        /// It does not tick a child context that it does not own. Tick each of these yourself, or use a host in Unity.
         /// If a service throws, the exception goes to the caller, and the services after it do not run in that call.
         /// </summary>
         public void Tick(float deltaTime) {
@@ -81,7 +115,7 @@ namespace RamenSea.Foundation.Contexts {
         }
 
         /// <summary>
-        /// Disposes the child contexts, then the owned services, in reverse order.
+        /// Disposes the child contexts that it does not own, then the owned services and groups, in reverse order.
         /// If some of them throw, the others are still disposed, and then this throws an AggregateException.
         /// </summary>
         public void Dispose() {

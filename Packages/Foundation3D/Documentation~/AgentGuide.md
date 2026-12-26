@@ -99,6 +99,7 @@ Dependencies (Foundation3D contexts)
 - Before you add a service, a host or a context, read README.md in the Foundation3D package.
 - A service is a plain C# class. Pass its dependencies and its settings to its constructor.
 - Make services in the constructor of a context with this.Own(...). Expose each one as a typed property.
+  Split a context with many services into groups, one for each area, as in the README.
 - A MonoBehaviour gets services with IInject<TContext>. Copy them to private fields. They are ready in Awake.
 - For updates in a service, use ITickable, IFixedTickable or ILateTickable.
 - Create an object that has IInject with context.spawner.Spawn, not with Instantiate or AddComponent. Set the spawner of a recycler in Inject.
