@@ -1,5 +1,11 @@
 Unreleased
 
+- Breaking: `context` of `BaseSceneHost` is public to read, so a test needs no reflection. A test that finds it with
+  reflection and only `BindingFlags.NonPublic` gets null. Use `host.context` there
+- Breaking: `Own` throws for a context that has a different parent
+- Contexts: a child context that its parent owns, `Own(new PipesContext(this))`, is a group. The parent injects it with
+  `IInject<PipesContext>`, and disposes it in the order of the owned services, not before all of them
+- `BaseSceneHost<TContext>` runs a scene that needs no app context
 - Recyclers: a recycler that was never active also destroys the objects in its pool when it is destroyed
 - Recyclers: `Recycle` in the `OnDestroy` of another component on a destroyed recycler destroys the object
 - Addressable recycler: a canceled `Get` throws `OperationCanceledException` also if the load fails

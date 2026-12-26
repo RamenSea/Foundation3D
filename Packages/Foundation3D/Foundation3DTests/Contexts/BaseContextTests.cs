@@ -78,6 +78,25 @@ namespace RamenSea.Foundation3DTests.Contexts {
             public void Inject(GameContext context) => this.game = context;
         }
         private class NoContext: IInjectable { }
+        private class GroupContext: BaseContext {
+            public GroupContext(BaseContext parent, List<string> log): base(parent) {
+                this.Own(new Service("group", log));
+            }
+        }
+        private class OtherGroupContext: GroupContext {
+            public OtherGroupContext(BaseContext parent, List<string> log): base(parent, log) { }
+        }
+        private class GroupedContext: BaseContext {
+            public List<string> log { get; } = new();
+            public GroupContext group { get; }
+            public GroupedContext(BaseContext parent = null): base(parent) {
+                this.Own(new Service("before", this.log));
+                this.group = this.Own(new GroupContext(this, this.log));
+                this.Own(new Service("after", this.log));
+            }
+            public GroupContext AddGroup() => this.Own(new GroupContext(this, this.log));
+            public void AddOtherGroup() => this.Own(new OtherGroupContext(this, this.log));
+        }
 
         [Test]
         public void InjectsFromItself() {
@@ -213,6 +232,93 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "dispose failing" }, game.log);
             game.Dispose();
             CollectionAssert.AreEqual(new[] { "dispose failing", "dispose b", "dispose a" }, game.log);
+        }
+        [Test]
+        public void GroupTicksInOrder() {
+            var match = new GroupedContext();
+            match.FixedTick(0.02f);
+            match.Tick(0.1f);
+            match.LateTick(0.1f);
+            CollectionAssert.AreEqual(new[] {
+                "fixed before", "fixed group", "fixed after", "tick before", "tick group", "tick after",
+                "late before", "late group", "late after",
+            }, match.log);
+        }
+        [Test]
+        public void GroupIsDisposedInOrderAndAfterOtherChildren() {
+            var match = new GroupedContext();
+            new ActionContext(match, () => match.log.Add("dispose level"));
+            match.Dispose();
+            CollectionAssert.AreEqual(
+                new[] { "dispose level", "dispose after", "dispose group", "dispose before" }, match.log);
+        }
+        [Test]
+        public void InjectsFromGroup() {
+            var match = new GroupedContext();
+            var target = new Target<GroupContext>();
+            match.Inject(target);
+            Assert.AreSame(match.group, target.context);
+        }
+        [Test]
+        public void InjectsFromGroupOfParent() {
+            var match = new GroupedContext();
+            var target = new Target<GroupContext>();
+            new ActionContext(match).Inject(target);
+            Assert.AreSame(match.group, target.context);
+        }
+        [Test]
+        public void InjectsFromNestedGroup() {
+            var root = new ActionContext();
+            var match = new GroupedContext(root);
+            root.OwnLate(match);
+            var target = new Target<GroupContext>();
+            root.Inject(target);
+            Assert.AreSame(match.group, target.context);
+        }
+        [Test]
+        public void GroupInjectsFromItsParent() {
+            var match = new GroupedContext();
+            var target = new Target<GroupedContext>();
+            match.group.Inject(target);
+            Assert.AreSame(match, target.context);
+        }
+        [Test]
+        public void NearestContextWinsOverGroupOfParent() {
+            var match = new GroupedContext();
+            match.AddOtherGroup();
+            var target = new Target<GroupContext>();
+            match.group.Inject(target);
+            Assert.AreSame(match.group, target.context);
+        }
+        [Test]
+        public void ThrowsWhenTwoGroupsFit() {
+            var match = new GroupedContext();
+            match.AddOtherGroup();
+            var error = Assert.Throws<InvalidOperationException>(() => match.Inject(new Target<GroupContext>()));
+            StringAssert.Contains("more than one group", error.Message);
+            match.Inject(new Target<OtherGroupContext>());
+        }
+        [Test]
+        public void OwnRejectsContextOfOtherParent() {
+            var match = new GroupedContext();
+            var other = new ActionContext(match);
+            Assert.Throws<InvalidOperationException>(() => other.OwnLate(new ActionContext(match)));
+        }
+        [Test]
+        public void DoesNotInjectChildThatIsNotOwned() {
+            var game = new GameContext();
+            new MatchContext(game);
+            Assert.Throws<InvalidOperationException>(() => game.Inject(new Target<MatchContext>()));
+        }
+        [Test]
+        public void NewGroupReplacesDisposedGroup() {
+            var match = new GroupedContext();
+            match.group.Dispose();
+            Assert.Throws<InvalidOperationException>(() => match.Inject(new Target<GroupContext>()));
+            var group = match.AddGroup();
+            var target = new Target<GroupContext>();
+            match.Inject(target);
+            Assert.AreSame(group, target.context);
         }
         [Test]
         public void OwnRejectsNull() {
