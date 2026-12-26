@@ -19,8 +19,10 @@ Unreleased
 - Agent guide: rules for animations in code with DOTween, and `DOTweenSetup.md` for DOTween Pro in Unity 7
 - `ToUnity` and `ToNumerics` convert vectors and rotations between System.Numerics and Unity
 - New assembly `Foundation3DTesting` for PlayMode tests: simulated input, a fixed frame time, exact steps and scene loads
-- New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK
+- New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK.
+  It has a list of banned calls, now for random numbers without a seed, and fails only for new ones in an old project
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
+- Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 
 V 0.7.1
 
