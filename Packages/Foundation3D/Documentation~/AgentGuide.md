@@ -136,8 +136,9 @@ Tests
 - A test of a rule sets the values that it needs. Do not write a test that demands that a settings asset has the same values as
   the code, because it then fails when the user tunes the game. A test can check that the values of an asset are in their limits.
 - Name a test after the behavior that it protects. For a bug, add one test that fails without the fix.
-- To run the tests of shared code without Unity, use the project in `Documentation~/TestsWithoutUnity`. Read the README.md there.
-  It also fails for a new banned call, such as new Random() without a seed.
+- To run the tests of shared code without Unity, use the project in the folder `DotNet`. If it is not there, make it as
+  `Documentation~/TestsWithoutUnity/README.md` of the package says. The project also fails for a new banned call, such as
+  new Random() without a seed.
 - In PlayMode tests, use the assembly Foundation3DTesting: SimulatedInput, FixedFrameTime, PlaySteps and PlayScenes.
   "Tests in Play mode" in the README.md of the package has an example.
 

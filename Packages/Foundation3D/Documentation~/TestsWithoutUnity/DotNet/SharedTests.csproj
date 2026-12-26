@@ -7,6 +7,7 @@
         <Compile Include="../Assets/Scripts/Shared/**/*.cs" LinkBase="Source" />
         <Compile Include="../Assets/Scripts/Tests/Shared/**/*.cs" LinkBase="Source" />
         <!-- For each package that shared code uses, add it here with the same version as in Unity, such as:
-             <PackageReference Include="Newtonsoft.Json" Version="13.0.2" /> -->
+             <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
+             For a library that is only a file in Assets: <Reference Include="../Assets/Plugins/Library.dll" /> -->
     </ItemGroup>
 </Project>

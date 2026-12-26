@@ -1,0 +1,78 @@
+using System.Linq;
+using NUnit.Framework;
+using RamenSea.Foundation3DEditor.AgentGuide;
+
+namespace RamenSea.Foundation3DEditorTests.AgentGuide {
+    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
+    public class SharedCodeTests {
+        private static AssemblyDefinition Assembly(string name, bool noEngineReferences, params string[] references) =>
+            new() { name = name, folder = $"Assets/{name}", noEngineReferences = noEngineReferences, references = references };
+
+        private static AssemblyDefinition Tests(string name, bool noEngineReferences, params string[] references) {
+            var assembly = Assembly(name, noEngineReferences, references);
+            assembly.libraries = new[] { SharedCode.NUNIT };
+            return assembly;
+        }
+
+        private static string[] Names(SharedCode code) => code.assemblies.Select(assembly => assembly.name).ToArray();
+
+        [Test]
+        public void FindsSharedCodeAndItsTestsButNoUnityCode() {
+            var code = SharedCode.Find(new[] {
+                Tests("Shared.Tests", true, "Shared", "UnityEngine.TestRunner", "UnityEditor.TestRunner"),
+                Assembly("Shared", true, "Foundation"),
+                Assembly("Game", false, "Foundation", "Shared"),
+                Assembly("OtherLibrary", true),
+            });
+            Assert.AreEqual(new[] { "Shared", "Shared.Tests" }, Names(code));
+            Assert.IsEmpty(code.leftOutTests);
+            Assert.IsEmpty(code.missingPackages);
+        }
+        [Test]
+        public void FindsAssembliesThatSharedCodeUses() {
+            var code = SharedCode.Find(new[] {
+                Assembly("Shared", true, "Foundation", "Numbers"), Assembly("Numbers", true, "Base"), Assembly("Base", true),
+            });
+            Assert.AreEqual(new[] { "Base", "Numbers", "Shared" }, Names(code));
+        }
+        [Test]
+        public void TellsWhyATestAssemblyIsLeftOut() {
+            var code = SharedCode.Find(new[] {
+                Assembly("Shared", true, "Foundation"),
+                Assembly("Game", false, "Shared"),
+                Tests("A", false, "Shared"),
+                Tests("B", true, "Shared", "Game"),
+                Tests("NotOfSharedCode", false, "Game"),
+            });
+            Assert.AreEqual(new[] { "Shared" }, Names(code));
+            Assert.AreEqual(new[] {
+                ("A", "noEngineReferences is not true"), ("B", "it references Game, which can use Unity"),
+            }, code.leftOutTests);
+        }
+        [Test]
+        public void ListsPackagesThatAreNotInTheProject() {
+            var shared = Assembly("Shared", true, "Foundation", "UniTask");
+            shared.libraries = new[] { "Newtonsoft.Json.dll" };
+            Assert.AreEqual(new[] { "Newtonsoft.Json.dll", "UniTask" }, SharedCode.Find(new[] { shared }).missingPackages);
+        }
+        [Test]
+        public void AnAssemblyInsideAnotherFolderIsNotCompiledTwice() {
+            var shared = Assembly("Shared", true, "Foundation");
+            shared.otherFolders = new[] { "Assets/More" };
+            var tests = Tests("Shared.Tests", true, "Shared");
+            tests.folder = "Assets/Shared/Tests";
+            var near = Assembly("Shared2", true);
+            Assert.AreEqual(new[] {
+                "<Compile Include=\"../Assets/Shared/**/*.cs\" Exclude=\"../Assets/Shared/Tests/**\" LinkBase=\"Source\" />",
+                "<Compile Include=\"../Assets/More/**/*.cs\" LinkBase=\"Source\" />",
+                "<Compile Include=\"../Assets/Shared/Tests/**/*.cs\" LinkBase=\"Source\" />",
+            }, SharedCode.CompileItems(new[] { shared, tests }, new[] { shared, tests, near }));
+        }
+        [Test]
+        public void EscapesTheFolder() {
+            var shared = Assembly("A & B (50%)", true, "Foundation");
+            Assert.AreEqual("<Compile Include=\"../Assets/A %26 B %2850%25%29/**/*.cs\" LinkBase=\"Source\" />",
+                SharedCode.CompileItems(new[] { shared }, new[] { shared }).Single());
+        }
+    }
+}
