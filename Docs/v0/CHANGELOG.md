@@ -17,6 +17,10 @@ Unreleased
 - Key store: `GetDeserializedObject` with `UnityJsonSerializer` reads a nullable struct, such as `Vector3?`
 - Docs: hooks of `AddressableRecyclerObject`, an exception in `Tick`, and Unity objects in the key store
 - Agent guide: rules for animations in code with DOTween, and `DOTweenSetup.md` for DOTween Pro in Unity 7
+- `ToUnity` and `ToNumerics` convert vectors and rotations between System.Numerics and Unity
+- New assembly `Foundation3DTesting` for PlayMode tests: simulated input, a fixed frame time, exact steps and scene loads
+- New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK
+- Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 
 V 0.7.1
 

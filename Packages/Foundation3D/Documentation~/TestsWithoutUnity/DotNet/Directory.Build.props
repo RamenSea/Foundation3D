@@ -1,0 +1,2 @@
+<!-- Stops the search of MSBuild here, so that the settings of Unity in the folder above do not apply. -->
+<Project />

@@ -352,3 +352,46 @@ public MatchContext(GameContext game): base(game) {
 Use one context from one thread. Matches that share a
 `GameContext` can run on different threads, but then the services in `GameContext` must be thread-safe. Stop the match
 threads before you dispose the `GameContext`.
+
+# Tests in Play mode
+
+The assembly `Foundation3DTesting` plays a scene in a test. Add it to the references of the PlayMode test assembly. For
+`SimulatedInput`, also add `Unity.InputSystem`. `SimulatedInput` exists only if the game has the Input System package.
+
+```csharp
+using System.Collections;
+using NUnit.Framework;
+using RamenSea.Foundation3D.Testing;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+
+public class WalkTests {
+    [TearDown]
+    public void Clean() => PlayTest.Reset();
+
+    [UnityTest]
+    public IEnumerator ThePlayerWalksForward() {
+        using var time = new FixedFrameTime(1f / 60f);
+        using var input = new SimulatedInput();
+        var keyboard = input.AddKeyboard();
+        yield return PlayScenes.Load("Assets/Scenes/Match.unity");
+        var player = Object.FindAnyObjectByType<PlayerView>();
+        var start = player.transform.position.z;
+
+        keyboard.Press(Key.W);
+        yield return PlaySteps.Until(() => player.transform.position.z > start + 1f, 120, "the player walked 1 meter");
+    }
+}
+```
+
+- `SimulatedInput` adds keyboards, mice and gamepads that the game sees as real ones. Real devices are off while it exists.
+  It works only with the Input System. `UnityEngine.Input` does not see these devices.
+  Real devices stay in lists such as `Gamepad.all`, so in a test use the `device` of the simulated one.
+- `FixedFrameTime` gives each frame the same length, so a slow computer gives the same result.
+- `PlaySteps.Frames` waits for frames, `FixedSteps` for physics steps, and `Until` for a condition. The first two can check
+  the state in each step.
+- `PlayScenes.Load` loads a scene by its path. In the Editor, the scene list does not need to have it.
+- Call `PlayTest.Reset` in `TearDown`. When a check fails inside `PlaySteps`, Unity does not run the `using` of the test.
+
+To run the tests of plain C# code without Unity, see `Documentation~/TestsWithoutUnity/README.md`.

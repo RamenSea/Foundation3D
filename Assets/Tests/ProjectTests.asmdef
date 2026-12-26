@@ -5,6 +5,7 @@
         "UnityEditor.TestRunner",
         "Foundation",
         "Foundation3D",
+        "Foundation3DTesting",
         "UniTask",
         "Unity.Addressables",
         "Unity.ResourceManager"

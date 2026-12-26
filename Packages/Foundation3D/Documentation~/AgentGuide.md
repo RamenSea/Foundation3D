@@ -43,6 +43,8 @@ Check before you finish
 - After a fix, repeat the checks that the fix can affect.
 - List each thing that the user asked for as seen in play, failed or not checked.
   Do not say that the work is done if a thing that affects play was not seen in play.
+- A feature is done only when the player can reach it in the scene of the game. Tests of its service do not show that.
+  Add one PlayMode test that loads that scene and uses the feature through simulated input.
 
 Game design
 - Before you design a mechanic, a level or balance numbers, or write a design file, read `Documentation~/GameDesign.md`.
@@ -97,7 +99,10 @@ public class MatchSettingsAsset: ScriptableObject {
 
 Dependencies (Foundation3D contexts)
 - Before you add a service, a host or a context, read README.md in the Foundation3D package.
-- A service is a plain C# class. Pass its dependencies and its settings to its constructor.
+- A service is a plain C# class. Pass its dependencies and its settings to its constructor. Pass only the services that it uses,
+  not the whole context.
+- Give a service that needs random numbers a random object with a seed in its constructor, such as PredictableRandom.
+  Do not make one with new Random() in game rules, because a test then cannot repeat a match.
 - Make services in the constructor of a context with this.Own(...). Expose each one as a typed property.
   Split a context with many services into groups, one for each area, as in the README.
 - A MonoBehaviour gets services with IInject<TContext>. Copy them to private fields. They are ready in Awake.
@@ -109,8 +114,16 @@ Dependencies (Foundation3D contexts)
   interval (left += interval). Do not set it (left = interval), because a fast weapon then loses part of its rate, such as
   14% at 10 shots per second and 60 Hz.
 - Do not add static Instance fields, a service locator or another DI package.
+
+Tests
 - Test services in plain C#, with no scene and with new settings objects. Test hosts and components in PlayMode.
   For a rule with timing or movement, check the state at each tick, not only at the end.
+- A test of a rule sets the values that it needs. Do not write a test that demands that a settings asset has the same values as
+  the code, because it then fails when the user tunes the game. A test can check that the values of an asset are in their limits.
+- Name a test after the behavior that it protects. For a bug, add one test that fails without the fix.
+- To run the tests of shared code without Unity, use the project in `Documentation~/TestsWithoutUnity`. Read the README.md there.
+- In PlayMode tests, use the assembly Foundation3DTesting: SimulatedInput, FixedFrameTime, PlaySteps and PlayScenes.
+  "Tests in Play mode" in the README.md of the package has an example.
 
 Prefabs
 - Make a prefab for each object that code creates or that is in more than one place. Give it one main component on the root.

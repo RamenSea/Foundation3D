@@ -1,0 +1,5 @@
+# Many .gitignore files for Unity ignore each .csproj, because Unity makes its own.
+!*.csproj
+bin/
+obj/
+.foundation3d/
