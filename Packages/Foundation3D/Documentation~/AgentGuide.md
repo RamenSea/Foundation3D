@@ -125,28 +125,23 @@ Prefabs
   Reset state in OnEnable. Start work in a method that the caller calls after Get.
   Get resets the parent and the local position, rotation and scale to those of the prefab. Set yours after each Get.
 
-Animations in code (DOTween Pro)
-- Use DOTween Pro for an animation that code starts, such as a UI transition, a hit reaction, a pickup or a counter.
-  Do not write your own tween code, coroutine or Update loop for it. Use an Animator for a character with clips.
-- The game has it if `Assets/Plugins/Demigiant/DOTweenPro` exists. If it does not, ask the user to import it from My Assets in
-  the Package Manager. It is a paid asset: do not download a copy, and do not commit its files to a public repository.
-- A tween only shows state. Do not move a game rule, a hit or a timer into a tween or its callbacks, because a server has no DOTween.
-- Setup after each import of DOTween Pro 1.0.435. Its setup tool does not work in Unity 7, so make these changes in files.
-  For a newer version, first check if they are still necessary. Paths are below `Assets/Plugins/Demigiant`:
-  - Delete `DOTween/Editor/DOTweenUpgradeManager.dll` and its .meta file. It throws an exception on each Editor update, and a batch
-    test run then never starts its tests.
-  - Add assembly definitions: `DOTween/Modules/DOTween.Modules.asmdef`, with no references. `DOTweenPro/DOTweenPro.Scripts.asmdef`, with
-    DOTween.Modules and Unity.TextMeshPro. `DOTweenPro/Editor/DOTweenPro.EditorScripts.asmdef`, for the Editor only, with those
-    two and DOTweenPro.Scripts.
-  - Add the scripting defines DOTWEEN_TEXTMESHPRO and, for UniTask, UNITASK_DOTWEEN_SUPPORT.
-  - In the client assembly definition, reference DOTween.Modules, DOTweenPro.Scripts and UniTask.DOTween.
-  - One exception from DOTweenUtilityWindowModules after each script reload remains. It does not stop tests. Do not try to fix it.
-- Keep the tween in a field and kill it in OnDisable. Kill the old one before you start a new one on the same value.
+Animations in code (DOTween)
+- For an animation that code starts, such as a UI transition or a counter, use the tween library that the game has. Do not write
+  your own tween code. DOTween is in `Assets/Plugins/Demigiant`. TextMesh Pro shortcuts are only in DOTween Pro.
+- If the game has no tween library, ask the user one time to import DOTween Pro from My Assets in the Package Manager.
+  If they do not want it, or you cannot wait for an answer, use a coroutine and tell the user.
+  Pro is a paid asset: do not download a copy, and do not commit its files to a public repository.
+- After an import of DOTween Pro, and before the first batch run with it, read `Documentation~/DOTweenSetup.md`. It is in the same
+  folder as `GameDesign.md`. Without that setup, batch tests can run without end, and your assembly does not find the UI shortcuts.
+- A tween only shows state. Do not put a game rule, a hit or a game timer in it or in its callbacks.
+  OnComplete can recycle an object that is only visual.
+- Keep the tween in a field. Kill it in OnDisable, and before you start a new one on the same value.
   SetLink is not enough for a pooled object, because it can miss a Recycle and a Get in the same frame.
-- Put the duration, the ease and the distance in the Inspector, as each other design value. Use an AnimationCurve or an Ease field.
+- Kill leaves the value where it is. Set the start scale, alpha or position before each new tween.
+- Put the duration, the distance and the ease (an Ease or an AnimationCurve) in the Inspector.
 - For UI that must move while Time.timeScale is 0, such as a pause menu, add SetUpdate(true).
-- To await a tween, use tween.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, token). With WithCancellation(token),
-  the code after the await also runs after a cancel. A plain await replaces the OnKill callback of the tween.
+- To await a tween, use tween.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, token). Cancel the token in OnDisable and before a
+  new run. Do not call Kill on it: the code after the await then runs as if the tween was complete.
 
 References
 - Do not use GameObject.Find, FindWithTag, SendMessage, Find*ByType or Find*OfType in runtime code. Keep the reference that the Spawner or the recycler returns.
