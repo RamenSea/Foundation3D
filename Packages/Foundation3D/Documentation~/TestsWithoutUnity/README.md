@@ -18,5 +18,6 @@ assembly definition of these tests `noEngineReferences: true`, so that Unity als
 - The .NET SDK must be version 10. On a Mac without it, use the one in the Unity Editor:
   `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/Resources/Scripting/DotNetSdk/dotnet`. On Ubuntu, install
   `dotnet-sdk-10.0`.
-- Unity has an older NUnit 3, so an assert that is new in NUnit 3.14 compiles here but not in Unity.
+- Unity has NUnit 3.5, so asserts from later versions, such as `Assert.Multiple`, `Assert.Warn` and `Is.AnyOf`, compile here
+  but not in Unity.
 - Shared code and tests are in one assembly here. If a test uses an `internal` member, Unity also needs `InternalsVisibleTo`.

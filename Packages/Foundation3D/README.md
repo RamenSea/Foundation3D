@@ -335,6 +335,7 @@ public class WalkTests {
 
 - `SimulatedInput` adds keyboards, mice and gamepads that the game sees as real ones. Real devices are off while it exists.
   It works only with the Input System. `UnityEngine.Input` does not see these devices.
+  Real devices stay in lists such as `Gamepad.all`, so use the `device` of the simulated one, or look for `enabled`.
 - `FixedFrameTime` gives each frame the same length, so a slow computer gives the same result.
 - `PlaySteps.Frames` waits for frames, `FixedSteps` for physics steps, and `Until` for a condition. The first two can check
   the state in each step.
