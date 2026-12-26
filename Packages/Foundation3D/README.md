@@ -348,6 +348,7 @@ public MatchContext(GameContext game): base(game) {
 }
 ```
 
-`Tick`, `FixedTick` and `LateTick` go to groups, but not to other child contexts. Use one context from one thread. Matches
-that share a `GameContext` can run on different threads, but then the services in `GameContext` must be thread-safe. Stop
-the match threads before you dispose the `GameContext`.
+`Tick`, `FixedTick` and `LateTick` go to groups, but not to other child contexts.
+Use one context from one thread. Matches that share a
+`GameContext` can run on different threads, but then the services in `GameContext` must be thread-safe. Stop the match
+threads before you dispose the `GameContext`.
