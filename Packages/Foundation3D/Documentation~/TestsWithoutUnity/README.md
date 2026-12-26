@@ -5,9 +5,11 @@ and Windows, on a build server and in a cloud agent that has no Unity.
 
 1. Copy the folder `DotNet` into the Unity project folder, next to `Assets`. Then rename `gitignore.txt` in the copy to
    `.gitignore`. Without it, git can ignore the project file. Unity removes a `.gitignore` from a package, so it has another name here.
+   If the game already has another folder `DotNet`, give the copy a different name, such as `SharedTests`.
 2. In `DotNet/SharedTests.csproj`, set the paths of the shared code and of its tests. Add each package that they use.
 3. If the game already has shared code, put its old faults in a list one time, as in "Banned calls" below.
 4. Run `dotnet test` in the folder `DotNet`. For some tests only: `dotnet test --filter MatchTests`.
+   The test `TheTestsOfTheGameAreHere` fails until the game has its first test of shared code.
 5. Commit `DotNet` and `Packages/packages-lock.json`. Unity still runs the same tests in EditMode.
 
 The folder `DotNet/Foundation3D` belongs to the package. After an update of the package, delete it and copy the new one. All other files in

@@ -11,6 +11,8 @@
         <!-- KnownFaultsTests reads the calls that the analyzer reported from this file. -->
         <FaultLog>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(BaseIntermediateOutputPath)))faults.$(Configuration).json</FaultLog>
         <ErrorLog>$(FaultLog),version=2.1</ErrorLog>
+        <!-- KnownFaultsTests decides which banned calls fail. -->
+        <WarningsNotAsErrors>$(WarningsNotAsErrors);RS0030</WarningsNotAsErrors>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
@@ -21,6 +23,8 @@
         <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Foundation3D.txt" />
         <!-- The bans of your game, if it has some. -->
         <AdditionalFiles Include="$(MSBuildProjectDirectory)/BannedSymbols.txt" Condition="Exists('$(MSBuildProjectDirectory)/BannedSymbols.txt')" />
+        <!-- Compile again if a ban list is added, removed or replaced, also by an older file. -->
+        <CoreCompileCache Include="@(AdditionalFiles->'%(FullPath) %(ModifiedTime)')" />
         <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Foundation3D" />
         <AssemblyMetadata Include="FaultLog" Value="$(FaultLog)" />
         <AssemblyMetadata Include="KnownFaults" Value="$(MSBuildProjectDirectory)/known-faults.txt" />
@@ -33,7 +37,7 @@
         <LockFile>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../Packages/packages-lock.json'))</LockFile>
         <LockEntry>$([System.Text.RegularExpressions.Regex]::Match($(LockFile), `"com\.ramensea\.foundation3d":\s*\{(?:[^{}]|\{[^{}]*\})*\}`))</LockEntry>
         <LockVersion>$([System.Text.RegularExpressions.Regex]::Match($(LockEntry), `(?&lt;="version":\s*")[^"]+`))</LockVersion>
-        <Foundation3DUrl>$([System.Text.RegularExpressions.Regex]::Match($(LockVersion), `^[^?#]+`))</Foundation3DUrl>
+        <Foundation3DUrl>$([System.Text.RegularExpressions.Regex]::Match($(LockVersion), `(?&lt;=^(?:git\+)?)(?!git\+)[^?#]+`))</Foundation3DUrl>
         <Foundation3DHash>$([System.Text.RegularExpressions.Regex]::Match($(LockEntry), `(?&lt;="hash":\s*")[0-9a-f]+`))</Foundation3DHash>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Foundation3DPath)' == '' And $(LockVersion.StartsWith('file:'))">

@@ -1,6 +1,6 @@
 <RunSettings>
     <RunConfiguration>
-        <!-- Without this, a run that finds no test ends with success. -->
+        <!-- Without this, a run with a filter that finds no test ends with success. -->
         <TreatNoTestsAsError>true</TreatNoTestsAsError>
     </RunConfiguration>
 </RunSettings>
