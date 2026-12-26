@@ -131,16 +131,22 @@ Animations in code (DOTween Pro)
 - The game has it if `Assets/Plugins/Demigiant/DOTweenPro` exists. If it does not, ask the user to import it from My Assets in
   the Package Manager. It is a paid asset: do not download a copy, and do not commit its files to a public repository.
 - A tween only shows state. Do not move a game rule, a hit or a timer into a tween or its callbacks, because a server has no DOTween.
-- Setup: in Tools > Demigiant > DOTween Utility Panel, run "Setup DOTween", turn on the TextMesh Pro module, and press "Create ASMDEF".
-  Reference DOTween.Modules and DOTweenPro.Scripts in the client assembly definition. Without them, shortcuts such as
-  DOAnchorPos and DOFade do not compile there.
+- Setup after each import of DOTween Pro 1.0.435. Its setup tool does not work in Unity 7, so make these changes in files.
+  For a newer version, first check if they are still necessary. Paths are below `Assets/Plugins/Demigiant`:
+  - Delete `DOTween/Editor/DOTweenUpgradeManager.dll` and its .meta file. It throws an exception on each Editor update, and a batch
+    test run then never starts its tests.
+  - Add assembly definitions: `DOTween/Modules/DOTween.Modules.asmdef`, with no references. `DOTweenPro/DOTweenPro.Scripts.asmdef`, with
+    DOTween.Modules and Unity.TextMeshPro. `DOTweenPro/Editor/DOTweenPro.EditorScripts.asmdef`, for the Editor only, with those
+    two and DOTweenPro.Scripts.
+  - Add the scripting defines DOTWEEN_TEXTMESHPRO and, for UniTask, UNITASK_DOTWEEN_SUPPORT.
+  - In the client assembly definition, reference DOTween.Modules, DOTweenPro.Scripts and UniTask.DOTween.
+  - One exception from DOTweenUtilityWindowModules after each script reload remains. It does not stop tests. Do not try to fix it.
 - Keep the tween in a field and kill it in OnDisable. Kill the old one before you start a new one on the same value.
   SetLink is not enough for a pooled object, because it can miss a Recycle and a Get in the same frame.
 - Put the duration, the ease and the distance in the Inspector, as each other design value. Use an AnimationCurve or an Ease field.
 - For UI that must move while Time.timeScale is 0, such as a pause menu, add SetUpdate(true).
-- To await a tween, add the scripting define UNITASK_DOTWEEN_SUPPORT and use
-  tween.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, token). With WithCancellation(token), the code after the await also runs
-  after a cancel. A plain await replaces the OnKill callback of the tween.
+- To await a tween, use tween.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, token). With WithCancellation(token),
+  the code after the await also runs after a cancel. A plain await replaces the OnKill callback of the tween.
 
 References
 - Do not use GameObject.Find, FindWithTag, SendMessage, Find*ByType or Find*OfType in runtime code. Keep the reference that the Spawner or the recycler returns.
