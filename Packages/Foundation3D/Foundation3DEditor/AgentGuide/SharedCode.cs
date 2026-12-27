@@ -23,7 +23,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         private const string FOUNDATION = "Foundation";
 
         public readonly List<AssemblyDefinition> assemblies = new();
-        public readonly List<(string name, string reason)> leftOutTests = new();
+        public readonly List<(string name, string reason)> leftOut = new();
         // Packages and libraries that the assemblies use. The project DotNet does not have them.
         public readonly List<string> missingPackages = new();
 
@@ -45,15 +45,18 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             foreach (var assembly in all.Where(assembly => assembly.references.Contains(FOUNDATION))) {
                 Add(assembly.name);
             }
+            // Also the assemblies that are meant as shared code but reference one that can use Unity. The report names them.
+            var meant = all.Where(assembly => assembly.noEngineReferences && assembly.references.Contains(FOUNDATION))
+                .Select(assembly => assembly.name).Concat(found).ToHashSet();
             var tests = all.Where(assembly => assembly.isTest && assembly.references.Any(
-                reference => reference == FOUNDATION || found.Contains(reference))).ToList();
+                reference => reference == FOUNDATION || meant.Contains(reference))).ToList();
             tests.ForEach(test => Add(test.name));
 
             var result = new SharedCode();
             result.assemblies.AddRange(byName.Values.Where(assembly => found.Contains(assembly.name))
                 .OrderBy(assembly => assembly.isTest).ThenBy(assembly => assembly.folder, StringComparer.Ordinal));
-            result.leftOutTests.AddRange(tests.Where(test => reasons.ContainsKey(test.name))
-                .Select(test => (test.name, reasons[test.name])).OrderBy(test => test.name, StringComparer.Ordinal));
+            result.leftOut.AddRange(tests.Select(test => test.name).Union(meant).Where(reasons.ContainsKey)
+                .OrderBy(name => name, StringComparer.Ordinal).Select(name => (name, reasons[name])));
             result.missingPackages.AddRange(result.assemblies
                 .SelectMany(assembly => assembly.references.Where(reference =>
                     reference != FOUNDATION && !IsTestRunner(reference) && !byName.ContainsKey(reference))

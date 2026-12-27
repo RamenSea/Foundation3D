@@ -43,33 +43,35 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                 report.AppendLine($"{tests.folder}/Foundation3D {(tests.Update() ? "is now" : "was already")} from " +
                                   $"Foundation3D {package.version}. The other files there belong to the game and did not change.");
             } else {
-                Debug.Log($"{tests.folder} is another folder of the game, so nothing changed there. To add the tests without " +
-                          $"Unity by hand, read {TestProject.README_PATH} in {package.resolvedPath}.");
+                Debug.Log($"{tests.folder} is not empty and has no Foundation3D/Tests.props, so nothing changed there. If it is " +
+                          "left from an older install, delete it and run this command again. If it is another folder of the game, " +
+                          $"add the tests without Unity by hand: read {TestProject.README_PATH} in {package.resolvedPath}.");
                 return;
             }
 
             report.AppendLine().AppendLine("Assemblies that reference Foundation and do not use Unity:");
             AppendList(report, shared.assemblies.Select(assembly =>
                 $"{assembly.name} in {string.Join(", ", assembly.folders)}{(assembly.isTest ? " (tests)" : "")}"));
-            report.AppendLine("Test assemblies that are left out:");
-            AppendList(report, shared.leftOutTests.Select(test => $"{test.name}: {test.reason}"));
+            report.AppendLine("Shared code and test assemblies that are left out:");
+            AppendList(report, shared.leftOut.Select(assembly => $"{assembly.name}: {assembly.reason}"));
 
             var steps = new List<string>();
             if (!isNew) {
                 steps.Add($"Make sure that {TestProject.PROJECT_FILE} has the folders of the assemblies above.");
             } else if (shared.assemblies.Count == 0) {
-                steps.Add("When the game has shared code, set its folder and the folder of its tests in " +
-                          $"{TestProject.PROJECT_FILE}. TheTestsOfTheGameAreHere fails until there is a first test.");
+                steps.Add($"{TestProject.PROJECT_FILE} has example folders. Set the folders of the shared code and of its tests " +
+                          "when the game has them. TheTestsOfTheGameAreHere fails until there is a first test.");
             }
-            if (shared.leftOutTests.Count > 0) {
-                steps.Add("If a test assembly above has tests that do not need Unity, move them to an assembly with " +
-                          "noEngineReferences: true. Or add its folder by hand, without the files that use Unity.");
+            if (shared.leftOut.Count > 0) {
+                steps.Add("If an assembly that is left out has code or tests that do not need Unity: set noEngineReferences: true " +
+                          "in it and in the assemblies in Assets that it references, and move the files that use Unity out. " +
+                          "Or add its folder by hand, without those files.");
             }
             if (shared.missingPackages.Count > 0) {
                 steps.Add($"Shared code references {string.Join(", ", shared.missingPackages)}. If it uses them, add them to " +
                           $"{TestProject.PROJECT_FILE}, as a NuGet package with the same version as in Unity.");
             }
-            steps.Add($"Run the tests in {tests.folder}: {DotNetCommand()} test");
+            steps.Add($"Run in {tests.folder}: dotnet test. It needs the .NET 10 SDK. {UnitySdk()}");
             if (isNew && shared.assemblies.Count > 0) {
                 steps.Add("If ThereIsNoNewBannedCall fails for old code, read \"Banned calls\" in " +
                           $"{TestProject.README_PATH} of the package.");
@@ -89,11 +91,11 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         private static void AppendList(StringBuilder report, IEnumerable<string> lines) =>
             report.AppendLine(string.Join("\n", lines.Select(line => $"- {line}").DefaultIfEmpty("- none")));
 
-        // The tests need the .NET 10 SDK. Unity 7 has one inside the Editor.
-        private static string DotNetCommand() {
+        // Unity 7 has the .NET 10 SDK inside the Editor.
+        private static string UnitySdk() {
             var name = Application.platform == RuntimePlatform.WindowsEditor ? "dotnet.exe" : "dotnet";
             var path = Path.Combine(EditorApplication.applicationContentsPath, "Resources/Scripting/DotNetSdk", name);
-            return File.Exists(path) ? $"\"{path}\"" : "dotnet";
+            return File.Exists(path) ? $"Unity has one: {path}" : "";
         }
 
         private static List<AssemblyDefinition> ReadAssemblyDefinitions() {
@@ -112,6 +114,9 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             foreach (var path in FindInAssets("AssemblyDefinitionReferenceAsset")) {
                 if (definitions.TryGetValue(NameOf(Read<AssemblyDefinitionReferenceFile>(path).reference), out var definition)) {
                     definition.otherFolders = definition.otherFolders.Append(FolderOf(path)).ToArray();
+                } else {
+                    // The assembly is in a package. Its files are not part of the assembly of the folder above.
+                    definitions[path] = new AssemblyDefinition { name = path, folder = FolderOf(path) };
                 }
             }
             return definitions.Values.ToList();

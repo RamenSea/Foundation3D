@@ -1,3 +1,5 @@
+// The bans are for the game, not for this file.
+#pragma warning disable RS0030
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,9 +16,7 @@ namespace RamenSea.TestsWithoutUnity {
         private const string RULE = "RS0030";
 
         // The log must have this call. If it does not, the rule is off.
-        #pragma warning disable RS0030
         private static Random Probe() => new();
-        #pragma warning restore RS0030
 
         // TreatNoTestsAsError does not see a wrong path in SharedTests.csproj, because this class always has a test.
         [Test]
@@ -55,7 +55,7 @@ namespace RamenSea.TestsWithoutUnity {
             using var log = JsonDocument.Parse(File.ReadAllText(path));
             var results = log.RootElement.GetProperty("runs")[0].GetProperty("results").EnumerateArray().ToList();
             Assert.That(results.Any(result => result.GetProperty("ruleId").GetString() == RULE), Is.True,
-                $"The rule {RULE} is off, so no banned call is found. Look for it in NoWarn, RunAnalyzers, ErrorLog and .editorconfig.");
+                $"The rule {RULE} is off, so no banned call is found. Look for it in NoWarn, RunAnalyzers and ErrorLog.");
             var foundation = PathOf("Foundation");
             var calls = new List<(string key, string place)>();
             foreach (var result in results) {

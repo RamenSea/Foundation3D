@@ -52,6 +52,11 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             var source = Path.Combine(this.template, PACKAGE_FOLDER);
             var paths = FilesIn(source).ToList();
             var isChanged = false;
+            // First, because on macOS and Windows a new name can differ from the old name only in its case.
+            foreach (var path in FilesIn(this.packageFolder).Except(paths).ToList()) {
+                File.Delete(Path.Combine(this.packageFolder, path));
+                isChanged = true;
+            }
             foreach (var path in paths) {
                 var text = File.ReadAllText(Path.Combine(source, path));
                 var target = Path.Combine(this.packageFolder, path);
@@ -60,10 +65,6 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                     Write(target, text);
                     isChanged = true;
                 }
-            }
-            foreach (var path in FilesIn(this.packageFolder).Except(paths).ToList()) {
-                File.Delete(Path.Combine(this.packageFolder, path));
-                isChanged = true;
             }
             return isChanged;
         }

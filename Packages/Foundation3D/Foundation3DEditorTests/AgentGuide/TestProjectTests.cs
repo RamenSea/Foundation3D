@@ -52,6 +52,14 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
             Assert.IsTrue(this.project.isInstalled);
         }
         [Test]
+        public void AFailedInstallChangesNothing() {
+            Directory.CreateDirectory(this.PathOf(""));
+            File.WriteAllText(Path.Combine(this.game, "Temp", "New"), "");
+            Assert.Catch<IOException>(() => this.Install(ITEM));
+            Assert.IsTrue(Directory.Exists(this.PathOf("")));
+            Assert.IsTrue(this.project.canInstall);
+        }
+        [Test]
         public void AnotherDotNetFolderStays() {
             Directory.CreateDirectory(this.PathOf(""));
             File.WriteAllText(this.PathOf("Server.csproj"), "mine");
@@ -73,6 +81,13 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
             Assert.IsFalse(File.Exists(this.PathOf("Foundation3D/Old.cs")));
             Assert.AreEqual("mine", File.ReadAllText(this.PathOf(TestProject.PROJECT_FILE)));
             Assert.IsFalse(this.project.Update());
+        }
+        [Test]
+        public void UpdateAddsAMissingFile() {
+            this.Install(ITEM);
+            File.Delete(this.PathOf("Foundation3D/tests.runsettings"));
+            Assert.IsTrue(this.project.Update());
+            Assert.IsTrue(File.Exists(this.PathOf("Foundation3D/tests.runsettings")));
         }
         [Test]
         public void OtherLineEndingsAreNoUpdate() {
