@@ -21,6 +21,7 @@ Unreleased
 - New assembly `Foundation3DTesting` for PlayMode tests: simulated input, a fixed frame time, exact steps and scene loads
 - New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
+- `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
 
 V 0.7.1
 
