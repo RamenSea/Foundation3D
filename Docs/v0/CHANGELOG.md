@@ -25,6 +25,7 @@ Unreleased
   replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
+- Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects
 
 V 0.7.1
 
