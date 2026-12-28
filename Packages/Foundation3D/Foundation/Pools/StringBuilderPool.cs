@@ -1,14 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 
 namespace RamenSea.Foundation.Pools {
     public readonly struct StringBuilderScope: IDisposable {
         public readonly StringBuilder builder;
         private readonly StringBuilderPool pool;
+        private readonly StrongBox<int> disposeCount;
         public StringBuilderScope(StringBuilder builder, StringBuilderPool pool = null) {
             this.builder = builder;
             this.pool = pool;
+            this.disposeCount = new StrongBox<int>();
         }
 
         /**
@@ -41,7 +45,14 @@ namespace RamenSea.Foundation.Pools {
             return scope;
         }
         
-        public void Dispose() => this.pool?.Recycle(this.builder);
+        /// <summary>
+        /// Gives the builder back one time, also if a copy of this scope is disposed too.
+        /// </summary>
+        public void Dispose() {
+            if (this.pool != null && Interlocked.Increment(ref this.disposeCount.Value) == 1) {
+                this.pool.Recycle(this.builder);
+            }
+        }
         public override bool Equals(object obj) {
             if (obj is StringBuilderScope s) {
                 return s.builder == this.builder;

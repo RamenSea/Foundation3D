@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using RamenSea.Foundation.Contexts;
@@ -198,7 +199,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             var game = new GameContext();
             new MatchContext(game, "match");
             var bad = new ActionContext(game, () => game.log.Add("dispose first"), () => throw new Exception("bad"));
-            Assert.Throws<AggregateException>(() => game.Dispose());
+            var error = Assert.Throws<AggregateException>(() => game.Dispose());
+            Assert.AreEqual("bad", error.Flatten().InnerException.Message);
             CollectionAssert.AreEqual(
                 new[] { "dispose first", "dispose match", "dispose b", "dispose a" }, game.log);
             bad.Dispose();
@@ -319,6 +321,64 @@ namespace RamenSea.Foundation3DTests.Contexts {
             var target = new Target<GroupContext>();
             match.Inject(target);
             Assert.AreSame(group, target.context);
+        }
+        private class GroupTick: ITickable {
+            private readonly Action action;
+            public GroupTick(Action action) {
+                this.action = action;
+            }
+            public void Tick(float deltaTime) => this.action();
+        }
+        [Test]
+        public void ServiceThatDisposesAGroupInTickSkipsNoOther() {
+            var context = new ActionContext();
+            var log = new List<string>();
+            var group = new GroupContext(context, log);
+            context.OwnLate(group);
+            context.OwnLate(new GroupTick(group.Dispose));
+            context.OwnLate(new Service("last", log));
+            context.Tick(0.1f);
+            CollectionAssert.AreEqual(new[] { "tick group", "dispose group", "tick last" }, log);
+        }
+        [Test]
+        public void ContextReleasesADisposedGroupAndChild() {
+            var context = new ActionContext();
+            var references = AddAndDispose(context);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            Assert.Less(references.FindAll(reference => reference.IsAlive).Count, 10);
+            GC.KeepAlive(context);
+        }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static List<WeakReference> AddAndDispose(ActionContext context) {
+            var references = new List<WeakReference>();
+            for (var i = 0; i < 100; i++) {
+                var group = new ActionContext(context);
+                context.OwnLate(group);
+                group.Dispose();
+                references.Add(new WeakReference(group));
+                var child = new ActionContext(context);
+                child.Dispose();
+                references.Add(new WeakReference(child));
+            }
+            return references;
+        }
+        private class DeltaTimes: ITickable, IFixedTickable, ILateTickable {
+            public readonly List<float> values = new();
+            public void Tick(float deltaTime) => this.values.Add(deltaTime);
+            public void FixedTick(float deltaTime) => this.values.Add(deltaTime);
+            public void LateTick(float deltaTime) => this.values.Add(deltaTime);
+        }
+        [Test]
+        public void ServicesGetTheDeltaTimeOfTheCall() {
+            var context = new ActionContext();
+            var service = new DeltaTimes();
+            context.OwnLate(service);
+            context.FixedTick(0.25f);
+            context.Tick(0.5f);
+            context.LateTick(0.75f);
+            CollectionAssert.AreEqual(new[] { 0.25f, 0.5f, 0.75f }, service.values);
         }
         [Test]
         public void OwnRejectsNull() {

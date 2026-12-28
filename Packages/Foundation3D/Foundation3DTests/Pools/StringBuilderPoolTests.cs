@@ -19,6 +19,28 @@ namespace RamenSea.Foundation3DTests.Pools {
             Assert.AreNotSame(reused, pool.LocalGetRaw());
         }
         [Test]
+        public void SecondDisposeDoesNotTakeTheBuilderOfTheNextOwner() {
+            var pool = new StringBuilderPool();
+            var first = pool.LocalGet();
+            var copy = first;
+            first.Dispose();
+            using var second = pool.LocalGet();
+            Assert.AreSame(first.builder, second.builder);
+            second.Append("text");
+            copy.Dispose();
+            using var third = pool.LocalGet();
+            Assert.AreNotSame(second.builder, third.builder);
+            Assert.AreEqual("text", second.ToString());
+        }
+        [Test]
+        public void SecondRecycleDoesNotGiveOneBuilderToTwoOwners() {
+            var pool = new StringBuilderPool();
+            var builder = pool.LocalGetRaw();
+            pool.Recycle(builder);
+            pool.Recycle(builder);
+            Assert.AreNotSame(pool.LocalGetRaw(), pool.LocalGetRaw());
+        }
+        [Test]
         public void ScopeWritesCharsAndNumbersAsStringBuilderDoes() {
             using var scope = new StringBuilderPool().LocalGet();
             scope.Append(new[] { 'a', 'b' });

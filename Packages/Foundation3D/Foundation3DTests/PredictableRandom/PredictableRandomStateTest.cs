@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using RamenSea.Foundation.Extensions;
 
@@ -13,13 +14,42 @@ namespace RamenSea.Foundation3DTests.PredictableRandom {
             CollectionAssert.AreEqual(expected, new[] { r.Next(), r.Next(), r.Next() });
         }
         [Test]
-        public void CopyDoesNotWriteIntoASharedArray() {
-            var first = new Foundation.General.PredictableRandom(1).state;
-            var expected = (int[]) first.seedArray.Clone();
-            var second = first;
-            second.Copy(new Foundation.General.PredictableRandom(2).state);
-            CollectionAssert.AreEqual(expected, first.seedArray);
-            CollectionAssert.AreNotEqual(expected, second.seedArray);
+        public void TwoRandomsWithOneStateDoNotShareIt() {
+            var saved = new Foundation.General.PredictableRandom(1).state;
+            var expected = new Foundation.General.PredictableRandom(1).Next();
+            var first = new Foundation.General.PredictableRandom(saved);
+            var second = new Foundation.General.PredictableRandom(2) { state = saved };
+            for (var i = 0; i < 100; i++) {
+                first.Next();
+            }
+            Assert.AreEqual(expected, second.Next());
+        }
+        [Test]
+        public void EachStateOfARandomCanBeRestored() {
+            var r = new Foundation.General.PredictableRandom(1);
+            for (var i = 0; i < 200; i++) {
+                var next = new Foundation.General.PredictableRandom(r.state).Next();
+                Assert.AreEqual(r.Next(), next);
+            }
+        }
+        [TestCase(0, 0)]
+        [TestCase(21, 0)]
+        [TestCase(0, 22)]
+        [TestCase(-1, 20)]
+        [TestCase(56, 22)]
+        public void RejectsAStateWithIndexesThatNoRandomHas(int iNext, int iNextP) {
+            var state = new Foundation.General.PredictableRandom(1).state;
+            state.iNext = iNext;
+            state.iNextP = iNextP;
+            Assert.Throws<ArgumentException>(() => new Foundation.General.PredictableRandom(state));
+        }
+        [Test]
+        public void RejectsAStateWithoutAFullArray() {
+            var state = new Foundation.General.PredictableRandom(1).state;
+            state.seedArray = null!;
+            Assert.Throws<ArgumentException>(() => new Foundation.General.PredictableRandom(state));
+            state.seedArray = new int[55];
+            Assert.Throws<ArgumentException>(() => new Foundation.General.PredictableRandom(state));
         }
         [Test]
         public void TestState() {

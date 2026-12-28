@@ -130,7 +130,11 @@ namespace RamenSea.Foundation.Contexts {
             }
             if (this.parent != null) {
                 lock (this.parent.children) {
-                    this.parent.children.Remove(this);
+                    var isGroup = !this.parent.children.Remove(this) && !this.parent.isDisposed;
+                    if (isGroup) {
+                        // Tick can go through the list now, so the other services keep their index.
+                        this.parent.owned[this.parent.owned.IndexOf(this)] = null;
+                    }
                 }
             }
 

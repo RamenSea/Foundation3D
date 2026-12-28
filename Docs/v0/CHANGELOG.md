@@ -1,5 +1,13 @@
 Unreleased
 
+- Breaking: `PredictableRandom.Next` throws `ArgumentOutOfRangeException` for a maximum below 0 or below the minimum, as
+  `System.Random`. It returned a number outside the range before. The numbers of the other ranges do not change
+- Breaking: removed `Copy` of `PredictableRandom.State`. `random.state.Copy(saved)` changed only a copy. Use `random.state = saved`
+- Breaking: the parameter `percentChance` of `NextBool` is `probability`, because it is from 0 to 1
+- `PredictableRandom` throws for a saved state with indexes that no random has. It returned only 0 for some of them before
+- `Shuffle` also takes a `PredictableRandom`
+- `StringBuilderScope`: a second `Dispose` no longer gives the builder of the next owner to a third one
+- Contexts: a context no longer keeps a group in memory that was disposed before it
 - Breaking: `context` of `BaseSceneHost` is public to read, so a test needs no reflection. A test that finds it with
   reflection and only `BindingFlags.NonPublic` gets null. Use `host.context` there
 - Breaking: `Own` throws for a context that has a different parent

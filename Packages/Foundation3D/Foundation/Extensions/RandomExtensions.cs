@@ -19,11 +19,13 @@ namespace RamenSea.Foundation.Extensions {
         // The sum can round to a value above maxValue. A range with minValue above maxValue keeps its value.
         private static float AtMost(float value, float minValue, float maxValue) =>
             value > maxValue && minValue <= maxValue ? maxValue : value;
-        public static bool NextBool(this Random r, float percentChance) {
-            return r.NextDouble() < percentChance;
+        /// <summary>Returns true with the probability, from 0 (never) to 1 (always).</summary>
+        public static bool NextBool(this Random r, float probability) {
+            return r.NextDouble() < probability;
         }
-        public static bool NextBool(this PredictableRandom r, float percentChance) {
-            return r.NextDouble() < percentChance;
+        /// <summary>Returns true with the probability, from 0 (never) to 1 (always).</summary>
+        public static bool NextBool(this PredictableRandom r, float probability) {
+            return r.NextDouble() < probability;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
@@ -16,6 +17,15 @@ namespace RamenSea.Foundation3DTests.Extensions {
             Assert.AreEqual(0.2f, highest.Next(-0.1f, 0.2f));
             Assert.AreEqual(0.1f, highest.Next(-1f, 0.1f));
             Assert.AreEqual(1f, highest.Next(5f, 1f));
+        }
+        [Test]
+        public void ShuffleGivesTheSameOrderForASeed() {
+            var array = new[] { 0, 1, 2, 3, 4, 5, 6, 7 };
+            var list = new List<int>(array);
+            array.Shuffle(new Foundation.General.PredictableRandom(1));
+            list.Shuffle(new Foundation.General.PredictableRandom(1));
+            CollectionAssert.AreEqual(new[] { 4, 6, 7, 5, 3, 2, 0, 1 }, array);
+            CollectionAssert.AreEqual(array, list);
         }
         [Test]
         public void NextBoolWithAChanceOf1IsAlwaysTrue() {
