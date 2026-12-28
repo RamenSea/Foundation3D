@@ -75,6 +75,8 @@ Work in code
 - Numbers in text follow the region of the PC, such as 1,5 for 1.5. Pass CultureInfo.InvariantCulture when you write or read a
   number in a save, a message or a file. For $"..." use FormattableString.Invariant($"..."). If the game is only in English,
   do this for text on the screen too.
+- For a plain C# object that can be null in normal use, write ?. and ?? instead of an if. Do not use ?., ?? or ??= on a Unity
+  object, also behind an interface or a generic T: they miss a destroyed one. Compare it with == null as its Unity type.
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
@@ -143,9 +145,9 @@ Tests
 - A test of a rule sets the values that it needs. Do not write a test that demands that a settings asset has the same values as
   the code, because it then fails when the user tunes the game. A test can check that the values of an asset are in their limits.
 - Name a test after the behavior that it protects. For a bug, add one test that fails without the fix.
-- To run the tests of shared code without Unity, use the project in the folder `DotNet`. If it is not there, make it as
-  `Documentation~/TestsWithoutUnity/README.md` of the package says. The project also fails for a new banned call, such as
-  new Random() without a seed.
+- To run the tests of shared code without Unity, use the project in the folder that has `SharedTests.csproj`, normally `DotNet`.
+  If no folder has it, make it as `Documentation~/TestsWithoutUnity/README.md` of the package says. The project also fails for a
+  new banned call, such as new Random() without a seed.
 - In PlayMode tests, use the assembly Foundation3DTesting: SimulatedInput, FixedFrameTime, PlaySteps and PlayScenes.
   "Tests in Play mode" in the README.md of the package has an example.
 
