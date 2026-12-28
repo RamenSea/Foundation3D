@@ -193,15 +193,22 @@ Put each component in its own file.
 - `Get` returns an active object below the parent of the recycler, with the local position, rotation and scale of the
   prefab. A UI object is also the last sibling. Set a different parent or position after each `Get`. You must reset all
   other state, usually in `OnEnable`.
-- `Awake` and `OnEnable` of a new object run before `Get` sets `recycler`. Do not call `Recycle` there.
+- Do not call `Recycle` in `Awake`, `OnEnable` or `OnGet` of an object. `Get` still returns the object as active and in
+  use, but the call can run `OnRecycle` and `OnEnable` one more time, or throw because `recycler` is not set yet.
 - A second `Recycle` of the same object does nothing.
+- Give an object back to the recycler component that made it, and with the key of its `Get`. A different component throws.
+  `RecyclerBehavior` and `KeyedRecyclerBehavior` also accept an object with no recycler, such as one placed by hand. It
+  then belongs to them. `AddressableRecyclerBehavior` throws for it.
 - A recycler that is destroyed also destroys the objects in its pool. Objects in use stay only if they are not below the
-  destroyed object, and the default parent is the recycler itself. `Recycle` then destroys them.
+  destroyed object. `Recycle` then destroys them, and `Get` throws. The `Get` of an
+  `AddressableRecyclerBehavior` then throws `OperationCanceledException`.
+- In the Editor, the parent field starts as the recycler itself. If it is empty, `KeyedRecyclerBehavior` uses itself, and
+  the others use the scene root.
 - A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the
   recycler: `this.recycler.spawner = context.spawner`. Set it before the first `Get` and do not change it later. The
   recycler must not outlive the context of the spawner.
-- Pass `destroyCancellationToken` to the `Get` of an `AddressableRecyclerBehavior`. Then a load that ends after the caller
-  is destroyed makes no object.
+- Pass `destroyCancellationToken` to the `Get` of an `AddressableRecyclerBehavior`. Then `Get` throws at once when the
+  caller is destroyed, and makes no object.
 - If your class has its own `OnDestroy`, override the method of the recycler or of `AddressableRecyclerObject`, and
   call `base`.
 
