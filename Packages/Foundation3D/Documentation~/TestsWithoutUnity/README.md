@@ -6,7 +6,9 @@ and Windows, on a build server and in a cloud agent that has no Unity.
 The menu item `Foundation3D > Install Agent Guide` makes the folder `DotNet` in the game, finds the shared code and its tests,
 and prints the steps that are left. From the command line, with the project closed:
 
-    <path to Unity> -batchmode -quit -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
+    <path to Unity> -batchmode -quit -logFile - -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
+
+`-logFile -` writes the log with these steps to the terminal.
 
 If the game already has another folder `DotNet`, or you have no Unity, do it by hand:
 
@@ -26,6 +28,9 @@ add each new assembly of shared code to `SharedTests.csproj`.
 
 The tests of shared code need their own folder, because a file that uses `UnityEngine` does not compile here. Give the
 assembly definition of these tests `noEngineReferences: true`, so that Unity also shows the error.
+If only a few files in an old test folder use Unity, leave them out in `SharedTests.csproj` until you move them:
+
+    <Compile Include="../Assets/Tests/**/*.cs" Exclude="../Assets/Tests/SceneTests.cs" LinkBase="Source" />
 
 - If Foundation3D comes from git, the first run downloads the commit that is in `Packages/packages-lock.json` to
   `DotNet/.foundation3d`. After an update of the package, the next run downloads the new one. A package in `Packages` or in a

@@ -22,7 +22,7 @@ The package needs Unity 7000.0 or later. Add these lines to the `dependencies` i
 The package has a guide for AI agents. To add it to a game, use the menu item `Foundation3D > Install Agent Guide`, or
 the command line with the project closed:
 
-    <path to Unity> -batchmode -quit -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
+    <path to Unity> -batchmode -quit -logFile - -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
 
 It prints what it did and the steps that are left, and it is safe to run again. It writes two things in the Unity project folder.
 When the package changes, Unity updates both. Commit them after an update.
@@ -38,11 +38,7 @@ When the package changes, Unity updates both. Commit them after an update.
 **`DotNet`** is a project that runs the tests of shared code without Unity. Its
 [README](Packages/Foundation3D/Documentation~/TestsWithoutUnity/README.md) tells how to use it.
 
-- It has the assemblies in `Assets` that reference `Foundation` and do not use Unity, what they use, and the tests
-  of both.
-- `DotNet/Foundation3D` belongs to the package, and an update replaces it. The other files belong to the game: they are written
-  only one time.
-- If the game already has another `DotNet` folder, nothing changes in it.
+- An update replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change.
 - To stop the updates, delete `DotNet`. The next run of the command makes it again.
 
 The text of the guide is in [AgentGuide.md](Packages/Foundation3D/Documentation~/AgentGuide.md).
