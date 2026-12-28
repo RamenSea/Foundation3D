@@ -24,7 +24,7 @@ dotnet=$(find_dotnet)
 package=$(cd ../Packages/Foundation3D && pwd)
 repository=$(git rev-parse --show-toplevel)
 
-# Reads the names from git and not from the disk, because a game gets only the files that git has.
+# Compares the names of the files in git, which are the files that a game gets.
 # Skips hidden files and folders, and those with a ~ at the end, as Unity does.
 files=$(git -C "$package" -c core.quotePath=false ls-files)
 unpaired=$(echo "$files" | awk '
@@ -77,9 +77,15 @@ use_foundation "\"version\": \"git+file://$repository?path=/Packages/Foundation3
 use_foundation "\"version\": \"file:$package\""
 "$dotnet" test
 
-echo 'public class Banned { public int Next() => System.Random.Shared.Next(); }' >"$tests/Banned.cs"
-if "$dotnet" test >"$game/banned.log" 2>&1 || ! grep -q "New banned calls" "$game/banned.log"; then
+cat >"$tests/Banned.cs" <<'EOF'
+public class Banned {
+    public int Shared() => System.Random.Shared.Next();
+    public int NoSeed() => new RamenSea.Foundation.General.PredictableRandom().Next();
+}
+EOF
+if "$dotnet" test >"$game/banned.log" 2>&1 ||
+  ! grep -q "Banned.cs:2 .*is banned" "$game/banned.log" || ! grep -q "Banned.cs:3 .*is banned" "$game/banned.log"; then
   cat "$game/banned.log"
-  echo "The test project of games does not report a banned call." >&2
+  echo "The test project of games does not report each banned call." >&2
   exit 1
 fi
