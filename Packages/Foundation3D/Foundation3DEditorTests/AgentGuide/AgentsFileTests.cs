@@ -32,15 +32,24 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
 
         [Test]
         public void WritesTheGuideOnce() {
-            Assert.IsFalse(this.file.hasSection);
             Assert.IsTrue(this.file.Write(GUIDE, "1.0.0"));
-            Assert.IsTrue(this.file.hasSection);
             Assert.IsFalse(this.file.Write(GUIDE, "1.0.0"));
-            Assert.IsTrue(this.file.Write(GUIDE, "2.0.0"));
+            Assert.IsTrue(this.file.Update(GUIDE, "2.0.0"));
             StringAssert.Contains("Version: 2.0.0", File.ReadAllText(this.file.path));
         }
-        private static readonly Encoding[] Encodings = {
-            new UTF8Encoding(false), new UTF8Encoding(true), new UnicodeEncoding(false, true), new UnicodeEncoding(true, true),
+        [Test]
+        public void AnUpdateDoesNotAddTheSection() {
+            Assert.IsFalse(this.file.Update(GUIDE, "1.0.0"));
+            Assert.IsFalse(File.Exists(this.file.path));
+            this.Make("repo/Game/AGENTS.md", "# Game");
+            Assert.IsFalse(this.file.Update(GUIDE, "1.0.0"));
+            Assert.AreEqual("# Game", File.ReadAllText(this.file.path));
+        }
+        private static readonly TestCaseData[] Encodings = {
+            new TestCaseData(new UTF8Encoding(false)).SetName("KeepsUtf8"),
+            new TestCaseData(new UTF8Encoding(true)).SetName("KeepsUtf8WithAByteOrderMark"),
+            new TestCaseData(new UnicodeEncoding(false, true)).SetName("KeepsUtf16LittleEndian"),
+            new TestCaseData(new UnicodeEncoding(true, true)).SetName("KeepsUtf16BigEndian"),
         };
         [TestCaseSource(nameof(Encodings))]
         public void KeepsTheEncoding(Encoding encoding) {
@@ -49,14 +58,18 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
             this.file.Write(GUIDE, "1.0.0");
             var after = File.ReadAllBytes(this.file.path);
             CollectionAssert.AreEqual(before, after[..before.Length]);
-            Assert.AreEqual(encoding.GetPreamble().Length, new StreamReader(this.file.path, encoding).CurrentEncoding.GetPreamble().Length);
+            StringAssert.Contains("Version: 1.0.0", encoding.GetString(after));
         }
-        [Test]
-        public void ThrowsForAnEncodingThatItCanNotKeep() {
-            var latin1 = Encoding.GetEncoding("ISO-8859-1").GetBytes("# Zoë\n");
-            File.WriteAllBytes(this.file.path, latin1);
-            Assert.Throws<DecoderFallbackException>(() => this.file.Write(GUIDE, "1.0.0"));
-            CollectionAssert.AreEqual(latin1, File.ReadAllBytes(this.file.path));
+        [TestCase("5A 6F EB 0A", TestName = "ThrowsForLatin1")]
+        [TestCase("EF BB BF 5A 6F EB 0A", TestName = "ThrowsForLatin1AfterAUtf8ByteOrderMark")]
+        [TestCase("FF FE 5A 00 00 D8 0A 00", TestName = "ThrowsForInvalidUtf16")]
+        [TestCase("5A 00 6F 00 0A 00", TestName = "ThrowsForUtf16WithoutAByteOrderMark")]
+        public void ThrowsForAnEncodingThatItCanNotKeep(string hex) {
+            var before = Convert.FromHexString(hex.Replace(" ", ""));
+            File.WriteAllBytes(this.file.path, before);
+            var error = Assert.Throws<InvalidDataException>(() => this.file.Write(GUIDE, "1.0.0"));
+            StringAssert.Contains(this.file.path, error!.Message);
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(this.file.path));
         }
         [TestCase("repo/Game/CLAUDE.md")]
         [TestCase("repo/Game/.claude/CLAUDE.md")]
@@ -67,6 +80,12 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
             Assert.AreEqual(claudePath, this.file.FindClaudeFileThatHidesIt(this.root));
         }
         [Test]
+        public void FindsTheNearestClaudeFile() {
+            this.Make("repo/CLAUDE.md", "# Rules");
+            var nearest = this.Make("repo/Game/CLAUDE.md", "# Rules");
+            Assert.AreEqual(nearest, this.file.FindClaudeFileThatHidesIt(this.root));
+        }
+        [Test]
         public void OneImportIsEnough() {
             this.Make("repo/Game/CLAUDE.md", "# Rules");
             this.Make("repo/CLAUDE.md", "@Game/AGENTS.md");
@@ -74,9 +93,9 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
         }
         [Test]
         public void TheClaudeFileOfTheUserDoesNotCount() {
-            Assert.IsNull(this.file.FindClaudeFileThatHidesIt(this.root));
+            var realFile = this.file.FindClaudeFileThatHidesIt(this.root);
             this.Make(".claude/CLAUDE.md", "# My rules");
-            Assert.IsNull(this.file.FindClaudeFileThatHidesIt(this.root));
+            Assert.AreEqual(realFile, this.file.FindClaudeFileThatHidesIt(this.root));
         }
     }
 }

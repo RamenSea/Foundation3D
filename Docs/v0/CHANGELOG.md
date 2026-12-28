@@ -31,7 +31,8 @@ Unreleased
 - `DotNet/check.sh` of this repository runs the lint and type rules and the tests that need no Unity
 - The package and the agent guide assume C# 14 and .NET 10, as Unity 7 has. The package can stop compiling on a platform where
   Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
-- Install Agent Guide keeps the encoding of `AGENTS.md`, also UTF-16 and a UTF-8 byte order mark
+- Install Agent Guide keeps the encoding of `AGENTS.md`, also UTF-16 and a UTF-8 byte order mark. If it can not, it
+  changes nothing and shows an error
 - Snap To Ground uses the lowest point of the object. A rotated object or a table that is one mesh sank into the ground
 - Snap To Ground moves selected objects in the order of their lowest points, so a stack with uneven pivots stays a stack
 

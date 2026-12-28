@@ -23,7 +23,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         [MenuItem(MENU_ITEM_ROUTE)]
         public static void Install() {
             var package = PackageInfo.FindForPackageName(PACKAGE_NAME);
-            var changed = Write(package);
+            var changed = agentsFile.Write(ReadGuide(package), package.version);
             Debug.Log($"{agentsFile.path} {(changed ? "now has" : "already has")} the Foundation3D {package.version} guide.");
             WarnIfClaudeSkipsAgentsFile();
             InstallTests(package);
@@ -50,7 +50,8 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                 return;
             }
 
-            report.AppendLine().AppendLine("Shared code without Unity: assemblies that reference Foundation, and what they use:");
+            report.AppendLine().AppendLine("Shared code without Unity: assemblies that reference Foundation, what " +
+                                           "they use, and the tests of both:");
             AppendList(report, shared.assemblies.Select(assembly =>
                 $"{assembly.name} in {string.Join(", ", assembly.folders)}{(assembly.isTest ? " (tests)" : "")}"));
             report.AppendLine("Shared code and test assemblies that are left out:");
@@ -187,7 +188,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
 
         private static void UpdateGuide(PackageInfo package) {
             try {
-                if (agentsFile.hasSection && Write(package)) {
+                if (agentsFile.Update(ReadGuide(package), package.version)) {
                     Debug.Log($"Updated the Foundation3D section of {agentsFile.path} to {package.version}. Commit the change.");
                 }
             } catch (Exception e) {
@@ -195,8 +196,8 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             }
         }
 
-        private static bool Write(PackageInfo package) =>
-            agentsFile.Write(File.ReadAllText(Path.Combine(package.resolvedPath, GUIDE_PATH)), package.version);
+        private static string ReadGuide(PackageInfo package) =>
+            File.ReadAllText(Path.Combine(package.resolvedPath, GUIDE_PATH));
 
         private static void WarnIfClaudeSkipsAgentsFile() {
             var claudePath = agentsFile.FindClaudeFileThatHidesIt(
