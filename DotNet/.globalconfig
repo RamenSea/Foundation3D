@@ -1,0 +1,32 @@
+is_global = true
+# Asynchronous code
+dotnet_diagnostic.CS4014.severity = error        # a call is not awaited
+dotnet_diagnostic.VSTHRD110.severity = error     # a returned Task is not observed (NuGet)
+dotnet_diagnostic.VSTHRD100.severity = error     # async void method (NuGet)
+dotnet_diagnostic.VSTHRD101.severity = error     # async lambda as a void delegate (NuGet)
+dotnet_diagnostic.VSTHRD002.severity = error     # .Result, .Wait() (NuGet)
+dotnet_diagnostic.VSTHRD200.severity = none      # Async suffix (NuGet), a naming choice
+dotnet_diagnostic.CA2016.severity = error        # forward the CancellationToken
+dotnet_diagnostic.CA2012.severity = error        # ValueTask used more than one time
+dotnet_diagnostic.CA2025.severity = error        # disposable used by a task that is not awaited
+dotnet_diagnostic.CA2007.severity = none         # ConfigureAwait
+# Errors and ownership
+dotnet_diagnostic.CA1031.severity = error        # broad catch
+dotnet_diagnostic.CA2200.severity = error        # throw e;
+dotnet_diagnostic.CA2201.severity = error        # throw new Exception()
+dotnet_diagnostic.CA1001.severity = error        # owns a disposable field, is not disposable
+dotnet_diagnostic.CA2213.severity = error        # disposable field is not disposed
+dotnet_diagnostic.CA2000.severity = suggestion   # local is not disposed, has false positives
+# Values, text and time
+dotnet_diagnostic.CS8509.severity = error        # switch expression without an enum member
+dotnet_diagnostic.CS8524.severity = none         # asks for a "_" arm, which turns CS8509 off
+dotnet_diagnostic.CA1851.severity = error        # multiple enumeration
+dotnet_diagnostic.IDE0250.severity = error       # struct that can be readonly
+dotnet_diagnostic.CA1852.severity = error        # internal class that can be sealed
+dotnet_diagnostic.CA2211.severity = error        # visible static field that can change
+dotnet_diagnostic.CA1310.severity = error        # StartsWith, EndsWith, Compare without StringComparison
+dotnet_diagnostic.CA1311.severity = error        # ToLower, ToUpper without a culture
+dotnet_diagnostic.CA1305.severity = error        # Parse, ToString without a culture
+dotnet_diagnostic.CS0659.severity = error        # Equals without GetHashCode
+dotnet_diagnostic.CA1067.severity = error        # IEquatable<T> without Equals(object)
+dotnet_diagnostic.RS0030.severity = error        # BannedSymbols.txt (NuGet)

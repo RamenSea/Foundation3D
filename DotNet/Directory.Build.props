@@ -1,2 +1,17 @@
-<!-- Stops the search of MSBuild here, so that the settings of a server repository do not apply to this source. -->
-<Project />
+<!-- Stops the search for Directory.Build.props here, so that the one of a server repository does not apply to this source. -->
+<Project>
+    <!-- Only check.sh sets FoundationChecks. The build of a server that uses this source does not get these rules. -->
+    <PropertyGroup Condition="'$(FoundationChecks)' == 'true'">
+        <Nullable>enable</Nullable>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!-- NuGet security warnings -->
+        <WarningsNotAsErrors>NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</WarningsNotAsErrors>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(FoundationChecks)' == 'true'">
+        <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15" PrivateAssets="all" />
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+        <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory).globalconfig" />
+    </ItemGroup>
+</Project>

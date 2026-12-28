@@ -1,0 +1,7 @@
+P:System.DateTime.Now;Pass in a TimeProvider or the clock of the game
+P:System.DateTime.UtcNow;Pass in a TimeProvider or the clock of the game
+P:System.DateTime.Today;Pass in a TimeProvider or the clock of the game
+P:System.DateTimeOffset.Now;Pass in a TimeProvider or the clock of the game
+P:System.DateTimeOffset.UtcNow;Pass in a TimeProvider or the clock of the game
+M:System.Random.#ctor;Pass in a random object that has a seed
+P:System.Random.Shared;Pass in a random object that has a seed

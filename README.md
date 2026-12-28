@@ -60,7 +60,7 @@ the linter.
 `Foundation` has a small dependency injection system for Unity and for plain C# servers. See the
 [guide](Packages/Foundation3D/README.md).
 
-Run the tests that do not need Unity, with the .NET 10 SDK: `cd DotNet && dotnet test Foundation.Tests`
+Run the checks that do not need Unity, with the .NET 10 SDK: `./DotNet/check.sh`
 
 ## Recyclers
 
