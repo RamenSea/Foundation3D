@@ -5,7 +5,7 @@ using RamenSea.Foundation.General;
 
 namespace RamenSea.Foundation3DTests.Extensions {
     public class RandomExtensionsTests {
-        private class Fixed: Foundation.General.PredictableRandom {
+        private class Fixed: PredictableRandom {
             public double value;
             public override double NextDouble() => this.value;
         }
@@ -25,8 +25,8 @@ namespace RamenSea.Foundation3DTests.Extensions {
         public void ShuffleGivesTheSameOrderForASeed() {
             var array = new[] { 0, 1, 2, 3, 4, 5, 6, 7 };
             var list = new List<int>(array);
-            array.Shuffle(new Foundation.General.PredictableRandom(1));
-            list.Shuffle(new Foundation.General.PredictableRandom(1));
+            array.Shuffle(new PredictableRandom(1));
+            list.Shuffle(new PredictableRandom(1));
             CollectionAssert.AreEqual(new[] { 4, 6, 7, 5, 3, 2, 0, 1 }, array);
             CollectionAssert.AreEqual(array, list);
         }

@@ -29,6 +29,12 @@ namespace RamenSea.Foundation3DTests.Components {
             Assert.AreEqual(Guid.Empty, (Guid) SerializableUuid.Empty);
         }
         [Test]
+        public void ReadsAUuidThatAGameSaved() {
+            var holder = JsonUtility.FromJson<UuidHolder>(
+                @"{""id"":{""lowBytes"":7383445245961249331,""highBytes"":18441921395520346504}}");
+            Assert.AreEqual(new Guid("00112233-4455-6677-8899-aabbccddeeff"), (Guid) holder.id);
+        }
+        [Test]
         public void AMissingFieldKeepsItsDefault() {
             Assert.AreEqual(DefaultHolder.Default, (Guid) JsonUtility.FromJson<DefaultHolder>("{}").id);
         }

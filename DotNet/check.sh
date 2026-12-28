@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the code that needs no Unity with the lint and type rules, and runs its tests.
-# Then runs the test project that games copy, and looks for missing .meta files.
+# Then looks for missing and unused .meta files, and runs the test project that games copy.
 set -e
 cd "$(dirname "$0")"
 
@@ -22,34 +22,64 @@ dotnet=$(find_dotnet)
 "$dotnet" test Foundation.Tests --no-build -- RunConfiguration.TreatNoTestsAsError=true
 
 package=$(cd ../Packages/Foundation3D && pwd)
+repository=$(git rev-parse --show-toplevel)
 
-# A package from git is read-only in a game. Unity ignores a file without a .meta file there.
-# Unity makes no .meta file for a hidden file, or for a folder whose name ends with ~.
-missing=$(find "$package" -mindepth 1 \( -name '.*' -o -name '*~' \) -prune -o ! -name '*.meta' -print |
-  while IFS= read -r file; do [ -e "$file.meta" ] || echo "$file"; done)
-unused=$(find "$package" -mindepth 1 \( -name '.*' -o -name '*~' \) -prune -o -name '*.meta' -print |
-  while IFS= read -r file; do [ -e "${file%.meta}" ] || echo "$file"; done)
-if [ -n "$missing$unused" ]; then
-  echo "Files without a .meta file, which Unity makes when it opens the project:" >&2
-  echo "${missing:-none}" >&2
-  echo "Files .meta that belong to no file:" >&2
-  echo "${unused:-none}" >&2
+# Reads the names from git and not from the disk, because a game gets only the files that git has.
+# Skips hidden files and folders, and those with a ~ at the end, as Unity does.
+files=$(git -C "$package" -c core.quotePath=false ls-files)
+unpaired=$(echo "$files" | awk '
+  /(^|\/)\./ || /~(\/|$)/ { next }
+  {
+    path = $0
+    paths[path]
+    while (sub(/\/[^\/]*$/, "", path)) paths[path]
+  }
+  END {
+    for (path in paths) {
+      partner = path ".meta"
+      if (path ~ /\.meta$/) partner = substr(path, 1, length(path) - 5)
+      if (!(partner in paths)) print path
+    }
+  }' | sort)
+if [ -n "$unpaired" ]; then
+  echo "Files in git without their .meta file, or .meta files without their file:" >&2
+  echo "$unpaired" >&2
+  echo "Unity makes a .meta file when it opens the project. A game can not make it, and then ignores the file." >&2
   exit 1
 fi
 
-# The test project of a game, in a temporary game with one test
+# The test project of a game, in a temporary game
 game=$(mktemp -d)
 trap 'rm -rf "$game"' EXIT
-mkdir -p "$game/Packages" "$game/Assets/Scripts/Tests/Shared"
+tests=$game/Assets/Scripts/Tests/Shared
+mkdir -p "$game/Packages" "$tests"
 cp -R "$package/Documentation~/TestsWithoutUnity/DotNet" "$game/DotNet"
-echo '{ "dependencies": {} }' >"$game/Packages/packages-lock.json"
-cat >"$game/Assets/Scripts/Tests/Shared/SampleTests.cs" <<'EOF'
+cat >"$tests/SampleTests.cs" <<'EOF'
 using NUnit.Framework;
 using RamenSea.Foundation.General;
 
 public class SampleTests {
     [Test]
-    public void UsesFoundation() => Assert.AreEqual(new PredictableRandom(1).Next(), new PredictableRandom(1).Next());
+    public void UsesFoundation() => Assert.AreEqual(534011718, new PredictableRandom(1).Next());
 }
 EOF
-"$dotnet" test "$game/DotNet/SharedTests.csproj" -p:Foundation3DPath="$package"
+
+use_foundation() {
+  echo "{ \"dependencies\": { \"com.ramensea.foundation3d\": { $1 } } }" >"$game/Packages/packages-lock.json"
+}
+cd "$game/DotNet"
+
+# From git, as in most games. This is the last commit, without changes that are not committed.
+use_foundation "\"version\": \"git+file://$repository?path=/Packages/Foundation3D#main\",
+  \"hash\": \"$(git -C "$repository" rev-parse HEAD)\""
+"$dotnet" test
+
+use_foundation "\"version\": \"file:$package\""
+"$dotnet" test
+
+echo 'public class Banned { public int Next() => System.Random.Shared.Next(); }' >"$tests/Banned.cs"
+if "$dotnet" test >"$game/banned.log" 2>&1 || ! grep -q "New banned calls" "$game/banned.log"; then
+  cat "$game/banned.log"
+  echo "The test project of games does not report a banned call." >&2
+  exit 1
+fi

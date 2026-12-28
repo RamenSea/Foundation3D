@@ -6,15 +6,20 @@ namespace RamenSea.Foundation3DTests.Extensions
 {
     public class StringExtensionsTests
     {
-        // In German, the point separates thousands. So "1.5" could become 15, or the default value.
-        [Test]
-        public void ToDoubleReadsAPointInEachCulture()
+        [TestCase("1.5", 1.5)]
+        [TestCase("1E+20", 1E+20)]
+        [TestCase("1,5", 1.5)]
+        public void ToDoubleReadsAPointBeforeTheCommaOfThePlayer(string text, double expected)
         {
             var culture = CultureInfo.CurrentCulture;
             try
             {
-                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-                Assert.AreEqual(1.5, "1.5".ToDouble());
+                // As in German. A CultureInfo("de-DE") does not exist on a server without ICU.
+                var comma = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+                comma.NumberFormat.NumberDecimalSeparator = ",";
+                comma.NumberFormat.NumberGroupSeparator = ".";
+                CultureInfo.CurrentCulture = comma;
+                Assert.AreEqual(expected, text.ToDouble());
             }
             finally
             {

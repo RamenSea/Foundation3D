@@ -6,7 +6,6 @@ namespace RamenSea.Foundation3DTests.Extensions
 {
     public class UUIDExtensionsTests
     {
-        // The scenes and prefabs of games hold these two numbers, so the order of the bytes can never change.
         [Test]
         public void TheSavedNumbersOfAUuidDoNotChange()
         {
