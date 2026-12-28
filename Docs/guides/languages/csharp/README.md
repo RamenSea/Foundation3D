@@ -1,7 +1,7 @@
 # C#
 
-These are the rules for C# that no check in this repository can enforce. For code that uses Unity, read also
-[the Unity rules](../../../../Packages/Foundation3D/Documentation~/AgentGuide.md#unity-rules). If the two disagree, the Unity rules win.
+These are the rules for C# that the checks of this repository do not fully enforce. For code that uses Unity, read also
+[the Unity rules](../../../../Packages/Foundation3D/Documentation~/AgentGuide.md#unity-rules). If the two disagree, the Unity rules win. `AGENTS.md` wins over both.
 
 ## Needs judgment
 
@@ -15,4 +15,4 @@ These are the rules for C# that no check in this repository can enforce. For cod
 - **Write the concrete class first.** [Code structure](../../../../AGENTS.md#code-structure) says when an interface is useful. Use `sealed` by default, because a class that nobody designed for inheritance breaks when somebody inherits from it. `CA1852` checks internal classes.
 - **Return `IReadOnlyList<T>`, not a lazy query.** In code that runs each frame, write a loop.
 - **Do not use `ConfigureAwait`.** Code in a game often needs its context after the `await`.
-- **Use `TimeProvider` for the time** on .NET 8 or later, or the clock of the game.
+- **Pass in a `TimeProvider` for the real time.** `RS0030` finds `DateTime.UtcNow` only in code that needs no Unity.

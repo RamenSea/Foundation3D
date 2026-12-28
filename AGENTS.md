@@ -69,7 +69,9 @@ C#
 - To mark a reference that can be null, add `#nullable enable` to the file, because Unity compiles without it otherwise.
 
 Unity
-- Before you write or review code that uses Unity, read `### Unity rules` in `Packages/Foundation3D/Documentation~/AgentGuide.md`.
+- Before you write or review code that uses Unity, read `Docs/guides/frameworks/unity/README.md`, and `### Unity rules` in
+  `Packages/Foundation3D/Documentation~/AgentGuide.md`. The second text is for games: use its rules for code, and skip its steps for a
+  game. If one of them disagrees with this file, this file wins.
 - Compare a Unity object with `== null` as its Unity type. `?.`, `??` and `is null` do not see a destroyed object. Behind an
   interface, `object` or a `T` with no Unity constraint, `== null` does not see it either: use
   `x == null || x is UnityEngine.Object o && o == null`. Use `?.` and `??` for plain C# objects.
@@ -82,14 +84,15 @@ Unity
 - Name the realistic fault that makes a test fail. If you cannot, do not write the test. For example, do not test a constant, a type,
   the framework or only a call to a mock.
 - For a bug, first write a test that fails for the correct reason. Otherwise you do not know that the test finds the bug.
-- Do not skip or weaken a test, or move it out of `check.sh`, to get a green result, because the fault then stays in the product.
+- Do not skip or weaken a test, or move it out of `check.sh` or the normal Unity test run, to get a green result,
+  because the fault then stays in the product.
 - Replace only the border of the system, such as the clock, because a test of replaced code proves nothing about the real code.
 - Do not write a slow test, because it delays each later pull request. Slow means more than about 10 seconds, without the build or a
   startup that other tests share. Measure the time, and first try to make the test fast. If all new tests of a change add more than
   about 30 seconds, make them faster or join cases.
 - A slow test is a very rare exception: a person asked for it, or no fast test can protect a critical behavior. Give the reason in the
-  pull request. Keep the test out of `check.sh` and write its command under `## Commands`, but move an old test out only if a person
-  agrees. Run it when you work on that behavior. A merge does not wait for it, but correct a fault of your change that it found.
+  pull request. Keep the test out of `check.sh` and the normal Unity test run, and write its command under `## Commands`, but move an old
+  test out only if a person agrees. Run it when you work on that behavior. A merge does not wait for it, but correct a fault of your change that it found.
   A review does not ask for one.
 
 ## Comments
