@@ -1,4 +1,4 @@
-﻿using RamenSea.Foundation.Extensions;
+using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
 using UnityEngine;
 
@@ -36,6 +36,10 @@ namespace RamenSea.Foundation3D.Extensions {
             return float.IsNaN(v.x) || float.IsNaN(v.y);
         }
 
+        /// <summary>
+        /// The factor that scales the size to the container. It is 1 for Fill, which has a factor for each axis.
+        /// Use ScaleTo there.
+        /// </summary>
         public static float ScaleAspect(this Vector2 vec, Vector2 container, ScalingMode scaleMode) {
             switch (scaleMode) {
                 case ScalingMode.None:
@@ -64,19 +68,17 @@ namespace RamenSea.Foundation3D.Extensions {
             return vec;
         }
 
+        /// <summary>The largest factor with which the size fits in the container.</summary>
         public static float AspectFit(this Vector2 vector2, Vector2 container) {
-            if (container.x / container.y > vector2.x / vector2.y)
-                return container.y / vector2.y;
-            return container.x / vector2.x;
+            return Mathf.Min(container.x / vector2.x, container.y / vector2.y);
         }
 
+        /// <summary>The smallest factor with which the size covers the container.</summary>
         public static float AspectFill(this Vector2 vector2, Vector2 container) {
-            if (container.x / container.y > vector2.x / vector2.y)
-                return container.x / vector2.x;
-            return container.y / vector2.y;
+            return Mathf.Max(container.x / vector2.x, container.y / vector2.y);
         }
 
-        /// <summary>The angle clockwise from up (+Y), from 0 to a full turn.</summary>
+        /// <summary>The angle clockwise from up (+Y), from 0 to a full turn. In degrees by default.</summary>
         public static float Angle(this Vector2 vector2, bool inRadian = false) {
             if (inRadian) {
                 return vector2.AngleRadian();
@@ -90,8 +92,7 @@ namespace RamenSea.Foundation3D.Extensions {
         }
         /// <summary>The angle clockwise from up (+Y), from 0 to 360.</summary>
         public static float AngleDegree(this Vector2 vector2) {
-            var angle = Mathf.Atan2(vector2.x, vector2.y) * Mathf.Rad2Deg;
-            return angle < 0f ? angle + 360f : angle;
+            return vector2.AngleRadian() * Mathf.Rad2Deg;
         }
         /// <summary>Turns counter-clockwise, opposite to AngleRadian. Use -radian to turn clockwise.</summary>
         public static Vector2 Rotate(this Vector2 vector2, float radian) {

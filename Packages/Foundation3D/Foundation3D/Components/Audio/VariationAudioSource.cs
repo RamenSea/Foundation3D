@@ -33,7 +33,7 @@ namespace RamenSea.Foundation3D.Components.Audio {
         ///
         /// Includes a button to test out the sound in the editor.
         /// </summary>
-        [Button("Test Play")]
+        [Button("Test Play", EButtonEnableMode.Playmode)]
         public virtual void Play() {
             // OnValidate runs only in the Editor.
             if (this.audioSource == null) {
