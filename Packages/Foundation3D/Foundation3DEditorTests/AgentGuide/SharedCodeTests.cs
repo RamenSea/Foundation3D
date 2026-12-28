@@ -4,7 +4,6 @@ using NUnit.Framework;
 using RamenSea.Foundation3DEditor.AgentGuide;
 
 namespace RamenSea.Foundation3DEditorTests.AgentGuide {
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     public class SharedCodeTests {
         private static AssemblyDefinition Assembly(string name, bool noEngineReferences, params string[] references) =>
             new() { name = name, folder = $"Assets/{name}", noEngineReferences = noEngineReferences, references = references };

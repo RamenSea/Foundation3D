@@ -3,7 +3,6 @@ using NUnit.Framework;
 using RamenSea.Foundation3DEditor.AgentGuide;
 
 namespace RamenSea.Foundation3DEditorTests.AgentGuide {
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     public class AgentGuideSectionTests {
         private const string GUIDE = "## Foundation3D\nVersion: {{version}}\n";
         private const string SECTION_1 =

@@ -50,6 +50,8 @@ Unreleased
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects
 - `DotNet/check.sh` of this repository runs the lint and type rules and the tests that need no Unity
+- `DotNet/check.sh` also runs the test project of `Documentation~/TestsWithoutUnity`, and finds missing
+  and unused `.meta` files
 - The package and the agent guide assume C# 14 and .NET 10, as Unity 7 has. The package can stop compiling on a platform where
   Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
 - Breaking: recycler components: `Recycle` throws for an object of a different recycler. It went into the wrong pool

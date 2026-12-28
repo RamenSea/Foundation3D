@@ -7,7 +7,6 @@ using NUnit.Framework;
 using RamenSea.Foundation.Contexts;
 
 namespace RamenSea.Foundation3DTests.Contexts {
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     public class BaseContextTests {
         private interface IHasLog {
             public List<string> log { get; }

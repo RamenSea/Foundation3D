@@ -1,18 +1,19 @@
 using System;
 using NUnit.Framework;
+using RamenSea.Foundation.General;
 
-namespace RamenSea.Foundation3DTests.PredictableRandom {
+namespace RamenSea.Foundation3DTests.General {
     /// <summary>
     /// This tests that PredictableRandom class is predictably random and locks it to a set of values
     /// </summary>
     public class LockPredictableRandomTest {
 
-        private Foundation.General.PredictableRandom GetRandom(bool reseed, int seed, Foundation.General.PredictableRandom r) {
+        private PredictableRandom GetRandom(bool reseed, int seed, PredictableRandom r) {
             if (reseed && r != null) {
                 r.Reseed(seed);
                 return r;
             }
-            return new Foundation.General.PredictableRandom(seed);
+            return new PredictableRandom(seed);
         }
         [Test]
         public void LockedToValues() {
@@ -176,7 +177,7 @@ namespace RamenSea.Foundation3DTests.PredictableRandom {
         }
         [Test]
         public void NextRejectsAnImpossibleRange() {
-            var r = new Foundation.General.PredictableRandom(1);
+            var r = new PredictableRandom(1);
             Assert.Throws<ArgumentOutOfRangeException>(() => r.Next(-5));
             Assert.Throws<ArgumentOutOfRangeException>(() => r.Next(10, 0));
             Assert.AreEqual(0, r.Next(0));
@@ -185,7 +186,7 @@ namespace RamenSea.Foundation3DTests.PredictableRandom {
         // The values are from System.Random(1) on .NET 10.
         [Test]
         public void OtherMethodsAreLockedToValues() {
-            var r = new Foundation.General.PredictableRandom(1);
+            var r = new PredictableRandom(1);
             int[] Draw(Func<int> next) {
                 r.Reseed(1);
                 return new[] { next(), next(), next(), next() };

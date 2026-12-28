@@ -16,10 +16,11 @@ This repository is a shared library for Unity games, and part of the setup that 
 
 ## Commands
 
-- All checks for the code that needs no Unity: `./DotNet/check.sh`. It builds with the lint and type rules and runs the tests.
+- All checks for the code that needs no Unity: `./DotNet/check.sh`. It builds with the lint and type rules, runs the tests, looks
+  for missing and unused `.meta` files, and runs the test project of `Documentation~/` in a temporary game.
   It uses the .NET 10 SDK, or on macOS the one inside an installed Unity 7.
-- It does not compile the code that uses Unity, or the test project in `Documentation~/`. For a change to code that uses Unity, run
-  the Edit mode and Play mode tests in Unity too. If you can not, say in the pull request that they did not run.
+- It does not compile the code that uses Unity. For a change to such code, run the Edit mode and Play mode tests in Unity too.
+  If you can not, say in the pull request that they did not run.
 
 ## Layout
 
@@ -29,7 +30,8 @@ All in `Packages/Foundation3D`, except the last line:
 - `Foundation3DTesting/`: helpers for the Play mode tests of games. Games use them, so they are public API.
 - `Documentation~/`: files for games. Rules for this repository do not belong there.
 - `DotNet/`: builds and tests `Foundation`, and the editor code that has no Unity references, without Unity.
-  A new test file for such code can need a line in `Foundation.Tests.csproj`.
+  Put a new test of `Foundation` in `Foundation3DTests/Foundation/`, and a test of this editor code in
+  `Foundation3DEditorTests/AgentGuide/`. `DotNet/` does not run a test from another folder.
 
 ## Critical behavior
 

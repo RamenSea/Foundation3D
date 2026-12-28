@@ -1,5 +1,6 @@
 #!/bin/sh
 # Builds the code that needs no Unity with the lint and type rules, and runs its tests.
+# Then looks for missing and unused .meta files, and runs the test project that games copy.
 set -e
 cd "$(dirname "$0")"
 
@@ -19,3 +20,72 @@ dotnet=$(find_dotnet)
 "$dotnet" build Foundation.Tests --no-incremental -p:FoundationChecks=true -p:Nullable=disable
 "$dotnet" build Foundation.Tests --no-incremental -p:FoundationChecks=true
 "$dotnet" test Foundation.Tests --no-build -- RunConfiguration.TreatNoTestsAsError=true
+
+package=$(cd ../Packages/Foundation3D && pwd)
+repository=$(git rev-parse --show-toplevel)
+
+# Compares the names of the files in git, which are the files that a game gets.
+# Skips hidden files and folders, and those with a ~ at the end, as Unity does.
+files=$(git -C "$package" -c core.quotePath=false ls-files)
+unpaired=$(echo "$files" | awk '
+  /(^|\/)\./ || /~(\/|$)/ { next }
+  {
+    path = $0
+    paths[path]
+    while (sub(/\/[^\/]*$/, "", path)) paths[path]
+  }
+  END {
+    for (path in paths) {
+      partner = path ".meta"
+      if (path ~ /\.meta$/) partner = substr(path, 1, length(path) - 5)
+      if (!(partner in paths)) print path
+    }
+  }' | sort)
+if [ -n "$unpaired" ]; then
+  echo "Files in git without their .meta file, or .meta files without their file:" >&2
+  echo "$unpaired" >&2
+  echo "Unity makes a .meta file when it opens the project. A game can not make it, and then ignores the file." >&2
+  exit 1
+fi
+
+# The test project of a game, in a temporary game
+game=$(mktemp -d)
+trap 'rm -rf "$game"' EXIT
+tests=$game/Assets/Scripts/Tests/Shared
+mkdir -p "$game/Packages" "$tests"
+cp -R "$package/Documentation~/TestsWithoutUnity/DotNet" "$game/DotNet"
+cat >"$tests/SampleTests.cs" <<'EOF'
+using NUnit.Framework;
+using RamenSea.Foundation.General;
+
+public class SampleTests {
+    [Test]
+    public void UsesFoundation() => Assert.AreEqual(534011718, new PredictableRandom(1).Next());
+}
+EOF
+
+use_foundation() {
+  echo "{ \"dependencies\": { \"com.ramensea.foundation3d\": { $1 } } }" >"$game/Packages/packages-lock.json"
+}
+cd "$game/DotNet"
+
+# From git, as in most games. This is the last commit, without changes that are not committed.
+use_foundation "\"version\": \"git+file://$repository?path=/Packages/Foundation3D#main\",
+  \"hash\": \"$(git -C "$repository" rev-parse HEAD)\""
+"$dotnet" test
+
+use_foundation "\"version\": \"file:$package\""
+"$dotnet" test
+
+cat >"$tests/Banned.cs" <<'EOF'
+public class Banned {
+    public int Shared() => System.Random.Shared.Next();
+    public int NoSeed() => new RamenSea.Foundation.General.PredictableRandom().Next();
+}
+EOF
+if "$dotnet" test >"$game/banned.log" 2>&1 ||
+  ! grep -q "Banned.cs:2 .*is banned" "$game/banned.log" || ! grep -q "Banned.cs:3 .*is banned" "$game/banned.log"; then
+  cat "$game/banned.log"
+  echo "The test project of games does not report each banned call." >&2
+  exit 1
+fi

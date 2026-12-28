@@ -5,11 +5,8 @@
         <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     </PropertyGroup>
     <ItemGroup>
-        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Contexts/BaseContextTests.cs" LinkBase="Source" />
-        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Extensions/RandomExtensionsTests.cs" LinkBase="Source" />
-        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Math/NumberConversions.cs" LinkBase="Source" />
-        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/Pools/StringBuilderPoolTests.cs" LinkBase="Source" />
-        <Compile Include="../../Packages/Foundation3D/Foundation3DTests/PredictableRandom/*.cs" LinkBase="Source" />
+        <FoundationTest Include="../../Packages/Foundation3D/Foundation3DTests/Foundation/**/*.cs" />
+        <Compile Include="@(FoundationTest)" LinkBase="Source" />
         <Compile Include="../../Packages/Foundation3D/Foundation3DEditor/AgentGuide/*.cs" Exclude="../../Packages/Foundation3D/Foundation3DEditor/AgentGuide/AgentGuideInstaller.cs" LinkBase="Source" />
         <Compile Include="../../Packages/Foundation3D/Foundation3DEditorTests/AgentGuide/*.cs" LinkBase="Source" />
     </ItemGroup>
@@ -19,4 +16,7 @@
         <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
         <ProjectReference Include="../Foundation/Foundation.csproj" />
     </ItemGroup>
+    <Target Name="NeedFoundationTests" BeforeTargets="CoreCompile">
+        <Error Condition="'@(FoundationTest)' == ''" Text="There are no tests in Foundation3DTests/Foundation." />
+    </Target>
 </Project>

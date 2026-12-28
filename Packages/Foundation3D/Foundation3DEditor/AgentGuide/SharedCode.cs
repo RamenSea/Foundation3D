@@ -18,7 +18,6 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
 
     // Finds the assemblies that the project DotNet can build: those that reference Foundation, also through another one of
     // them, what they use, and the tests of both. None of them uses Unity.
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     internal sealed class SharedCode {
         public const string NUNIT = "nunit.framework.dll";
         private const string FOUNDATION = "Foundation";
