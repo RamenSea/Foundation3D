@@ -43,7 +43,8 @@ Check before you finish
   Do not commit them and do not undo them. List them for the user.
 - After a compile, read the linter warnings (`UNT` and a number) for the files that you changed, and fix them. If the game has no
   `Microsoft.Unity.Analyzers.dll` in `Assets`, offer the user one time to set up the linter. The steps are in
-  `Documentation~/LinterSetup.md`, in the same folder as `GameDesign.md`.
+  `Documentation~/LinterSetup.md`, in the same folder as `GameDesign.md`. If the user does not want it, write that in
+  `AGENTS.md` outside the Foundation3D section, and do not offer it again.
 - After a fix, repeat the checks that the fix can affect.
 - List each thing that the user asked for as seen in play, failed or not checked.
   Do not say that the work is done if a thing that affects play was not seen in play.
