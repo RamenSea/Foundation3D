@@ -2,7 +2,7 @@
     <!-- The Foundation assembly without Unity, for servers and tools. The source stays in the Unity package. -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
-        <!-- The C# version of Unity 7 on platforms that use .NET 10. Newer syntax would not compile there. -->
+        <!-- The C# version of Unity 7. Newer syntax would not compile there. -->
         <LangVersion>14.0</LangVersion>
         <AssemblyName>RamenSea.Foundation</AssemblyName>
         <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
