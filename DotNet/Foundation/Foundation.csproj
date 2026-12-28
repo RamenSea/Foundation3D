@@ -2,6 +2,8 @@
     <!-- The Foundation assembly without Unity, for servers and tools. The source stays in the Unity package. -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
+        <!-- The C# version of Unity on .NET Standard 2.1. Newer syntax would not compile there. -->
+        <LangVersion>9.0</LangVersion>
         <AssemblyName>RamenSea.Foundation</AssemblyName>
         <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     </PropertyGroup>
