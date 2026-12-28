@@ -9,12 +9,15 @@ using UnityEngine;
 namespace RamenSea.Foundation3D.Components.Recyclers {
     /// <summary>
     /// Gives out the objects of one recycler and keeps them for reuse. While Get or Add changes the state of an
-    /// object, a Recycle of that object does nothing: in its OnEnable, OnGet and OnDisable, and in the OnRecycle hook.
+    /// object, a Recycle of that object does nothing: in its OnGet and OnDisable, in the OnRecycle hook, and in the
+    /// OnEnable of a reused object. Get takes a new object out again that went into the pool while it was made.
     /// </summary>
     internal sealed class RecyclerPool<T> where T: MonoBehaviour {
         private readonly List<T> pooled = new();
         private readonly HashSet<T> members = new();
         private readonly HashSet<T> changing = new();
+        // Unity destroys an object at the end of the frame, so until then it is not null.
+        private readonly HashSet<T> destroyed = new();
         private int making;
         private bool clearAfterMaking;
         private int clears;
@@ -23,7 +26,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// <summary>
         /// True if a Recycle of the object does nothing.
         /// </summary>
-        public bool Holds(T t) => this.members.Contains(t) || this.changing.Contains(t);
+        public bool Holds(T t) =>
+            this.members.Contains(t) || this.changing.Contains(t) || this.destroyed.Contains(t);
 
         /// <summary>
         /// Returns an active object. It makes one if none waits for reuse.
@@ -67,7 +71,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 this.changing.Remove(t);
             }
             if (this.clears != clearsBefore) {
-                gameObject.Destroy();
+                this.Destroy(t);
                 return;
             }
             this.members.Add(t);
@@ -83,14 +87,19 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 return;
             }
             this.clears++;
+            this.destroyed.RemoveWhere(static t => t == null);
             var cleared = this.pooled.ToArray();
             this.pooled.Clear();
             this.members.Clear();
             foreach (var t in cleared) {
                 if (t != null) {
-                    t.gameObject.Destroy();
+                    this.Destroy(t);
                 }
             }
+        }
+        private void Destroy(T t) {
+            this.destroyed.Add(t);
+            t.gameObject.Destroy();
         }
 
         private T? Take() {
@@ -167,8 +176,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     internal static class RecyclerErrors {
         public static TRecycler NeedRecycler<TRecycler>(TRecycler? recycler, object target) where TRecycler: class {
             return recycler ?? throw new BaseFoundationException(
-                $"{target.GetType().Name} has no recycler. Only the Get of a recycler component sets it, " +
-                "after the Awake and OnEnable of the object. Call Recycle on the pool that made the object, or destroy it.");
+                $"{target.GetType().Name} has no recycler. A recycler component sets it at the end of Get, after " +
+                "the Awake and OnEnable of the object. Give the object to the Recycle of a recycler, or destroy it.");
         }
     }
 }

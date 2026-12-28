@@ -30,7 +30,6 @@ namespace RamenSea.Foundation3DTests.Recyclers {
                 this.onDisable?.Invoke();
             }
         }
-        // The prefab can not hold an Action for its copies, so the test sets a static one.
         public class AwakeItem: RecyclableObject {
             public static Action<AwakeItem> onAwake;
             private void Awake() => onAwake?.Invoke(this);
@@ -201,6 +200,22 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             Assert.AreNotSame(item, recycler.Get());
             yield return null;
             Assert.IsTrue(item == null);
+        }
+        [TestCase(false)]
+        [TestCase(true)] // Clear in the hook
+        public void GetDoesNotReturnAnObjectThatClearDestroyed(bool isInHook) {
+            var recycler = this.MakeRecycler();
+            var item = recycler.Get();
+            if (isInHook) {
+                recycler.onRecycle = _ => recycler.ClearPool();
+                item.Recycle();
+                recycler.onRecycle = null;
+            } else {
+                item.Recycle();
+                recycler.ClearPool();
+            }
+            item.Recycle();
+            Assert.AreNotSame(item, recycler.Get());
         }
         [Test]
         public void ClearAndRecycleInOnEnableDoesNotGiveTheObjectOutTwice() {

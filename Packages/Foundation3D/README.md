@@ -193,8 +193,8 @@ Put each component in its own file.
 - `Get` returns an active object below the parent of the recycler, with the local position, rotation and scale of the
   prefab. A UI object is also the last sibling. Set a different parent or position after each `Get`. You must reset all
   other state, usually in `OnEnable`.
-- Do not call `Recycle` in `Awake`, `OnEnable` or `OnGet` of an object. `Get` returns the object as active and in use, so
-  the call has no result, or throws because `recycler` is not set yet.
+- Do not call `Recycle` in `Awake`, `OnEnable` or `OnGet` of an object. `Get` still returns the object as active and in
+  use, but the call can run `OnRecycle` and `OnEnable` one more time, or throw because `recycler` is not set yet.
 - A second `Recycle` of the same object does nothing.
 - Give an object back to the recycler component that made it, and with the key of its `Get`. A different component throws.
   `RecyclerBehavior` and `KeyedRecyclerBehavior` also accept an object with no recycler, such as one placed by hand. It

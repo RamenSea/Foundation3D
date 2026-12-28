@@ -215,14 +215,18 @@ namespace Tests {
             await AssertCanceled(canceled);
             pool.Release();
         });
+        private static async UniTask<int> ThreadAfterCancel(UniTask<AddressableRecyclerObject> canceled) {
+            await AssertCanceled(canceled);
+            return Thread.CurrentThread.ManagedThreadId;
+        }
         [UnityTest]
         public IEnumerator ACancelOnADifferentThreadContinuesOnTheMainThread() => UniTask.ToCoroutine(async () => {
             using var source = new CancellationTokenSource();
             var main = Thread.CurrentThread.ManagedThreadId;
             var canceled = this.recycler.Get<AddressableRecyclerObject>(Good(), source.Token);
+            var thread = ThreadAfterCancel(canceled);
             Task.Run(source.Cancel).Wait();
-            await AssertCanceled(canceled);
-            Assert.AreEqual(main, Thread.CurrentThread.ManagedThreadId);
+            Assert.AreEqual(main, await thread);
         });
         [UnityTest]
         public IEnumerator AWrongTypeDoesNotBreakTheKey() => UniTask.ToCoroutine(async () => {

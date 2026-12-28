@@ -49,8 +49,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         }
         private protected void NeedOwner(MonoBehaviour t, object? owner) {
             if (!ReferenceEquals(owner, this)) {
-                throw new BaseFoundationException(
-                    $"{t.name} does not belong to {this.name}. Call Recycle on the object itself, or destroy it.");
+                throw new BaseFoundationException(owner == null
+                    ? $"{t.name} has no recycler, so {this.name} can not recycle it. Destroy it."
+                    : $"{t.name} does not belong to {this.name}. Call Recycle on the object itself, or destroy it.");
             }
         }
         /// <summary>
