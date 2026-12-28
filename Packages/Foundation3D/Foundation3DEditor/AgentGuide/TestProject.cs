@@ -8,7 +8,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
     // The folder DotNet of a game, from the template in Documentation~/TestsWithoutUnity.
     // The package owns DotNet/Foundation3D. The game owns the other files, so this writes them only one time.
     // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
-    public class TestProject {
+    internal sealed class TestProject {
         public const string README_PATH = "Documentation~/TestsWithoutUnity/README.md";
         private const string TEMPLATE_PATH = "Documentation~/TestsWithoutUnity/DotNet";
         public const string PROJECT_FILE = "SharedTests.csproj";
@@ -26,7 +26,6 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         private string packageFolder => Path.Combine(this.folder, PACKAGE_FOLDER);
 
         public bool isInstalled => File.Exists(Path.Combine(this.packageFolder, SETTINGS_FILE));
-        // False if the game has another DotNet folder.
         public bool canInstall => !Directory.Exists(this.folder) || !Directory.EnumerateFileSystemEntries(this.folder).Any();
 
         // Makes the folder with these Compile items. With none, the examples of the template stay.
@@ -84,7 +83,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         // Without hidden files, such as .DS_Store.
         private static IEnumerable<string> FilesIn(string folder) =>
             Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-                .Where(path => !Path.GetFileName(path).StartsWith("."))
+                .Where(path => !Path.GetFileName(path).StartsWith('.'))
                 .Select(path => Path.GetRelativePath(folder, path).Replace('\\', '/'));
 
         private static string WithoutCarriageReturns(string text) => text.Replace("\r\n", "\n");

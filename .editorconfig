@@ -202,7 +202,6 @@ dotnet_diagnostic.CS8604.severity = none
 dotnet_diagnostic.CS8618.severity = none
 
 [Packages/Foundation3D/Foundation3DEditor/AgentGuide/TestProject.cs]
-dotnet_diagnostic.CA1310.severity = none
 dotnet_diagnostic.CS8604.severity = none
 
 [Packages/Foundation3D/Foundation3DEditorTests/AgentGuide/TestProjectTests.cs]

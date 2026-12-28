@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,8 +13,9 @@ namespace RamenSea.Foundation3DEditor.Tools.General {
         public static void Perform() {
             RegisterUndo();
 
+            Physics.SyncTransforms();
             // The lowest first, so that a stacked object lands on the new position of the one below it.
-            foreach (Transform transform in Selection.transforms.OrderBy(t => t.position.y)) {
+            foreach (Transform transform in Selection.transforms.OrderBy(Bottom)) {
                 HandleMovingToGround(transform);
             }
         }
@@ -41,7 +43,7 @@ namespace RamenSea.Foundation3DEditor.Tools.General {
             if (float.IsNegativeInfinity(ground)) {
                 return;
             }
-            var translation = new Vector3(0, ground - colliders.Min(collider => Bottom(pivot, collider)), 0);
+            var translation = new Vector3(0, ground - Bottom(transform), 0);
             transform.Translate(translation, Space.World);
             PrefabUtility.RecordPrefabInstancePropertyModifications(transform);
         }
@@ -62,20 +64,19 @@ namespace RamenSea.Foundation3DEditor.Tools.General {
             var solid = active.Where(collider => !collider.isTrigger).ToList();
             return solid.Count > 0 ? solid : active;
         }
-        // The lowest point of the collider below the pivot, or else below its own center. The bounds of a rotated mesh
-        // are too large, so they are only the fallback.
-        private static float Bottom(Vector3 pivot, Collider collider) {
-            const float margin = 1f;
-            var bounds = collider.bounds;
-            foreach (var column in new[] { pivot, bounds.center }) {
-                var ray = new Ray(new Vector3(column.x, bounds.min.y - margin, column.z), Vector3.up);
-                if (collider.Raycast(ray, out var hit, bounds.size.y + margin * 2f)) {
-                    return hit.point.y;
-                }
+        private static float Bottom(Transform transform) =>
+            OwnColliders(transform).Select(Bottom).DefaultIfEmpty(transform.position.y).Min();
+        private static float Bottom(Collider collider) {
+            // The bounds of a rotated mesh are larger than the mesh.
+            if (collider is not MeshCollider { sharedMesh: var mesh } || mesh == null || mesh.vertexCount == 0) {
+                return collider.bounds.min.y;
             }
-            return bounds.min.y;
+            using var data = MeshUtility.AcquireReadOnlyMeshData(mesh);
+            using var vertices = new NativeArray<Vector3>(mesh.vertexCount, Allocator.Temp);
+            data[0].GetVertices(vertices);
+            return vertices.Min(vertex => collider.transform.TransformPoint(vertex).y);
         }
-        
+
         private static void RegisterUndo() {
             Undo.RegisterCompleteObjectUndo(Selection.transforms as UnityEngine.Object[], NAME);
         }

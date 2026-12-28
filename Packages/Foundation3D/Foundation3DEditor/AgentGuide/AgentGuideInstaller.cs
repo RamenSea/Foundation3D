@@ -17,26 +17,26 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         public const string MENU_ITEM_ROUTE = Tools.Tools.TOOL_MENU_PATH_BASE + "Install Agent Guide";
 
         private static string projectPath => Path.GetDirectoryName(Application.dataPath);
-        private static string agentsPath => Path.Combine(projectPath, "AGENTS.md");
+        private static AgentsFile agentsFile => new(projectPath);
 
         // Also for the command line: -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
         [MenuItem(MENU_ITEM_ROUTE)]
         public static void Install() {
             var package = PackageInfo.FindForPackageName(PACKAGE_NAME);
             var changed = Write(package);
-            Debug.Log($"{agentsPath} {(changed ? "now has" : "already has")} the Foundation3D {package.version} guide.");
+            Debug.Log($"{agentsFile.path} {(changed ? "now has" : "already has")} the Foundation3D {package.version} guide.");
             WarnIfClaudeSkipsAgentsFile();
             InstallTests(package);
         }
 
         private static void InstallTests(PackageInfo package) {
             var tests = new TestProject(package.resolvedPath, projectPath);
-            var definitions = ReadAssemblyDefinitions();
+            var (definitions, packageFolders) = ReadAssemblyDefinitions();
             var shared = SharedCode.Find(definitions);
             var report = new StringBuilder();
             var isNew = tests.canInstall;
             if (isNew) {
-                tests.Install(SharedCode.CompileItems(shared.assemblies, definitions).ToList(),
+                tests.Install(SharedCode.CompileItems(shared.assemblies, definitions, packageFolders).ToList(),
                     Path.Combine(projectPath, FileUtil.GetUniqueTempPathInProject()));
                 report.AppendLine($"Made {tests.folder}, which runs the tests of shared code without Unity.");
             } else if (tests.isInstalled) {
@@ -50,7 +50,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                 return;
             }
 
-            report.AppendLine().AppendLine("Assemblies that reference Foundation and do not use Unity:");
+            report.AppendLine().AppendLine("Shared code without Unity: assemblies that reference Foundation, and what they use:");
             AppendList(report, shared.assemblies.Select(assembly =>
                 $"{assembly.name} in {string.Join(", ", assembly.folders)}{(assembly.isTest ? " (tests)" : "")}"));
             report.AppendLine("Shared code and test assemblies that are left out:");
@@ -99,28 +99,29 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             return File.Exists(path) ? $"Unity has one: {path}" : "";
         }
 
-        private static List<AssemblyDefinition> ReadAssemblyDefinitions() {
+        // packageFolders: folders in Assets that belong to an assembly of a package.
+        private static (List<AssemblyDefinition> definitions, List<string> packageFolders) ReadAssemblyDefinitions() {
             var definitions = new Dictionary<string, AssemblyDefinition>();
+            var packageFolders = new List<string>();
             foreach (var path in FindInAssets("AssemblyDefinitionAsset")) {
                 var file = Read<AssemblyDefinitionFile>(path);
-                definitions[file.name] = new AssemblyDefinition {
+                definitions.Add(file.name, new AssemblyDefinition {
                     name = file.name,
                     folder = FolderOf(path),
                     references = file.references.Select(NameOf).ToArray(),
                     libraries = file.precompiledReferences,
                     noEngineReferences = file.noEngineReferences,
-                };
+                });
             }
             // An assembly definition reference puts its folder in an assembly that is in another folder.
             foreach (var path in FindInAssets("AssemblyDefinitionReferenceAsset")) {
                 if (definitions.TryGetValue(NameOf(Read<AssemblyDefinitionReferenceFile>(path).reference), out var definition)) {
                     definition.otherFolders = definition.otherFolders.Append(FolderOf(path)).ToArray();
                 } else {
-                    // The assembly is in a package. Its files are not part of the assembly of the folder above.
-                    definitions[path] = new AssemblyDefinition { name = path, folder = FolderOf(path) };
+                    packageFolders.Add(FolderOf(path));
                 }
             }
-            return definitions.Values.ToList();
+            return (definitions.Values.ToList(), packageFolders);
         }
 
         private static IEnumerable<string> FindInAssets(string type) =>
@@ -133,7 +134,9 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         // A reference is the name of an assembly, or "GUID:" and the id of its file.
         private static string NameOf(string reference) {
             const string guid = "GUID:";
-            var path = reference.StartsWith(guid) ? AssetDatabase.GUIDToAssetPath(reference.Substring(guid.Length)) : "";
+            var path = reference.StartsWith(guid, StringComparison.Ordinal)
+                ? AssetDatabase.GUIDToAssetPath(reference.Substring(guid.Length))
+                : "";
             // The file can be in a package, so this path is not a path on the disk.
             return AssetDatabase.AssetPathExists(path) ? Read<AssemblyDefinitionFile>(path).name : reference;
         }
@@ -178,50 +181,28 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                     Debug.Log($"Updated {tests.folder}/Foundation3D to Foundation3D {package.version}. Commit the change.");
                 }
             } catch (Exception e) {
-                Debug.LogWarning($"Could not update {tests.folder}/Foundation3D: {e.Message}");
+                Debug.LogWarning($"Could not update {tests.folder}/Foundation3D: {e}");
             }
         }
 
         private static void UpdateGuide(PackageInfo package) {
             try {
-                if (!File.Exists(agentsPath) ||
-                    !AgentGuideSection.Contains(File.ReadAllText(agentsPath))) {
-                    return;
-                }
-                if (Write(package)) {
-                    Debug.Log($"Updated the Foundation3D section of {agentsPath} to {package.version}. Commit the change.");
+                if (agentsFile.hasSection && Write(package)) {
+                    Debug.Log($"Updated the Foundation3D section of {agentsFile.path} to {package.version}. Commit the change.");
                 }
             } catch (Exception e) {
-                Debug.LogWarning($"Could not update the Foundation3D section of {agentsPath}: {e.Message}");
+                Debug.LogWarning($"Could not update the Foundation3D section of {agentsFile.path}: {e}");
             }
         }
 
-        private static bool Write(PackageInfo package) {
-            var guide = File.ReadAllText(Path.Combine(package.resolvedPath, GUIDE_PATH));
-            // Throws if the file is not UTF-8, because a write would destroy its special characters.
-            var current = File.Exists(agentsPath) ? File.ReadAllText(agentsPath, new UTF8Encoding(false, true)) : "";
-            var updated = AgentGuideSection.Write(current, guide, package.version);
-            if (updated == current) {
-                return false;
-            }
-            File.WriteAllText(agentsPath, updated);
-            return true;
-        }
+        private static bool Write(PackageInfo package) =>
+            agentsFile.Write(File.ReadAllText(Path.Combine(package.resolvedPath, GUIDE_PATH)), package.version);
 
         private static void WarnIfClaudeSkipsAgentsFile() {
-            // Claude Code also reads the folders above the project, but not the root of the file system.
-            // The CLAUDE.md of the user does not make it skip AGENTS.md.
-            var userPath = Path.GetFullPath(Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude/CLAUDE.md"));
-            var claudePaths = new List<string>();
-            for (var folder = new DirectoryInfo(projectPath); folder.Parent != null; folder = folder.Parent) {
-                claudePaths.AddRange(new[] { "CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md" }
-                    .Select(path => Path.GetFullPath(Path.Combine(folder.FullName, path)))
-                    .Where(path => path != userPath && File.Exists(path)));
-            }
-            if (claudePaths.Count > 0 &&
-                !claudePaths.Any(path => AgentGuideSection.IsLoadedBy(path, File.ReadAllText(path), agentsPath))) {
-                Debug.LogWarning($"Claude Code reads {claudePaths[0]} and skips {agentsPath}. Add a line with only " +
+            var claudePath = agentsFile.FindClaudeFileThatHidesIt(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            if (claudePath != null) {
+                Debug.LogWarning($"Claude Code reads {claudePath} and skips {agentsFile.path}. Add a line with only " +
                                  "@AGENTS.md to a CLAUDE.md next to AGENTS.md. Make that file if it is not there.");
             }
         }

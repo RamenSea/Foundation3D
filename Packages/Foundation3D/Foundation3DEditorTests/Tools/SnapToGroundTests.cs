@@ -107,6 +107,45 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 0.5f, cube.position.y, 0.01f);
         }
         [Test]
+        public void PutsTheLowestCornerOfARotatedCubeOnTheGround() {
+            var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
+            cube.rotation = Quaternion.Euler(0, 0, 30);
+            Snap(cube);
+            Assert.AreEqual(GROUND + 0.683f, cube.position.y, 0.01f);
+        }
+        // One mesh with the shape of a table. The point below its pivot is the underside of the top.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PutsTheLegsOfATableMeshOnTheGround(bool isReadable) {
+            var cube = this.Make(PrimitiveType.Cube, Vector3.zero);
+            var part = cube.GetComponent<MeshFilter>().sharedMesh;
+            var mesh = new Mesh();
+            mesh.CombineMeshes(new[] {
+                new CombineInstance { mesh = part, transform = Matrix4x4.Scale(new Vector3(4, 0.2f, 4)) },
+                new CombineInstance { mesh = part, transform = Matrix4x4.TRS(new Vector3(1.5f, -1f, 1.5f), Quaternion.identity, new Vector3(0.2f, 2f, 0.2f)) },
+            });
+            Object.DestroyImmediate(cube.GetComponent<Collider>());
+            cube.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
+            mesh.UploadMeshData(!isReadable);
+            cube.position = new Vector3(0, GROUND + 5f, 0);
+            Snap(cube);
+            Assert.AreEqual(GROUND + 2f, cube.position.y, 0.01f);
+            Object.DestroyImmediate(mesh);
+        }
+        [Test]
+        public void ACupWithALowPivotStaysOnTheTable() {
+            var table = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
+            var pivot = new GameObject("Table").transform;
+            pivot.SetParent(this.root.transform);
+            pivot.position = new Vector3(0, GROUND + 9f, 0);
+            table.SetParent(pivot, true);
+            var cup = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 6f, 0));
+            Selection.objects = new Object[] { cup.gameObject, pivot.gameObject };
+            SnapToGround.Perform();
+            Assert.AreEqual(GROUND + 0.5f, table.position.y, 0.01f);
+            Assert.AreEqual(GROUND + 1.5f, cup.position.y, 0.01f);
+        }
+        [Test]
         public void UsesTheSurfaceOfARotatedMesh() {
             var sphere = this.Make(PrimitiveType.Sphere, new Vector3(0, GROUND + 3f, 0));
             var mesh = sphere.GetComponent<MeshFilter>().sharedMesh;
