@@ -21,8 +21,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             if (o is AddressableRecyclerObject self) {
                 return self;
             }
-            if (o is Component component && component != null && component.TryGetComponent(out AddressableRecyclerObject found)) {
-                return found;
+            if (o is Component component) {
+                if (component == null) {
+                    throw new BaseFoundationException("Can not recycle a destroyed object.");
+                }
+                if (component.TryGetComponent(out AddressableRecyclerObject found)) {
+                    return found;
+                }
             }
             throw new BaseFoundationException($"Can not recycle {o ?? "null"}. It has no AddressableRecyclerObject.");
         }

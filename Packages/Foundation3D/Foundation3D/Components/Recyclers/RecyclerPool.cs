@@ -8,59 +8,122 @@ using UnityEngine;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
     /// <summary>
-    /// The objects of one recycler that wait for reuse.
+    /// Gives out the objects of one recycler and keeps them for reuse. While Get or Add changes the state of an
+    /// object, a Recycle of that object does nothing: in its OnEnable, OnGet and OnDisable, and in the OnRecycle hook.
     /// </summary>
     internal sealed class RecyclerPool<T> where T: MonoBehaviour {
-        private readonly Stack<T> stack = new();
-        // Also holds an object while it changes its state, so that a Recycle from its OnEnable, its OnDisable or a hook does
-        // nothing.
+        private readonly List<T> pooled = new();
         private readonly HashSet<T> members = new();
+        private readonly HashSet<T> changing = new();
+        private int making;
+        private bool clearAfterMaking;
+        private int clears;
 
         public bool Contains(T t) => this.members.Contains(t);
+        /// <summary>
+        /// True if a Recycle of the object does nothing.
+        /// </summary>
+        public bool Holds(T t) => this.members.Contains(t) || this.changing.Contains(t);
 
-        public T? Take(Transform prefab, Transform? parent) {
-            while (this.stack.Count > 0) {
-                var pooled = this.stack.Pop();
-                if (pooled != null) {
-                    ResetTransform(pooled.transform, prefab, parent);
-                    pooled.gameObject.SetActive(true);
-                    this.members.Remove(pooled);
-                    return pooled;
+        /// <summary>
+        /// Returns an active object. It makes one if none waits for reuse.
+        /// </summary>
+        public T Get<TPrefab>(TPrefab prefab, Transform? parent, Func<TPrefab, T> make) where TPrefab: Component {
+            var reused = this.Take();
+            var t = reused != null ? reused : this.Make(prefab, make);
+            this.changing.Add(t);
+            try {
+                if (reused != null) {
+                    ResetTransform(t.transform, prefab.transform, parent);
                 }
+                t.gameObject.SetActive(true); // the prefab can be inactive
+            } finally {
+                this.changing.Remove(t);
             }
-            this.members.RemoveWhere(member => member == null);
-            return null;
+            return t;
+        }
+        /// <summary>
+        /// Runs the last step of a Get.
+        /// </summary>
+        public void RunInGet(T t, Action<T> step) {
+            this.changing.Add(t);
+            try {
+                step(t);
+            } finally {
+                this.changing.Remove(t);
+            }
         }
         public void Add(T t, Action<T>? beforeDeactivate = null) {
-            if (this.members.Contains(t)) {
+            if (this.Holds(t)) {
                 return;
             }
             var gameObject = t.gameObject; // throws for a destroyed object, before the pool changes
-            this.members.Add(t);
+            var clearsBefore = this.clears;
+            this.changing.Add(t);
             try {
                 beforeDeactivate?.Invoke(t);
                 gameObject.SetActive(false);
-            } catch {
-                this.members.Remove(t);
-                throw;
+            } finally {
+                this.changing.Remove(t);
             }
-            if (this.members.Contains(t)) {
-                this.stack.Push(t);
-            } else {
-                gameObject.Destroy(); // Clear ran in the hook or in OnDisable
+            if (this.clears != clearsBefore) {
+                gameObject.Destroy();
+                return;
             }
+            this.members.Add(t);
+            this.pooled.Add(t);
         }
+        /// <summary>
+        /// Destroys the objects that wait for reuse, and an object that Add deactivates now. During the Awake of a new
+        /// object, it waits until the object is made.
+        /// </summary>
         public void Clear() {
-            var pooled = this.stack.ToArray();
-            this.stack.Clear();
+            if (this.making > 0) {
+                this.clearAfterMaking = true;
+                return;
+            }
+            this.clears++;
+            var cleared = this.pooled.ToArray();
+            this.pooled.Clear();
             this.members.Clear();
-            foreach (var t in pooled) {
+            foreach (var t in cleared) {
                 if (t != null) {
                     t.gameObject.Destroy();
                 }
             }
         }
 
+        private T? Take() {
+            while (this.making == 0 && this.pooled.Count > 0) {
+                var last = this.pooled[^1];
+                this.pooled.RemoveAt(this.pooled.Count - 1);
+                this.members.Remove(last);
+                if (last != null) {
+                    return last;
+                }
+            }
+            return null;
+        }
+        /// <summary>
+        /// The Awake of a new object can call Recycle before make returns it. So Take gives out nothing during make,
+        /// and the new object leaves the pool at the end.
+        /// </summary>
+        private T Make<TPrefab>(TPrefab prefab, Func<TPrefab, T> make) {
+            this.making++;
+            try {
+                var made = make(prefab);
+                if (this.members.Remove(made)) {
+                    this.pooled.Remove(made);
+                }
+                return made;
+            } finally {
+                this.making--;
+                if (this.making == 0 && this.clearAfterMaking) {
+                    this.clearAfterMaking = false;
+                    this.Clear();
+                }
+            }
+        }
         // Gives a reused object the same parent and local transform as a new one.
         private static void ResetTransform(Transform t, Transform prefab, Transform? parent) {
             if (t.parent != parent) {
@@ -86,9 +149,11 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
 
     internal static class NeverActive {
         /// <summary>
-        /// Runs the action after the destroy of an inactive owner. If the owner became active, its OnDestroy also runs.
+        /// Runs the action after the destroy of an inactive owner, up to one frame later and only in play mode. If the
+        /// owner became active, its OnDestroy also runs. Code that can run earlier must also compare the owner with
+        /// null.
         /// Unity does not call OnDestroy on an object that was never active, but the trigger of UniTask works for it:
-        /// https://docs.unity3d.com/7000.0/Documentation/ScriptReference/MonoBehaviour.OnDestroy.html
+        /// https://docs.unity.com/en-us/engine/7000.0/script-reference/unityengine/monobehaviour/ondestroy
         /// Remove this class if Unity calls OnDestroy on such an object.
         /// </summary>
         public static void OnDestroy(MonoBehaviour owner, Action action) {
@@ -100,14 +165,6 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     }
 
     internal static class RecyclerErrors {
-        public static void NeedAlive(MonoBehaviour? t, MonoBehaviour recycler) {
-            if (t == null) {
-                throw new BaseFoundationException($"{recycler.name} can not recycle a destroyed object.");
-            }
-        }
-        public static void NotOwner(MonoBehaviour t, MonoBehaviour recycler, object? owner) =>
-            throw new BaseFoundationException(
-                $"{t.name} does not belong to {recycler.name}. Its recycler is {owner ?? "not set"}. Call Recycle on that one.");
         public static TRecycler NeedRecycler<TRecycler>(TRecycler? recycler, object target) where TRecycler: class {
             return recycler ?? throw new BaseFoundationException(
                 $"{target.GetType().Name} has no recycler. Only the Get of a recycler component sets it, " +

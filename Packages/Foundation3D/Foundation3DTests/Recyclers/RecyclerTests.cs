@@ -17,8 +17,8 @@ namespace RamenSea.Foundation3DTests.Recyclers {
         public class Item: RecyclableObject {
             public bool recycleOnDisable;
             [NonSerialized] public int enables;
-            [NonSerialized] public Action onEnable;
-            [NonSerialized] public Action onDisable;
+            public Action onEnable;
+            public Action onDisable;
             private void OnEnable() {
                 this.enables++;
                 this.onEnable?.Invoke();
@@ -29,6 +29,15 @@ namespace RamenSea.Foundation3DTests.Recyclers {
                 }
                 this.onDisable?.Invoke();
             }
+        }
+        // The prefab can not hold an Action for its copies, so the test sets a static one.
+        public class AwakeItem: RecyclableObject {
+            public static Action<AwakeItem> onAwake;
+            private void Awake() => onAwake?.Invoke(this);
+        }
+        public class AwakeItemRecycler: RecyclerBehavior<AwakeItem> {
+            public void SetUp(AwakeItem prefab) => this.prefab = prefab;
+            public void ClearPool() => this.prefabRecycler.Clear();
         }
         public class ItemRecycler: RecyclerBehavior<Item> {
             public int hooks;
@@ -50,8 +59,8 @@ namespace RamenSea.Foundation3DTests.Recyclers {
         }
         public class KeyedItemRecycler: KeyedRecyclerBehavior<int, KeyedItem> {
             public int hooks;
-            public void SetUp(params KeyedItem[] prefabs) => this.prefabs = prefabs;
             public Action<KeyedItem> onRecycle;
+            public void SetUp(params KeyedItem[] prefabs) => this.prefabs = prefabs;
             public void SetParent(Transform parent) => this.parentTransform = parent;
             protected override void OnRecycle(KeyedItem t) {
                 this.hooks++;
@@ -92,6 +101,7 @@ namespace RamenSea.Foundation3DTests.Recyclers {
         }
         [UnityTearDown]
         public IEnumerator TearDown() {
+            AwakeItem.onAwake = null;
             Object.Destroy(this.root);
             yield return null;
         }
@@ -141,6 +151,66 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             var item = recycler.Get();
             item.Recycle();
             item.onEnable = item.Recycle;
+            Assert.AreSame(item, recycler.Get());
+            Assert.IsTrue(item.gameObject.activeSelf);
+            Assert.AreNotSame(item, recycler.Get());
+        }
+        [Test]
+        public void RecycleInAwakeOfANewObjectDoesNotGiveItOutTwice() {
+            var recycler = this.Make<AwakeItemRecycler>("Recycler");
+            recycler.SetUp(this.Make<AwakeItem>("Prefab"));
+            AwakeItem nested = null;
+            AwakeItem.onAwake = t => {
+                AwakeItem.onAwake = null;
+                recycler.Recycle(t);
+                nested = recycler.Get();
+            };
+            var item = recycler.Get();
+            Assert.IsTrue(item.gameObject.activeSelf);
+            Assert.AreNotSame(item, nested);
+            Assert.AreNotSame(item, recycler.Get());
+            item.Recycle();
+            Assert.AreSame(item, recycler.Get());
+        }
+        [UnityTest]
+        public IEnumerator ClearInAwakeOfANewObjectKeepsThatObject() {
+            var recycler = this.Make<AwakeItemRecycler>("Recycler");
+            recycler.SetUp(this.Make<AwakeItem>("Prefab"));
+            var other = recycler.Get();
+            AwakeItem.onAwake = t => {
+                recycler.Recycle(t);
+                recycler.Recycle(other);
+                recycler.ClearPool();
+            };
+            var item = recycler.Get();
+            AwakeItem.onAwake = null;
+            yield return null;
+            Assert.IsTrue(other == null);
+            Assert.IsTrue(item.gameObject.activeSelf);
+        }
+        [UnityTest]
+        public IEnumerator ClearAndRecycleInTheHookDestroysTheObject() {
+            var recycler = this.MakeRecycler();
+            recycler.onRecycle = t => {
+                recycler.onRecycle = null;
+                recycler.ClearPool();
+                t.Recycle();
+            };
+            var item = recycler.Get();
+            item.Recycle();
+            Assert.AreNotSame(item, recycler.Get());
+            yield return null;
+            Assert.IsTrue(item == null);
+        }
+        [Test]
+        public void ClearAndRecycleInOnEnableDoesNotGiveTheObjectOutTwice() {
+            var recycler = this.MakeRecycler();
+            var item = recycler.Get();
+            item.Recycle();
+            item.onEnable = () => {
+                recycler.ClearPool();
+                item.Recycle();
+            };
             Assert.AreSame(item, recycler.Get());
             Assert.IsTrue(item.gameObject.activeSelf);
             Assert.AreNotSame(item, recycler.Get());
@@ -204,11 +274,22 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             Assert.Throws<BaseFoundationException>(() => keyedB.Recycle(0, keyedA.Get(0)));
         }
         [Test]
-        public void AnObjectWithoutARecyclerCanGoIntoThePool() {
+        public void AnObjectWithoutARecyclerBelongsToTheFirstOneThatGetsIt() {
             var recycler = this.MakeRecycler();
             var placed = this.Make<Item>("Placed");
             recycler.Recycle(placed);
+            Assert.Throws<BaseFoundationException>(() => this.MakeRecycler().Recycle(placed));
             Assert.AreSame(placed, recycler.Get());
+
+            var one = this.Make<KeyedItem>("One");
+            var keyed = this.Make<KeyedItemRecycler>("Keyed");
+            keyed.SetUp(one);
+            var other = this.Make<KeyedItemRecycler>("Other");
+            other.SetUp(one);
+            var keyedPlaced = this.Make<KeyedItem>("Placed");
+            keyed.Recycle(0, keyedPlaced);
+            Assert.Throws<BaseFoundationException>(() => other.Recycle(0, keyedPlaced));
+            Assert.AreSame(keyedPlaced, keyed.Get(0));
         }
         [Test]
         public void GetOfADestroyedRecyclerThrowsAndMakesNothing() {
@@ -246,6 +327,10 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             Assert.IsFalse(((InjectedKeyedItem) keyed.Get(0)).isInjected);
             keyed.spawner = spawner;
             Assert.IsTrue(((InjectedKeyedItem) keyed.Get(0)).isInjected);
+            var earlyKeyed = this.Make<KeyedItemRecycler>("Early");
+            earlyKeyed.SetUp(this.Make<InjectedKeyedItem>("One"));
+            earlyKeyed.spawner = spawner;
+            Assert.IsTrue(((InjectedKeyedItem) earlyKeyed.Get(0)).isInjected);
         }
         [Test]
         public void KeyedRecyclerIsTheParentIfNoneIsSet() {
@@ -306,7 +391,8 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             Assert.AreSame(this.root.transform, item.transform.parent);
             Assert.IsTrue(item.gameObject.activeInHierarchy);
             Assert.AreEqual(new Vector3(1, 2, 3), item.transform.localPosition);
-            Assert.AreEqual(0, Quaternion.Angle(this.prefab.transform.localRotation, item.transform.localRotation), 0.01f);
+            var angle = Quaternion.Angle(this.prefab.transform.localRotation, item.transform.localRotation);
+            Assert.AreEqual(0, angle, 0.01f);
             Assert.AreEqual(new Vector3(1, 2, 3), item.transform.localScale);
         }
         [Test]
@@ -437,6 +523,39 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             Assert.AreEqual(2, recycler.Get(2).key);
             Assert.AreSame(item, recycler.Get(1));
         }
+        [Test]
+        public void AnObjectCanNotGoIntoThePoolsOfTwoKeys() {
+            var one = this.Make<KeyedItem>("One");
+            one.key = 1;
+            var two = this.Make<KeyedItem>("Two");
+            two.key = 2;
+            var recycler = this.Make<KeyedItemRecycler>("Recycler");
+            recycler.SetUp(one, two);
+            recycler.onRecycle = t => recycler.Recycle(2, t);
+            var item = recycler.Get(1);
+            recycler.Recycle(1, item);
+            recycler.Recycle(2, item);
+            Assert.AreEqual(1, recycler.hooks);
+            Assert.AreNotSame(item, recycler.Get(2));
+            Assert.AreSame(item, recycler.Get(1));
+
+            var prefabs = new Dictionary<int, KeyedItem> { [1] = one, [2] = two };
+            var pool = new KeyedPrefabRecycler<int, KeyedItem>(prefabs, this.root.transform);
+            var plain = pool.Get(1);
+            pool.Recycle(1, plain);
+            pool.Recycle(2, plain);
+            Assert.AreNotSame(plain, pool.Get(2));
+        }
+#if UNITY_EDITOR
+        [Test]
+        public void FetchPrefabsKeepsTheListIfItFindsNothing() {
+            var recycler = this.Make<KeyedItemRecycler>("Recycler");
+            recycler.SetUp(this.Make<KeyedItem>("One"));
+            LogAssert.Expect(LogType.Error, new Regex("Found no KeyedItem"));
+            recycler.EditorFetchPrefabsFromResources();
+            Assert.IsTrue(recycler.Get(0) != null);
+        }
+#endif
         [Test]
         public void KeyedRecyclerReportsBadPrefabs() {
             var one = this.Make<KeyedItem>("One");

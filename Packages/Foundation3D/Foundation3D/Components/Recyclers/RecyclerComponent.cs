@@ -9,18 +9,16 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     /// The base of all recycler components: the spawner, and what happens when the component is destroyed.
     /// </summary>
     public abstract class RecyclerComponent: MonoBehaviour {
-        // Set late, or not at all, if this object was never active, so isGone also checks for null.
         private bool isDestroyed;
         private protected bool isGone => this.isDestroyed || this == null;
-        private Spawner? _spawner;
         /// <summary>
         /// Creates and injects the prefabs. Without it, the recycler does not inject them.
         /// Set it in the Inject of a subclass, or of a component that uses this recycler.
         /// </summary>
         public Spawner? spawner {
-            get => this._spawner;
+            get;
             set {
-                this._spawner = value;
+                field = value;
                 this.SetPoolSpawner(value);
             }
         }
@@ -40,7 +38,19 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         }
         private protected void ThrowIfGone() {
             if (this.isGone) {
-                throw new BaseFoundationException($"{this.GetType().Name} is destroyed, so it can not give out objects.");
+                throw new BaseFoundationException(
+                    $"{this.GetType().Name} is destroyed, so it can not give out objects.");
+            }
+        }
+        private protected void NeedAlive(MonoBehaviour? t) {
+            if (t == null) {
+                throw new BaseFoundationException($"{this.name} can not recycle a destroyed object.");
+            }
+        }
+        private protected void NeedOwner(MonoBehaviour t, object? owner) {
+            if (!ReferenceEquals(owner, this)) {
+                throw new BaseFoundationException(
+                    $"{t.name} does not belong to {this.name}. Call Recycle on the object itself, or destroy it.");
             }
         }
         /// <summary>

@@ -27,6 +27,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5e3c1f0a9b7d4c62a8f4d1e6b2093c75
+    m_Address: Assets/Prefabs/TestHooks.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 78899a696d2d446adacf539b38c142cb
     m_Address: Assets/Prefabs/Test3.prefab
     m_ReadOnly: 0

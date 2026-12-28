@@ -193,11 +193,15 @@ Put each component in its own file.
 - `Get` returns an active object below the parent of the recycler, with the local position, rotation and scale of the
   prefab. A UI object is also the last sibling. Set a different parent or position after each `Get`. You must reset all
   other state, usually in `OnEnable`.
-- Do not call `Recycle` in `Awake`, `OnEnable` or `OnGet` of an object. `Get` returns it, so it must stay active.
+- Do not call `Recycle` in `Awake`, `OnEnable` or `OnGet` of an object. `Get` returns the object as active and in use, so
+  the call has no result, or throws because `recycler` is not set yet.
 - A second `Recycle` of the same object does nothing.
-- Give an object back to the recycler component that made it. A different one throws.
+- Give an object back to the recycler component that made it, and with the key of its `Get`. A different component throws.
+  `RecyclerBehavior` and `KeyedRecyclerBehavior` also accept an object with no recycler, such as one placed by hand. It
+  then belongs to them. `AddressableRecyclerBehavior` throws for it.
 - A recycler that is destroyed also destroys the objects in its pool. Objects in use stay only if they are not below the
-  destroyed object. `Recycle` then destroys them, and `Get` throws.
+  destroyed object. `Recycle` then destroys them, and `Get` throws. The `Get` of an
+  `AddressableRecyclerBehavior` then throws `OperationCanceledException`.
 - In the Editor, the parent field starts as the recycler itself. If it is empty, `KeyedRecyclerBehavior` uses itself, and
   the others use the scene root.
 - A recycler injects its prefabs only if you set its `spawner`. Do that in the `Inject` of a component that uses the

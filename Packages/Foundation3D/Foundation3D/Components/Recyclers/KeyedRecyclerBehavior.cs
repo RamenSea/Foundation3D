@@ -57,16 +57,20 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             this.Recycle(key, (T) o);
         }
         /// <summary>
-        /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
-        /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler.
+        /// Deactivates the object and keeps it for the next Get of the key. Ignores an object that is already in the
+        /// pool of any key.
+        /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler. An
+        /// object with no recycler then belongs to this one.
         /// </summary>
         public void Recycle(K key, T t) {
-            if (this.DestroyIfGone(t) || this.prefabRecycler.Contains(key, t)) {
+            if (this.DestroyIfGone(t) || this.prefabRecycler.Holds(t)) {
                 return;
             }
-            RecyclerErrors.NeedAlive(t, this);
-            if (t.recycler != null && !ReferenceEquals(t.recycler, this)) {
-                RecyclerErrors.NotOwner(t, this, t.recycler);
+            this.NeedAlive(t);
+            if (t.recycler == null) {
+                t.recycler = this;
+            } else {
+                this.NeedOwner(t, t.recycler);
             }
             this.prefabRecycler.Recycle(key, t, this.onRecycle ??= this.OnRecycle);
         }
@@ -88,7 +92,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public void EditorFetchPrefabsFromResources() {
             var found = Resources.LoadAll<T>(this.prefabResourceFolder);
             if (found.Length == 0) {
-                Debug.LogError($"Found no {typeof(T).Name} in Resources/{this.prefabResourceFolder}. The list did not change.", this);
+                Debug.LogError($"Found no {typeof(T).Name} in Resources/{this.prefabResourceFolder}. " +
+                    "The list did not change.", this);
                 return;
             }
             UnityEditor.Undo.RecordObject(this, "Fetch Prefabs");

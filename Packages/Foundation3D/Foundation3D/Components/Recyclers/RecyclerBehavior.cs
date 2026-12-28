@@ -34,15 +34,18 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public void Recycle(object o) => this.Recycle((T) o);
         /// <summary>
         /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
-        /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler.
+        /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler. An
+        /// object with no recycler then belongs to this one.
         /// </summary>
         public void Recycle(T t) {
             if (this.DestroyIfGone(t) || this.prefabRecycler.Contains(t)) {
                 return;
             }
-            RecyclerErrors.NeedAlive(t, this);
-            if (t.recycler != null && !ReferenceEquals(t.recycler, this)) {
-                RecyclerErrors.NotOwner(t, this, t.recycler);
+            this.NeedAlive(t);
+            if (t.recycler == null) {
+                t.recycler = this;
+            } else {
+                this.NeedOwner(t, t.recycler);
             }
             this.prefabRecycler.Recycle(t, this.onRecycle ??= this.OnRecycle);
         }
