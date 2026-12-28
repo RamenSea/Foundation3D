@@ -6,10 +6,12 @@ and Windows, on a build server and in a cloud agent that has no Unity.
 1. Copy the folder `DotNet` into the Unity project folder, next to `Assets`. Then rename `gitignore.txt` in the copy to
    `.gitignore`. Without it, git can ignore the project file. Unity removes a `.gitignore` from a package, so it has another name here.
 2. In `DotNet/SharedTests.csproj`, set the paths of the shared code and of its tests. Add each package that they use.
-3. Run `dotnet test` in the folder `DotNet`. For some tests only: `dotnet test --filter MatchTests`.
-4. For a run on each pull request on GitHub, copy `tests.yml` to `.github/workflows/tests.yml`. In a private repository,
-   GitHub counts these minutes. If the Unity project is not at the root of the repository, change the two paths in the file.
+3. If the game already has shared code, put its old faults in a list one time, as in "Banned calls" below.
+4. Run `dotnet test` in the folder `DotNet`. For some tests only: `dotnet test --filter MatchTests`.
 5. Commit `DotNet` and `Packages/packages-lock.json`. Unity still runs the same tests in EditMode.
+
+The folder `DotNet/Foundation3D` belongs to the package. After an update of the package, delete it and copy the new one. All other files in
+`DotNet` belong to the game.
 
 The tests of shared code need their own folder, because a file that uses `UnityEngine` does not compile here. Give the
 assembly definition of these tests `noEngineReferences: true`, so that Unity also shows the error.
@@ -22,3 +24,22 @@ assembly definition of these tests `noEngineReferences: true`, so that Unity als
 - Unity has NUnit 3.5, so asserts from later versions, such as `Assert.Multiple`, `Assert.Warn` and `Is.AnyOf`, compile here
   but not in Unity.
 - Shared code and tests are in one assembly here. If a test uses an `internal` member, Unity also needs `InternalsVisibleTo`.
+
+## Banned calls
+
+The test `ThereIsNoNewBannedCall` fails if shared code or its tests make a random object without a seed, because a test then
+cannot repeat a match. The error names the file, the line and the fix.
+
+- For your own bans, make `DotNet/BannedSymbols.txt`. Each line has the
+  [id of the symbol](https://learn.microsoft.com/dotnet/csharp/language-reference/xmldoc/#id-strings), a semicolon and the
+  fix, such as `P:System.DateTime.Now;Use the clock of the match.`
+- If a banned call is right in one place, such as a random choice of a sound, turn the rule off there and write the reason:
+  ```csharp
+  #pragma warning disable RS0030 // Only chooses a sound.
+  private readonly Random random = new();
+  #pragma warning restore RS0030
+  ```
+- In a game with old faults, write them to `DotNet/known-faults.txt` one time and commit that file. Then only new faults fail:
+  `dotnet test --filter ThereIsNoNewBannedCall -e WRITE_KNOWN_FAULTS=1`
+- Do not write the list again to make the test pass. Delete a line when you fix its fault. If you change the text of a line that
+  has an old fault, or rename its file, the test reports it as new.

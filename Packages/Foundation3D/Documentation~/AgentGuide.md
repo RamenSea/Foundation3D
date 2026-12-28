@@ -57,13 +57,28 @@ Work in code
 - Put Unity code in an assembly definition too, because tests cannot reference Assembly-CSharp. Reference the shared assembly,
   Foundation, Foundation3D, and each package that it uses, such as NaughtyAttributes.Core. Editor scripts need their own
   assembly definition, for the Editor platform only.
+- Before you write a formula, a helper or a constant, search the shared code and Foundation3D for it. If it is there, use it.
+  If only a copy inside another class is there, move it to one shared place and use it in both (DRY).
+  Keep both if one can change without the other.
+- Each class has one job (SOLID). Put a new feature, or a new kind of a thing such as a monster, in its own class or data.
+  In a large component or context, add only the call to it. Split old code only when tests cover it or you can run Unity.
+- Add an interface only if there are two implementations, a test needs a stand-in, or shared code must call Unity, the network
+  or files. Do not add a base class, a wrapper or an option for a later need.
+- A method with Is, Has or Can in its name only answers. It changes nothing.
+- If a mode of a character stops other actions, such as riding or being carried, keep in one place what it stops and what it restores.
+- If several actions share a key, choose the action in one plain C# function that has their order, and test it.
+- Numbers in text follow the language of the PC. If the game has only one language, set CultureInfo.CurrentCulture and
+  CultureInfo.DefaultThreadCurrentCulture before the app host starts.
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
 - If you cannot reach an Editor, do not edit .unity, .prefab or .asset files by hand. Write an Editor script that the user runs, or tell the user the exact steps.
 - In an Editor script, set serialized fields with SerializedObject and ApplyModifiedProperties, then save the scene or the assets.
   A direct write to a prefab instance in a scene can be lost with no error.
-- Move or rename a file together with its .meta file.
+- If a change needs steps in the Editor, one menu command runs all of them in order. A step must not overwrite a value that the
+  user can tune.
+- Move or rename a file together with its .meta file. If you write .meta files for new images, set the type and shape
+  of the images in that folder in an AssetPostprocessor. With a short .meta file, Unity can import an image as a cube.
 
 Design values
 - A value that a service reads goes in a plain [Serializable] settings class with public fields. A ScriptableObject holds it:
@@ -122,8 +137,20 @@ Tests
   the code, because it then fails when the user tunes the game. A test can check that the values of an asset are in their limits.
 - Name a test after the behavior that it protects. For a bug, add one test that fails without the fix.
 - To run the tests of shared code without Unity, use the project in `Documentation~/TestsWithoutUnity`. Read the README.md there.
+  It also fails for a new banned call, such as new Random() without a seed.
 - In PlayMode tests, use the assembly Foundation3DTesting: SimulatedInput, FixedFrameTime, PlaySteps and PlayScenes.
   "Tests in Play mode" in the README.md of the package has an example.
+
+Pull requests and review
+- Before a review, run the tests of shared code. Write in the pull request what ran, what failed and what did not run,
+  such as Play mode.
+- Review a change in the context of the whole project, not only its diff. Is this rule or formula already in another place?
+  Which code is no longer used after this change? Can the project do the same with less code?
+- For each real fault that a review finds, ask if the API, a type or a cheap check could have stopped it. If yes, add that in the
+  same change, and show that it fails on the old code.
+- From time to time, such as before a release, tell the user that a review of the whole project is due. It looks for copied
+  rules, unused code, classes with several jobs and two ways to do the same thing. Its changes keep the behavior, the saved data
+  and the tuned values. Make one small pull request for each topic.
 
 Prefabs
 - Make a prefab for each object that code creates or that is in more than one place. Give it one main component on the root.
