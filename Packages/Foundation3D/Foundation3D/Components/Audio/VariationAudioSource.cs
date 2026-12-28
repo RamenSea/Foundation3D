@@ -29,16 +29,11 @@ namespace RamenSea.Foundation3D.Components.Audio {
         [NonSerialized] public PredictableRandom predictableRandom = null;
         
         /// <summary>
-        /// Plays the audio source's clip
-        ///
-        /// Includes a button to test out the sound in the editor.
+        /// Plays the clip of the audio source with a random pitch and volume. The Inspector has a button for it in play mode.
         /// </summary>
         [Button("Test Play", EButtonEnableMode.Playmode)]
         public virtual void Play() {
-            // OnValidate runs only in the Editor.
-            if (this.audioSource == null) {
-                this.audioSource = this.gameObject.GetComponent<AudioSource>();
-            }
+            this.FindAudioSource();
             if (this.predictableRandom != null) {
                 this.audioSource.pitch = this.predictableRandom.Next(this.minPitch, this.maxPitch);
                 this.audioSource.volume = this.predictableRandom.Next(this.minVolume, this.maxVolume);
@@ -49,8 +44,9 @@ namespace RamenSea.Foundation3D.Components.Audio {
             this.audioSource.Play();
         }
 
+        protected virtual void OnValidate() => this.FindAudioSource();
 
-        protected virtual void OnValidate() {
+        private void FindAudioSource() {
             if (this.audioSource == null) {
                 this.audioSource = this.gameObject.GetComponent<AudioSource>();
             }

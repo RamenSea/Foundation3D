@@ -26,6 +26,10 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
                 copy = prefab.transform.GetChild(0).gameObject.Instantiate();
                 StringAssert.StartsWith("Child", copy.name);
                 Assert.IsNull(copy.transform.parent);
+                Object.DestroyImmediate(copy);
+                copy = prefab.transform.GetChild(0).Instantiate().gameObject;
+                StringAssert.StartsWith("Child", copy.name);
+                Assert.IsNull(copy.transform.parent);
             } finally {
                 if (copy != null) {
                     Object.DestroyImmediate(copy.transform.root.gameObject);
@@ -43,8 +47,9 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
                 instance = prefab.Instantiate();
                 Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
                 Object.DestroyImmediate(instance);
-                instance = prefab.transform.Instantiate().gameObject;
+                instance = prefab.transform.Instantiate(original.transform).gameObject;
                 Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
+                Assert.AreSame(original.transform, instance.transform.parent);
             } finally {
                 Object.DestroyImmediate(instance);
                 Object.DestroyImmediate(original);

@@ -17,7 +17,7 @@ namespace RamenSea.Foundation3D.Extensions {
         }
 
         /// <summary>
-        /// Adds the six neighbors of a tile to the list. The odd rows of the grid are half a tile to the right.
+        /// Adds the six neighbors of a tile to the list, or to a new one, and returns it. The odd rows of the grid are half a tile to the right.
         /// </summary>
         public static IList<Vector2Int> HexagonSurroundingTiles(this Vector2Int center,
                                                                 IList<Vector2Int> usingList = null) {

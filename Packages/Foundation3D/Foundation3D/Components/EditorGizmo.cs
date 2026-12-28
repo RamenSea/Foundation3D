@@ -25,7 +25,7 @@ namespace RamenSea.Foundation3D.Components {
 #endif
 
         /// <summary>
-        /// The mesh of Direction and WireDirection. Null in a build, where Unity draws no gizmos.
+        /// The mesh of Direction and WireDirection. Only for the Editor: it throws in a build.
         /// </summary>
         protected Mesh GetDirectionMesh() {
 #if UNITY_EDITOR
@@ -34,7 +34,7 @@ namespace RamenSea.Foundation3D.Components {
             }
             return pyramidMesh1;
 #else
-            return null;
+            throw new NotSupportedException("The gizmo mesh exists only in the Editor.");
 #endif
         }
         protected virtual void OnDrawGizmos() {
@@ -50,40 +50,33 @@ namespace RamenSea.Foundation3D.Components {
         }
 
         protected virtual void DrawShape() {
+            if (this.shape == EditorGizmoShape.None) {
+                return;
+            }
+            Gizmos.color = this.color;
             switch (this.shape) {
-                case EditorGizmoShape.None: {
-                    return;
-                }
                 case EditorGizmoShape.Cube: {
-                    Gizmos.color = this.color;
                     Gizmos.DrawCube(this.transform.position, this.size);
                     break;
                 }
                 case EditorGizmoShape.WireCube: {
-                    Gizmos.color = this.color;
                     Gizmos.DrawWireCube(this.transform.position, this.size);
                     break;
                 }
                 case EditorGizmoShape.Sphere: {
-                    Gizmos.color = this.color;
                     Gizmos.DrawSphere(this.transform.position, this.size.x);
                     break;
                 }
                 case EditorGizmoShape.WireSphere: {
-                    Gizmos.color = this.color;
                     Gizmos.DrawWireSphere(this.transform.position, this.size.x);
                     break;
                 }
                 case EditorGizmoShape.Direction: {
-                    Gizmos.color = this.color;
-                    var mesh = this.GetDirectionMesh();
-                    Gizmos.DrawMesh(mesh, this.transform.position, this.transform.rotation, this.size);
+                    Gizmos.DrawMesh(this.GetDirectionMesh(), this.transform.position, this.transform.rotation, this.size);
                     break;
                 }
                 case EditorGizmoShape.WireDirection: {
-                    Gizmos.color = this.color;
-                    var mesh = this.GetDirectionMesh();
-                    Gizmos.DrawWireMesh(mesh, this.transform.position, this.transform.rotation, this.size);
+                    Gizmos.DrawWireMesh(this.GetDirectionMesh(), this.transform.position, this.transform.rotation, this.size);
                     break;
                 }
             }

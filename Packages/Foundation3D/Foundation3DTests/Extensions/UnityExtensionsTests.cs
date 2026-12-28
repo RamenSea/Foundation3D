@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using RamenSea.Foundation.General;
 using RamenSea.Foundation3D.Extensions;
@@ -37,7 +38,20 @@ namespace RamenSea.Foundation3DTests.Extensions {
         }
         [Test]
         public void RotateTurnsCounterClockwise() {
-            AssertNear(Vector2.up, Vector2.right.Rotate(Mathf.PI / 2));
+            AssertNear(new Vector2(1.2321f, 1.8660f), new Vector2(2, 1).Rotate(30f * Mathf.Deg2Rad));
+        }
+        [Test]
+        public void AngleIsInDegreesByDefault() {
+            Assert.AreEqual(90f, Vector2.right.Angle(), 0.001f);
+            Assert.AreEqual(Mathf.PI / 2, Vector2.right.Angle(true), 0.001f);
+        }
+        [Test]
+        public void FitsAFlatSizeInAFlatContainer() {
+            Assert.AreEqual(0.5f, new Vector2(200, 0).AspectFit(new Vector2(100, 0)));
+        }
+        [Test]
+        public void FillHasNoSingleFactor() {
+            Assert.AreEqual(1f, new Vector2(200, 100).ScaleAspect(new Vector2(100, 400), ScalingMode.Fill));
         }
         [Test]
         public void AngleIsTheOppositeOfDirection([Values(0f, 45f, 90f, 200f, 359f)] float degree) {
@@ -46,8 +60,15 @@ namespace RamenSea.Foundation3DTests.Extensions {
         [Test]
         public void HexagonNeighborsInAnEvenRow() {
             CollectionAssert.AreEquivalent(new Vector2Int[] {
-                new(-1, 0), new(1, 0), new(-1, 1), new(0, 1), new(-1, -1), new(0, -1),
-            }, new Vector2Int(0, 0).HexagonSurroundingTiles());
+                new(4, 2), new(6, 2), new(4, 3), new(5, 3), new(4, 1), new(5, 1),
+            }, new Vector2Int(5, 2).HexagonSurroundingTiles());
+        }
+        [Test]
+        public void HexagonNeighborsAreAddedToTheList() {
+            var list = new List<Vector2Int> { new(9, 9) };
+            Assert.AreSame(list, new Vector2Int(5, 2).HexagonSurroundingTiles(list));
+            Assert.AreEqual(7, list.Count);
+            Assert.AreEqual(new Vector2Int(9, 9), list[0]);
         }
         [TestCase(1)]
         [TestCase(-1)]
@@ -61,10 +82,10 @@ namespace RamenSea.Foundation3DTests.Extensions {
             var looking = new GameObject("Looking").transform;
             var target = new GameObject("Target").transform;
             try {
-                looking.position = new Vector3(1, 0, 0);
+                looking.position = new Vector3(5, 0, 0);
                 target.position = new Vector3(3, 0, 0);
                 looking.LookAway(target);
-                Assert.AreEqual(0f, Vector3.Distance(Vector3.left, looking.forward), 0.001f);
+                Assert.AreEqual(0f, Vector3.Distance(Vector3.right, looking.forward), 0.001f);
             } finally {
                 Object.DestroyImmediate(looking.gameObject);
                 Object.DestroyImmediate(target.gameObject);
