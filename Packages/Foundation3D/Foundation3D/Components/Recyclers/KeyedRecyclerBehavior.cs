@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
 using NaughtyAttributes;
-using RamenSea.Foundation.General;
 using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
 
@@ -8,7 +8,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     /// <summary>
     /// Reuses the instances of several prefabs. The recyclerKey of a prefab selects it in Get.
     /// </summary>
-    public abstract class KeyedRecyclerBehavior<K, T>: MonoBehaviour, ITypedKeyedRecycler<K, T>
+    public abstract class KeyedRecyclerBehavior<K, T>: RecyclerComponent, ITypedKeyedRecycler<K, T>
         where T: MonoBehaviour, IKeyedRecyclableObject<K> {
         [SerializeField] protected Transform parentTransform;
         [SerializeField] protected T[] prefabs;
@@ -22,33 +22,12 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             get {
                 if (this._prefabRecycler == null) {
                     this._prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(),
-                        this.parentTransform != null ? this.parentTransform : this.transform, this._spawner);
-                    NeverActive.OnDestroy(this, this._prefabRecycler.Clear);
+                        this.parentTransform != null ? this.parentTransform : this.transform, this.spawner);
+                    this.EndWithOwner();
                 }
                 return this._prefabRecycler;
             }
         }
-        private Spawner _spawner;
-        /// <summary>
-        /// Creates and injects the prefabs. Without it, the recycler does not inject them.
-        /// Set it in the Inject of a subclass, or of a component that uses this recycler.
-        /// </summary>
-        public Spawner spawner {
-            get => this._spawner;
-            set {
-                this._spawner = value;
-                if (this._prefabRecycler != null) {
-                    this._prefabRecycler.spawner = value;
-                }
-            }
-        }
-
-        // Set late, or not at all, if this object was never active, so isGone also checks for null.
-        private bool isDestroyed;
-        private bool isGone => this.isDestroyed || this == null;
-
-        // Empty, so that a subclass can call base.Awake.
-        protected virtual void Awake() { }
         /// <summary>
         /// Runs on the first use of the recycler, which can be before Awake.
         /// </summary>
@@ -69,6 +48,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             return d;
         }
         public T Get(K key) {
+            this.ThrowIfGone();
             var t = this.prefabRecycler.Get(key);
             t.recycler = this;
             return t;
@@ -78,31 +58,26 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         }
         /// <summary>
         /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
-        /// If this recycler is destroyed, it destroys the object.
+        /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler.
         /// </summary>
         public void Recycle(K key, T t) {
-            if (this.isGone) {
-                if (t != null) {
-                    Destroy(t.gameObject);
-                }
+            if (this.DestroyIfGone(t) || this.prefabRecycler.Contains(key, t)) {
                 return;
             }
-            if (this.prefabRecycler.Contains(key, t)) {
-                return;
+            RecyclerErrors.NeedAlive(t, this);
+            if (t.recycler != null && !ReferenceEquals(t.recycler, this)) {
+                RecyclerErrors.NotOwner(t, this, t.recycler);
             }
-            if (t == null) {
-                throw new BaseFoundationException("Can not recycle a destroyed object");
-            }
-            this.OnRecycle(t);
-            this.prefabRecycler.Recycle(key, t);
+            this.prefabRecycler.Recycle(key, t, this.onRecycle ??= this.OnRecycle);
         }
+        private Action<T> onRecycle;
         /// <summary>
         /// Runs before the object is deactivated.
         /// </summary>
         protected virtual void OnRecycle(T t) { }
-        protected virtual void OnDestroy() {
-            this.isDestroyed = true;
-            this._prefabRecycler?.Clear();
+        private protected override void ClearPool() => this._prefabRecycler?.Clear();
+        private protected override void SetPoolSpawner(Spawner value) {
+            this._prefabRecycler?.spawner = value;
         }
         protected virtual void Reset() {
             this.parentTransform = this.transform;
@@ -111,10 +86,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
 #if UNITY_EDITOR
         [Button("Fetch Prefabs", EButtonEnableMode.Editor)]
         public void EditorFetchPrefabsFromResources() {
-            if (this.prefabResourceFolder != null) {
-                UnityEditor.Undo.RecordObject(this, "Fetch Prefabs");
-                this.prefabs = Resources.LoadAll<T>(this.prefabResourceFolder);
+            var found = Resources.LoadAll<T>(this.prefabResourceFolder);
+            if (found.Length == 0) {
+                Debug.LogError($"Found no {typeof(T).Name} in Resources/{this.prefabResourceFolder}. The list did not change.", this);
+                return;
             }
+            UnityEditor.Undo.RecordObject(this, "Fetch Prefabs");
+            this.prefabs = found;
         }
 #endif
     }

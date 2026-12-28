@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using RamenSea.Foundation3D.Extensions;
 using RamenSea.Foundation3D.Services.Context;
@@ -21,7 +22,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     /// </summary>
     public class PrefabRecycler<T>: ITypedRecycler<T> where T: MonoBehaviour {
         public Transform? parentTransform;
-        public T prefab;
+        public readonly T prefab;
         public Spawner? spawner;
         private readonly RecyclerPool<T> pool = new();
 
@@ -50,6 +51,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
         /// </summary>
         public void Recycle(T t) => this.pool.Add(t);
+        internal void Recycle(T t, Action<T> beforeDeactivate) => this.pool.Add(t, beforeDeactivate);
         /// <summary>
         /// True if the object is in the pool, which means that it is not in use.
         /// </summary>
@@ -110,6 +112,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public T Get(K key) => this.indexedPrefabs[key].Get();
         public void Recycle(K key, object o) => this.Recycle(key, (T) o);
         public void Recycle(K key, T t) => this.indexedPrefabs[key].Recycle(t);
+        internal void Recycle(K key, T t, Action<T> beforeDeactivate) =>
+            this.indexedPrefabs[key].Recycle(t, beforeDeactivate);
         /// <inheritdoc cref="PrefabRecycler{T}.Contains"/>
         public bool Contains(K key, T t) => this.indexedPrefabs[key].Contains(t);
         /// <inheritdoc cref="PrefabRecycler{T}.Clear"/>

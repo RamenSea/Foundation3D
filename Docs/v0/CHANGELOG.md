@@ -31,6 +31,17 @@ Unreleased
 - `DotNet/check.sh` of this repository runs the lint and type rules and the tests that need no Unity
 - The package and the agent guide assume C# 14 and .NET 10, as Unity 7 has. The package can stop compiling on a platform where
   Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
+- Breaking: recycler components: `Recycle` throws for an object of a different recycler. It went into the wrong pool before
+- Breaking: recycler components: `Get` throws after the recycler is destroyed. It made an object that nobody owned
+- Breaking: `PrefabRecycler.prefab` is read-only. For a different prefab, make a new recycler
+- Breaking: `Preload<T>` of `AddressableRecyclerBehavior` does not check that the prefab has a `T`. `Get<T>` does. A wrong
+  type in one call no longer breaks the other calls with the same key
+- Recyclers: `Recycle` in `OnEnable`, `OnGet` or the `OnRecycle` hook no longer gives one object to two callers or repeats
+  without end. `Get<T>` throws if `OnGet` calls `Recycle`
+- Recyclers: an object that clears its pool in `OnDisable` is destroyed too
+- Addressable recycler: a canceled `Get` throws at once, not when the load ends
+- `Fetch Prefabs` of `KeyedRecyclerBehavior` keeps the list and logs an error if it finds nothing
+- The recycler components have a common base class, `RecyclerComponent`
 
 V 0.7.1
 

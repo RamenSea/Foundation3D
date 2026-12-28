@@ -1,5 +1,5 @@
-using Cysharp.Threading.Tasks.Triggers;
 using JetBrains.Annotations;
+using RamenSea.Foundation.General;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -13,13 +13,22 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// is 0 while the game is paused. It is also 0 if the prefab was loaded already.
         /// </summary>
         public float spawnedDelay { internal set; get; }
-        [CanBeNull] internal MonoBehaviour script;
+        [CanBeNull] internal Component script;
         // Keeps the asset loaded while this object exists, because the object can outlive its recycler.
         internal AsyncOperationHandle<GameObject> asset;
 
+        internal static AddressableRecyclerObject Of(object o) {
+            if (o is AddressableRecyclerObject self) {
+                return self;
+            }
+            if (o is Component component && component != null && component.TryGetComponent(out AddressableRecyclerObject found)) {
+                return found;
+            }
+            throw new BaseFoundationException($"Can not recycle {o ?? "null"}. It has no AddressableRecyclerObject.");
+        }
         public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this);
         /// <summary>
-        /// Runs at the end of each Get of an AddressableRecyclerBehavior, after OnEnable.
+        /// Runs at the end of each Get of an AddressableRecyclerBehavior, after OnEnable. Do not call Recycle here.
         /// A plain AddressableRecycler does not call it.
         /// </summary>
         public virtual void OnGet() {}
@@ -28,20 +37,15 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// A plain AddressableRecycler does not call it.
         /// </summary>
         public virtual void OnRecycle() {}
-        internal void ReleaseAssetIfNeverActive() {
-            if (!this.gameObject.activeInHierarchy) {
-                // The trigger of UniTask also works for an object that is never active. OnDestroy does not.
-                this.GetAsyncDestroyTrigger().CancellationToken.Register(this.ReleaseAsset);
-            }
-        }
         /// <summary>
         /// Releases the asset. A subclass that overrides it must call base.
         /// </summary>
         protected virtual void OnDestroy() => this.ReleaseAsset();
-        private void ReleaseAsset() {
-            // Clear the field first, because OnDestroy and the trigger can both run.
-            var released = this.asset;
-            this.asset = default;
+        internal void ReleaseAsset() => ReleaseOnce(ref this.asset);
+        internal static void ReleaseOnce(ref AsyncOperationHandle<GameObject> handle) {
+            // Clear the field first. A second release could take the reference of another owner of the asset.
+            var released = handle;
+            handle = default;
             if (released.IsValid()) {
                 Addressables.Release(released);
             }

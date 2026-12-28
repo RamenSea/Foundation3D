@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Cysharp.Threading.Tasks.Triggers;
 using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
 using UnityEngine;
@@ -27,7 +26,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     /// Reuses the instances of one addressable prefab. It does not set the recycler property of an object, so give
     /// objects back with Recycle on this class.
     /// </summary>
-    public class AddressableRecycler<T>: IAddressableRecycler where T: MonoBehaviour {
+    public class AddressableRecycler<T>: IAddressableRecycler where T: Component {
         public Transform? parentTransform { get; set; }
         public Spawner? spawner { get; set; }
         public readonly AssetReference reference;
@@ -51,18 +50,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// It loads the prefab first if necessary.
         /// </summary>
         /// <param name="cancellationToken">If it is canceled during the load, Get makes no object and throws
-        /// OperationCanceledException when the load ends. The load continues for other callers.</param>
+        /// OperationCanceledException at once. The load continues for other callers.</param>
         public async UniTask<AddressableRecyclerObject> Get(CancellationToken cancellationToken = default) {
             cancellationToken.ThrowIfCancellationRequested();
             var spawnDelay = 0f;
             if (this.prefab == null) {
                 var loadTime = Time.time;
-                try {
-                    await this.LoadPrefabAsync();
-                } catch (Exception) when (cancellationToken.IsCancellationRequested) {
-                    // The next line throws the cancellation instead of the load error.
-                }
-                cancellationToken.ThrowIfCancellationRequested();
+                await this.LoadPrefabAsync().AttachExternalCancellation(cancellationToken);
                 spawnDelay = Time.time - loadTime;
             }
             var loaded = this.prefab;
@@ -76,13 +70,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 var m = this.spawner != null
                     ? this.spawner.Spawn(loaded, this.parentTransform)
                     : loaded.Instantiate(this.parentTransform);
-                o = m as AddressableRecyclerObject ?? m.gameObject.AddGetComponent<AddressableRecyclerObject>();
+                o = m.gameObject.AddGetComponent<AddressableRecyclerObject>();
                 o.script = m;
                 o.assetReference = this.reference;
                 _ = Addressables.ResourceManager.Acquire(this.handle);
                 o.asset = this.handle;
                 o.gameObject.SetActive(true); // the prefab can be inactive
-                o.ReleaseAssetIfNeverActive();
+                NeverActive.OnDestroy(o, o.ReleaseAsset);
             }
 
             o.spawnedDelay = spawnDelay;
@@ -125,30 +119,20 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
                 if (this.prefabLoad != load) {
                     return;
                 }
-                this.ReleaseHandle();
+                AddressableRecyclerObject.ReleaseOnce(ref this.handle);
                 this.prefabLoad = null;
                 load.TrySetException(e);
             }
         }
         public void Recycle(object o) {
-            var castedObj = o as AddressableRecyclerObject;
-            if (castedObj == null) {
-                var mono = o as MonoBehaviour;
-                if (mono == null) {
-                    throw new BaseFoundationException("Can not recycle this object");
-                }
-
-                castedObj = mono.gameObject.GetComponent<AddressableRecyclerObject>();
-                if (castedObj == null) {
-                    throw new BaseFoundationException("Can not recycle this object");
-                }
-            }
-            this.Recycle(castedObj);
+            this.Recycle(AddressableRecyclerObject.Of(o));
         }
         /// <summary>
         /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
         /// </summary>
         public void Recycle(AddressableRecyclerObject obj) => this.pool.Add(obj);
+        internal void Recycle(AddressableRecyclerObject obj, Action<AddressableRecyclerObject> beforeDeactivate) =>
+            this.pool.Add(obj, beforeDeactivate);
         /// <summary>
         /// True if the object is in the pool, which means that it is not in use.
         /// </summary>
@@ -162,59 +146,27 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             var load = this.prefabLoad;
             this.prefabLoad = null;
             this.prefab = null;
-            this.ReleaseHandle();
+            AddressableRecyclerObject.ReleaseOnce(ref this.handle);
             load?.TrySetCanceled();
-        }
-        private void ReleaseHandle() {
-            // Clear the field first. A second release could take the reference of another owner of the asset.
-            var released = this.handle;
-            this.handle = default;
-            if (released.IsValid()) {
-                Addressables.Release(released);
-            }
         }
     }
     /// <summary>
     /// Loads and reuses addressable prefabs. It releases them when it is destroyed.
     /// </summary>
-    public class AddressableRecyclerBehavior: MonoBehaviour, IRecycler {
+    public class AddressableRecyclerBehavior: RecyclerComponent, IRecycler {
         [SerializeField] protected Transform? defaultTransform;
 
-        private readonly Dictionary<string, IAddressableRecycler> indexedRecyclers = new();
-        private bool hasDestroyTrigger;
-        // Set late, or not at all, if this object was never active, so isGone also checks for null.
-        private bool isDestroyed;
-        private bool isGone => this.isDestroyed || this == null;
-        private Spawner? _spawner;
-        /// <summary>
-        /// Creates and injects the prefabs. Without it, the recycler does not inject them.
-        /// Set it in the Inject of a subclass, or of a component that uses this recycler.
-        /// </summary>
-        public Spawner? spawner {
-            get => this._spawner;
-            set {
-                this._spawner = value;
-                foreach (var recycler in this.indexedRecyclers.Values) {
-                    recycler.spawner = value;
-                }
-            }
-        }
-
-        // Empty, so that a subclass can call base.Awake.
-        protected virtual void Awake() { }
-
-        private IAddressableRecycler For<T>(AssetReference key) where T: MonoBehaviour {
+        private readonly Dictionary<string, AddressableRecycler<Transform>> indexedRecyclers = new();
+        private AddressableRecycler<Transform> For(AssetReference key) {
             if (this.isGone) {
                 throw new OperationCanceledException("The recycler is destroyed");
             }
-            if (!this.hasDestroyTrigger && !this.gameObject.activeInHierarchy) {
-                this.hasDestroyTrigger = true;
-                // The trigger of UniTask also works for an object that is never active. OnDestroy does not.
-                this.GetAsyncDestroyTrigger().CancellationToken.Register(this.ReleaseAll);
+            if (this.indexedRecyclers.Count == 0) {
+                this.EndWithOwner();
             }
             var r = this.indexedRecyclers.GetNullable(key.AssetGUID);
             if (r == null) {
-                r = new AddressableRecycler<T>(key, this.defaultTransform, this.spawner) { owner = this };
+                r = new AddressableRecycler<Transform>(key, this.defaultTransform, this.spawner) { owner = this };
                 this.indexedRecyclers[key.AssetGUID] = r;
             }
             return r;
@@ -223,21 +175,22 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// Sets the parent of the objects that Get returns from now on.
         /// </summary>
         public void SetParent<T>(AssetReference key, Transform parent) where T: MonoBehaviour {
-            this.For<T>(key).parentTransform = parent;
+            this.For(key).parentTransform = parent;
         }
         /// <summary>
-        /// Loads the prefab, so that the first Get does not wait. It makes no object.
+        /// Loads the prefab, so that the first Get does not wait. It makes no object, and it does not check that the prefab
+        /// has a T. Get does that.
         /// </summary>
-        public UniTask Preload<T>(AssetReference key) where T: MonoBehaviour => this.For<T>(key).LoadPrefabAsync();
+        public UniTask Preload<T>(AssetReference key) where T: MonoBehaviour => this.For(key).LoadPrefabAsync();
         /// <summary>
         /// Returns an active object with the local position, rotation and scale of the prefab. It loads the prefab
         /// first if necessary. It throws OperationCanceledException if this recycler is destroyed during the load.
         /// </summary>
         /// <param name="key">The prefab</param>
         /// <param name="cancellationToken">Usually the destroyCancellationToken of the caller. If it is canceled during
-        /// the load, Get makes no object and throws OperationCanceledException when the load ends.</param>
+        /// the load, Get makes no object and throws OperationCanceledException at once.</param>
         public async UniTask<T> Get<T>(AssetReference key, CancellationToken cancellationToken = default) where T: MonoBehaviour {
-            var r = this.For<T>(key);
+            var r = this.For(key);
             var o = await r.Get(cancellationToken);
             var component = o.script as T;
             if (component == null) {
@@ -250,42 +203,32 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             o.script = component;
             o.recycler = this;
             o.OnGet();
+            if (r.Contains(o)) {
+                throw new BaseFoundationException($"{o.name} called Recycle in OnGet, so Get can not return it.");
+            }
             return component;
         }
         public void Recycle(object o) {
-            var aro = o as AddressableRecyclerObject;
-            if (aro == null && o is MonoBehaviour mono) {
-                aro = mono.GetComponent<AddressableRecyclerObject>();
-            }
-            if (aro == null) {
-                throw new BaseFoundationException("Can not recycle this object");
-            }
-            this.Recycle(aro);
+            this.Recycle(AddressableRecyclerObject.Of(o));
         }
         /// <summary>
         /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
-        /// If this recycler is destroyed, it destroys the object.
+        /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler.
         /// </summary>
         public void Recycle(AddressableRecyclerObject t) {
-            if (t == null) {
-                throw new BaseFoundationException("Can not recycle a destroyed object");
-            }
-            if (this.isGone) {
-                Destroy(t.gameObject);
+            if (this.DestroyIfGone(t)) {
                 return;
             }
-            IAddressableRecycler? r = t.assetReference == null ? null : this.indexedRecyclers.GetNullable(t.assetReference.AssetGUID);
-            if (r == null) {
-                Debug.LogWarning($"{t.name} does not belong to this recycler; deactivating it instead", t);
-                t.gameObject.SetActive(false);
-                return;
+            RecyclerErrors.NeedAlive(t, this);
+            if (!ReferenceEquals(t.recycler, this)) {
+                RecyclerErrors.NotOwner(t, this, t.recycler);
             }
-            if (r.Contains(t)) {
-                return;
-            }
+            this.indexedRecyclers[t.assetReference.AssetGUID].Recycle(t, this.onRecycle ??= this.RunHooks);
+        }
+        private Action<AddressableRecyclerObject>? onRecycle;
+        private void RunHooks(AddressableRecyclerObject t) {
             this.OnRecycle(t);
             t.OnRecycle();
-            r.Recycle(t);
         }
         /// <summary>
         /// Runs before the object is deactivated.
@@ -294,11 +237,14 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         protected virtual void Reset() {
             this.defaultTransform = this.transform;
         }
-        protected virtual void OnDestroy() => this.ReleaseAll();
-        private void ReleaseAll() {
-            this.isDestroyed = true;
-            foreach (var pair in this.indexedRecyclers) {
-                pair.Value.Release();
+        private protected override void SetPoolSpawner(Spawner? value) {
+            foreach (var recycler in this.indexedRecyclers.Values) {
+                recycler.spawner = value;
+            }
+        }
+        private protected override void ClearPool() {
+            foreach (var recycler in this.indexedRecyclers.Values) {
+                recycler.Release();
             }
             this.indexedRecyclers.Clear();
         }
