@@ -24,8 +24,10 @@ the command line with the project closed:
 
     <path to Unity> -batchmode -quit -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
 
-This writes a Foundation3D section, with the package version, in `AGENTS.md` in the Unity project folder. When the
-package changes, Unity updates the section. Commit `AGENTS.md` after an update.
+It prints what it did and the steps that are left, and it is safe to run again. It writes two things in the Unity project folder.
+When the package changes, Unity updates both. Commit them after an update.
+
+**`AGENTS.md`** gets a Foundation3D section with the package version.
 
 - Text outside the section does not change. Write the rules of your game there.
 - If an update breaks the code of the game while Unity is closed, the section updates after the code compiles again.
@@ -33,9 +35,25 @@ package changes, Unity updates the section. Commit `AGENTS.md` after an update.
 - If the Unity project folder or a folder above it has a `CLAUDE.md`, Claude Code does not read `AGENTS.md`. Then add the
   line `@AGENTS.md` to a `CLAUDE.md` next to `AGENTS.md`, or `@../AGENTS.md` if that file is in `.claude`.
 
+**`DotNet`** is a project that runs the tests of shared code without Unity. Its
+[README](Packages/Foundation3D/Documentation~/TestsWithoutUnity/README.md) tells how to use it.
+
+- It has the assemblies in `Assets` that reference `Foundation` and do not use Unity, and their tests.
+- `DotNet/Foundation3D` belongs to the package, and an update replaces it. The other files belong to the game: they are written
+  only one time.
+- If the game already has another `DotNet` folder, nothing changes in it.
+- To stop the updates, delete `DotNet`. The next run of the command makes it again.
+
 The text of the guide is in [AgentGuide.md](Packages/Foundation3D/Documentation~/AgentGuide.md).
 It sends an agent that works on game design to [GameDesign.md](Packages/Foundation3D/Documentation~/GameDesign.md), which stays in the
 package, so an agent loads it only when it needs it.
+
+## Linter:
+
+A linter for Unity finds mistakes that the compiler does not know, such as `?.` on a Unity object, each time Unity compiles. The
+package does not install it. The steps for a game are in
+[LinterSetup.md](Packages/Foundation3D/Documentation~/LinterSetup.md). An agent with the agent guide can do them: ask it to set up
+the linter.
 
 ## Contexts:
 

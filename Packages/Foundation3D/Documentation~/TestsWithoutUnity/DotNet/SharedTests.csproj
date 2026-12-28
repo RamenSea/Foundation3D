@@ -1,59 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <!-- Builds the shared code of the game and its tests without Unity, in one assembly. Run it with: dotnet test -->
+    <!-- Builds the shared code of the game and its tests without Unity, in one assembly. Run it with: dotnet test
+         This file belongs to the game. The folder Foundation3D belongs to the package. -->
+    <Import Project="Foundation3D/Tests.props" />
 
-    <!-- Change this part for your game. -->
     <ItemGroup>
-        <SharedCode Include="../Assets/Scripts/Shared/**/*.cs" />
-        <SharedCode Include="../Assets/Scripts/Tests/Shared/**/*.cs" />
+        <Compile Include="../Assets/Scripts/Shared/**/*.cs" LinkBase="Source" />
+        <Compile Include="../Assets/Scripts/Tests/Shared/**/*.cs" LinkBase="Source" />
         <!-- For each package that shared code uses, add it here with the same version as in Unity, such as:
-             <PackageReference Include="Newtonsoft.Json" Version="13.0.2" /> -->
+             <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
+             For a library that is only a file in Assets: <Reference Include="../Assets/Plugins/Library.dll" /> -->
     </ItemGroup>
-
-    <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <!-- The C# version of Unity 7. -->
-        <LangVersion>14.0</LangVersion>
-        <IsPackable>false</IsPackable>
-        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-        <RunSettingsFilePath>$(MSBuildThisFileDirectory)tests.runsettings</RunSettingsFilePath>
-    </PropertyGroup>
-    <ItemGroup>
-        <Compile Include="@(SharedCode)" LinkBase="Source" />
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-        <!-- NUnit 3, because Unity uses it too. Version 4 has other asserts. -->
-        <PackageReference Include="NUnit" Version="3.14.0" />
-        <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
-    </ItemGroup>
-
-    <!-- Foundation comes from the version that Unity uses. A git package is downloaded one time to .foundation3d.
-         For a copy in another place, set the property: dotnet test -p:Foundation3DPath=<folder of the package> -->
-    <PropertyGroup>
-        <LockFile>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Packages/packages-lock.json'))</LockFile>
-        <LockEntry>$([System.Text.RegularExpressions.Regex]::Match($(LockFile), `"com\.ramensea\.foundation3d":\s*\{(?:[^{}]|\{[^{}]*\})*\}`))</LockEntry>
-        <LockVersion>$([System.Text.RegularExpressions.Regex]::Match($(LockEntry), `(?&lt;="version":\s*")[^"]+`))</LockVersion>
-        <Foundation3DUrl>$([System.Text.RegularExpressions.Regex]::Match($(LockVersion), `^[^?#]+`))</Foundation3DUrl>
-        <Foundation3DHash>$([System.Text.RegularExpressions.Regex]::Match($(LockEntry), `(?&lt;="hash":\s*")[0-9a-f]+`))</Foundation3DHash>
-    </PropertyGroup>
-    <PropertyGroup Condition="'$(Foundation3DPath)' == '' And $(LockVersion.StartsWith('file:'))">
-        <Foundation3DPath>$([System.IO.Path]::Combine('$(MSBuildThisFileDirectory)../Packages', '$(LockVersion.Substring(5))'))</Foundation3DPath>
-    </PropertyGroup>
-    <PropertyGroup Condition="'$(Foundation3DPath)' == ''">
-        <Foundation3DClone>$(MSBuildThisFileDirectory).foundation3d/$(Foundation3DHash)</Foundation3DClone>
-        <Foundation3DPath>$(Foundation3DClone)/Packages/Foundation3D</Foundation3DPath>
-    </PropertyGroup>
-    <Target Name="GetFoundation3D" BeforeTargets="BeforeBuild">
-        <Error Condition="'$(Foundation3DClone)' != '' And '$(Foundation3DHash)' == ''"
-               Text="Packages/packages-lock.json has no git version of com.ramensea.foundation3d. Open the project in Unity one time and commit that file." />
-        <CallTarget Targets="DownloadFoundation3D" Condition="!Exists('$(Foundation3DPath)/Foundation')" />
-        <ItemGroup>
-            <Compile Include="$(Foundation3DPath)/Foundation/**/*.cs" LinkBase="Foundation" />
-        </ItemGroup>
-    </Target>
-    <Target Name="DownloadFoundation3D">
-        <Error Condition="'$(Foundation3DClone)' == ''" Text="There is no Foundation3D package in $(Foundation3DPath)." />
-        <Message Importance="high" Text="Downloading Foundation3D $(Foundation3DHash)" />
-        <Exec Command="git init --quiet &quot;$(Foundation3DClone)&quot;" />
-        <Exec Command="git -C &quot;$(Foundation3DClone)&quot; fetch --quiet --depth 1 &quot;$(Foundation3DUrl)&quot; $(Foundation3DHash)" />
-        <Exec Command="git -C &quot;$(Foundation3DClone)&quot; checkout --quiet FETCH_HEAD" />
-    </Target>
 </Project>

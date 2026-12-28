@@ -19,9 +19,15 @@ Unreleased
 - Agent guide: rules for animations in code with DOTween, and `DOTweenSetup.md` for DOTween Pro in Unity 7
 - `ToUnity` and `ToNumerics` convert vectors and rotations between System.Numerics and Unity
 - New assembly `Foundation3DTesting` for PlayMode tests: simulated input, a fixed frame time, exact steps and scene loads
-- New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK
+- New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK.
+  It has a list of banned calls, now for random numbers without a seed, and fails only for new ones in an old project
+- Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update
+  replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
+- Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
+- `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
+- Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects
 
 V 0.7.1
 
