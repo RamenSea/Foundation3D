@@ -53,7 +53,7 @@ Check before you finish
 Game design
 - Before you design a mechanic, a level or balance numbers, or write a design file, read `Documentation~/GameDesign.md`.
   It is in the same folder as the README.md above. Open the path directly.
-- If the game has pages in Docs/Game, update them when your change alters what the player sees or does.
+- If the game has pages in Docs/Game, update them when your change alters what the player sees or does. Write ideas there, not values.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
@@ -73,14 +73,16 @@ Work in code
 - If a mode of a character stops other actions, such as riding or being carried, keep in one place what it stops and what it restores.
 - If several actions share a key, choose the action in one plain C# function that has their order, and test it.
 - A number in text, also in $"...", follows the region of the PC, such as 1,5 for 1.5. In a save, a message or a file, write and
-  read it with CultureInfo.InvariantCulture, or write it with FormattableString.Invariant($"..."). For the screen, set
-  CultureInfo.CurrentCulture and DefaultThreadCurrentCulture in Create of the app host, and again when the language changes, to the
-  culture of the language that the game shows. In a game that is only in English, use InvariantCulture. Do not set them in an async
-  method, because its caller does not keep the change.
+  read it with CultureInfo.InvariantCulture, or write it with FormattableString.Invariant($"..."). On the screen, use the culture of
+  the language that the game shows, not of the PC: string.Create(culture, $"..."). Get it from the service that holds the language.
+  In a game that is only in English, use InvariantCulture there too. If a Web build needs other cultures, turn off Invariant
+  Globalization in the Player settings.
 - For a plain C# object that can be null in normal use, write ?. and ?? instead of an if. Do not use ?., ?? or ??= on a Unity
   object, also behind an interface or a generic T: they miss a destroyed one. Compare it with == null as its Unity type.
 - Read a button press in Update. FixedUpdate can miss it or see it two times. If FixedUpdate needs the press, set a field
-  to true in Update. Only FixedUpdate sets it to false. Only if the update mode of the Input System is FixedUpdate, read it there.
+  to true in Update. Set it to false only in FixedUpdate and OnEnable. During a pause, disable the actions of the character. If not,
+  a press in the pause menu makes it act after the pause. Only if the update mode of the Input System is FixedUpdate, read a press
+  there.
 - Move a Rigidbody in FixedUpdate: a dynamic one with forces or its velocity, a kinematic one with MovePosition. A write to
   transform.position looks right, but breaks its collisions. To teleport one, such as at a respawn, set Rigidbody.position.
   Set transform.position only for the start position of a new or pooled object.

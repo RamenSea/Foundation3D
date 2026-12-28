@@ -29,8 +29,9 @@ add each new assembly of shared code to `SharedTests.csproj`.
 
 The tests of shared code need their own folder, because a file that uses `UnityEngine` does not compile here. Give the
 assembly definition of these tests `noEngineReferences: true`, so that Unity also shows the error.
-If a few files in an old test folder use Unity, you cannot set that yet. Until you move them, name them in the `Exclude` of the one
-`Compile` line of that folder in `SharedTests.csproj`. Keep the paths that are already there, with a `;` between them:
+If a few files in an old test folder use Unity, you cannot set that yet, and `Install Agent Guide` leaves the folder out. Until you
+move them, give the folder one `Compile` line in `SharedTests.csproj`, and name them in its `Exclude`. If the line is already there,
+keep its paths, with a `;` between them:
 
     <Compile Include="../Assets/Tests/**/*.cs" Exclude="../Assets/Tests/SceneTests.cs" LinkBase="Source" />
 
@@ -39,7 +40,7 @@ If a few files in an old test folder use Unity, you cannot set that yet. Until y
   `file:` path is used where it is.
 - The .NET SDK must be version 10. On a Mac without it, use the one in the Unity Editor:
   `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/Resources/Scripting/DotNetSdk/dotnet`. On Ubuntu, install
-  `dotnet-sdk-10.0`.
+  `dotnet-sdk-10.0`. Otherwise, get it from https://dotnet.microsoft.com/download/dotnet/10.0.
 - Unity has NUnit 3.5, so asserts from later versions, such as `Assert.Multiple`, `Assert.Warn` and `Is.AnyOf`, compile here
   but not in Unity.
 - Shared code and tests are in one assembly here. If a test uses an `internal` member, Unity also needs `InternalsVisibleTo`.
