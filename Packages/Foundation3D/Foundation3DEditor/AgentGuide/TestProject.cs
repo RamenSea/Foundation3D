@@ -7,7 +7,6 @@ using System.Text.RegularExpressions;
 namespace RamenSea.Foundation3DEditor.AgentGuide {
     // The folder DotNet of a game, from the template in Documentation~/TestsWithoutUnity.
     // The package owns DotNet/Foundation3D. The game owns the other files, so this writes them only one time.
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     internal sealed class TestProject {
         public const string README_PATH = "Documentation~/TestsWithoutUnity/README.md";
         private const string TEMPLATE_PATH = "Documentation~/TestsWithoutUnity/DotNet";

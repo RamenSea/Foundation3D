@@ -4,7 +4,6 @@ using NUnit.Framework;
 using RamenSea.Foundation.Pools;
 
 namespace RamenSea.Foundation3DTests.Pools {
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     public class StringBuilderPoolTests {
         [Test]
         public void ReusesABuilderButNotAVeryLargeOne() {

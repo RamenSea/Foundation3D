@@ -62,6 +62,17 @@ namespace RamenSea.Foundation3DTests.KeyStore {
             this.store.Set(KEY, new Save { level = 3 });
             Assert.AreEqual(3, this.store.GetDeserializedObject<Save>(KEY).level);
         }
+        // Saves of games have these field names, so they can never change.
+        [Test]
+        public void TheSavedTextOfARandomStateDoesNotChange() {
+            var random = new Foundation.General.PredictableRandom(1);
+            this.store.Set(KEY, random.state);
+            StringAssert.IsMatch(@"^\{""iNext"":0,""iNextP"":21,""seedArray"":\[(-?\d+,){55}-?\d+\]\}$",
+                PlayerPrefs.GetString(RAW_KEY));
+            var restored = new Foundation.General.PredictableRandom(
+                this.store.GetDeserializedObject<Foundation.General.PredictableRandom.State>(KEY));
+            Assert.AreEqual(random.Next(), restored.Next());
+        }
         [Test]
         public void StoresAValueTuple() {
             this.store.Set(KEY, (1, 2));

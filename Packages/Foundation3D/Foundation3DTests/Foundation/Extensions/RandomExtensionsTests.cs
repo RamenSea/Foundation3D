@@ -4,7 +4,6 @@ using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
 
 namespace RamenSea.Foundation3DTests.Extensions {
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     public class RandomExtensionsTests {
         private class Fixed: Foundation.General.PredictableRandom {
             public double value;

@@ -7,7 +7,6 @@ using System.Text;
 
 namespace RamenSea.Foundation3DEditor.AgentGuide {
     // The AGENTS.md of a game.
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     internal sealed class AgentsFile {
         private readonly string projectPath;
         public readonly string path;
