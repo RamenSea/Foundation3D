@@ -16,7 +16,8 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         public IEnumerable<string> folders => this.otherFolders.Prepend(this.folder);
     }
 
-    // Finds the assemblies that the project DotNet can build: they reference Foundation and do not use Unity.
+    // Finds the assemblies that the project DotNet can build: they reference Foundation, also through another one of them,
+    // and do not use Unity.
     // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     public class SharedCode {
         public const string NUNIT = "nunit.framework.dll";
@@ -42,12 +43,12 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                     Array.ForEach(assembly.references, Add);
                 }
             }
-            foreach (var assembly in all.Where(assembly => assembly.references.Contains(FOUNDATION))) {
-                Add(assembly.name);
-            }
             // Also the assemblies that are meant as shared code but reference one that can use Unity. The report names them.
-            var meant = all.Where(assembly => assembly.noEngineReferences && assembly.references.Contains(FOUNDATION))
-                .Select(assembly => assembly.name).Concat(found).ToHashSet();
+            var meant = MeantAsSharedCode(all);
+            foreach (var name in meant) {
+                Add(name);
+            }
+            meant.UnionWith(found);
             var tests = all.Where(assembly => assembly.isTest && assembly.references.Any(
                 reference => reference == FOUNDATION || meant.Contains(reference))).ToList();
             tests.ForEach(test => Add(test.name));
@@ -63,6 +64,19 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                     .Concat(assembly.libraries.Where(library => library != NUNIT)))
                 .Distinct().OrderBy(name => name, StringComparer.Ordinal));
             return result;
+        }
+
+        private static HashSet<string> MeantAsSharedCode(IReadOnlyCollection<AssemblyDefinition> all) {
+            var meant = new HashSet<string>();
+            // An assembly can use Foundation only through another one, and Unity does not add that reference to it.
+            for (var isChanged = true; isChanged;) {
+                isChanged = false;
+                foreach (var assembly in all.Where(assembly => assembly.noEngineReferences && assembly.references.Any(
+                             reference => reference == FOUNDATION || meant.Contains(reference)))) {
+                    isChanged |= meant.Add(assembly.name);
+                }
+            }
+            return meant;
         }
 
         private static Dictionary<string, string> ReasonsToLeaveOut(Dictionary<string, AssemblyDefinition> byName) {

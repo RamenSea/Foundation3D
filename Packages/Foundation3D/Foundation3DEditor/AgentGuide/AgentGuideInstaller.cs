@@ -43,8 +43,9 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
                 report.AppendLine($"{tests.folder}/Foundation3D {(tests.Update() ? "is now" : "was already")} from " +
                                   $"Foundation3D {package.version}. The other files there belong to the game and did not change.");
             } else {
-                Debug.Log($"{tests.folder} is not empty and has no Foundation3D/Tests.props, so nothing changed there. If it is " +
-                          "left from an older install, delete it and run this command again. If it is another folder of the game, " +
+                Debug.Log($"{tests.folder} is not empty and has no Foundation3D/Tests.props, so nothing changed there. If " +
+                          "only Foundation3D is missing, restore it from version control. If the folder is left from an older install, " +
+                          "rename it, run this command again and move your changes over. If it is another folder of the game, " +
                           $"add the tests without Unity by hand: read {TestProject.README_PATH} in {package.resolvedPath}.");
                 return;
             }

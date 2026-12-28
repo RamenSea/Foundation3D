@@ -36,6 +36,24 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
             Assert.AreEqual(new[] { "Base", "Numbers", "Shared" }, Names(code));
         }
         [Test]
+        public void FindsCodeThatUsesFoundationThroughSharedCode() {
+            var code = SharedCode.Find(new[] {
+                Tests("Rules.Tests", true, "Rules"), Assembly("Rules", true, "Shared"), Assembly("Shared", true, "Foundation"),
+            });
+            Assert.AreEqual(new[] { "Rules", "Shared", "Rules.Tests" }, Names(code));
+        }
+        [Test]
+        public void FindsTestsOfAssembliesThatSharedCodeUses() {
+            var code = SharedCode.Find(new[] {
+                Assembly("Shared", true, "Foundation", "Numbers"),
+                Assembly("Numbers", true),
+                Assembly("Numbers.Tests", true, "Numbers", "UnityEngine.TestRunner"),
+                Tests("Game.Tests", false, "Foundation"),
+            });
+            Assert.AreEqual(new[] { "Numbers", "Shared", "Numbers.Tests" }, Names(code));
+            Assert.AreEqual(new[] { ("Game.Tests", "noEngineReferences is not true") }, code.leftOut);
+        }
+        [Test]
         public void TellsWhyATestAssemblyIsLeftOut() {
             var code = SharedCode.Find(new[] {
                 Assembly("Shared", true, "Foundation"),
