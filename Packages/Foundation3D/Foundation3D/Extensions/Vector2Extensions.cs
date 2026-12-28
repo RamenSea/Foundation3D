@@ -1,4 +1,4 @@
-﻿using RamenSea.Foundation.Extensions;
+using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
 using UnityEngine;
 
@@ -36,6 +36,10 @@ namespace RamenSea.Foundation3D.Extensions {
             return float.IsNaN(v.x) || float.IsNaN(v.y);
         }
 
+        /// <summary>
+        /// The factor that scales the size to the container. It is 1 for Fill, which has a factor for each axis.
+        /// Use ScaleTo there.
+        /// </summary>
         public static float ScaleAspect(this Vector2 vec, Vector2 container, ScalingMode scaleMode) {
             switch (scaleMode) {
                 case ScalingMode.None:
@@ -50,33 +54,24 @@ namespace RamenSea.Foundation3D.Extensions {
         }
 
         public static Vector2 ScaleTo(this Vector2 vec, Vector2 container, ScalingMode scaleMode) {
-            switch (scaleMode) {
-                case ScalingMode.None:
-                    return vec;
-                case ScalingMode.Fill:
-                    return container;
-                case ScalingMode.AspectFill:
-                case ScalingMode.AspectFit:
-                    var a = vec.ScaleAspect(container, scaleMode);
-                    return vec * a;
-            }
-
-            return vec;
+            return scaleMode == ScalingMode.Fill ? container : vec * vec.ScaleAspect(container, scaleMode);
         }
 
+        /// <summary>The largest factor with which the size fits in the container.</summary>
         public static float AspectFit(this Vector2 vector2, Vector2 container) {
             if (container.x / container.y > vector2.x / vector2.y)
                 return container.y / vector2.y;
             return container.x / vector2.x;
         }
 
+        /// <summary>The smallest factor with which the size covers the container.</summary>
         public static float AspectFill(this Vector2 vector2, Vector2 container) {
             if (container.x / container.y > vector2.x / vector2.y)
                 return container.x / vector2.x;
             return container.y / vector2.y;
         }
 
-        /// <summary>The angle clockwise from up (+Y), from 0 to a full turn.</summary>
+        /// <summary>The angle clockwise from up (+Y), from 0 to a full turn. In degrees by default.</summary>
         public static float Angle(this Vector2 vector2, bool inRadian = false) {
             if (inRadian) {
                 return vector2.AngleRadian();

@@ -79,6 +79,10 @@ Unreleased
   changes nothing and shows an error
 - Snap To Ground uses the lowest point of the object. A rotated object or a table that is one mesh sank into the ground
 - Snap To Ground moves selected objects in the order of their lowest points, so a stack with uneven pivots stays a stack
+- Breaking: `EditorGizmo`: `GetDirectionMesh` returns a `Mesh`, not a `UniTask<Mesh>`. Remove the `await` in a subclass. The methods
+  now also exist in a build, so an override needs no `#if UNITY_EDITOR`
+- `VariationAudioSource`: the button `Test Play` works only in play mode. In edit mode it changed the pitch and the volume in the
+  scene
 
 V 0.7.1
 
