@@ -63,6 +63,16 @@ namespace RamenSea.Foundation3DTests.KeyStore {
             Assert.AreEqual(3, this.store.GetDeserializedObject<Save>(KEY).level);
         }
         [Test]
+        public void TheSavedTextOfARandomStateDoesNotChange() {
+            var random = new PredictableRandom(1);
+            this.store.Set(KEY, random.state);
+            StringAssert.IsMatch(@"^\{""iNext"":0,""iNextP"":21,""seedArray"":\[(-?\d+,){55}-?\d+\]\}$",
+                PlayerPrefs.GetString(RAW_KEY));
+            var restored = new PredictableRandom(
+                this.store.GetDeserializedObject<PredictableRandom.State>(KEY));
+            Assert.AreEqual(random.Next(), restored.Next());
+        }
+        [Test]
         public void StoresAValueTuple() {
             this.store.Set(KEY, (1, 2));
             Assert.AreEqual((1, 2), this.store.GetDeserializedObject<(int, int)>(KEY));

@@ -50,6 +50,8 @@ Unreleased
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects
 - `DotNet/check.sh` of this repository runs the lint and type rules and the tests that need no Unity
+- `DotNet/check.sh` also runs the test project of `Documentation~/TestsWithoutUnity`, and finds missing
+  and unused `.meta` files
 - The package and the agent guide assume C# 14 and .NET 10, as Unity 7 has. The package can stop compiling on a platform where
   Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
 - Breaking: recycler components: `Recycle` throws for an object of a different recycler. It went into the wrong pool
@@ -82,6 +84,10 @@ Unreleased
 - `GameDesign.md` says what belongs in `Docs/Design` and what in `Docs/Game`
 - Tests without Unity: the message for a random object without a seed says where the seed comes from, and the README tells how to
   leave out files that use Unity
+- Breaking: `EditorGizmo`: `GetDirectionMesh` returns a `Mesh`, not a `UniTask<Mesh>`. Remove the `await` in a subclass. The methods
+  now also exist in a build, so an override needs no `#if UNITY_EDITOR`
+- `VariationAudioSource`: the button `Test Play` works only in play mode. In edit mode it changed the pitch and the volume in the
+  scene
 
 V 0.7.1
 

@@ -5,7 +5,6 @@ using System.Text.RegularExpressions;
 
 namespace RamenSea.Foundation3DEditor.AgentGuide {
     // The Foundation3D section in the AGENTS.md text of a game. Text outside the markers belongs to the game.
-    // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
     public static class AgentGuideSection {
         public const string BEGIN = "<!-- BEGIN:foundation3d -->";
         public const string END = "<!-- END:foundation3d -->";

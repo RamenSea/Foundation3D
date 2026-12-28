@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace RamenSea.Foundation3D.Services.Context {
     /// <summary>
-    /// Finds hosts of all types. Extend BaseSceneHost&lt;TContext, TApp&gt; or BaseSceneHost&lt;TContext&gt;, not this class.
+    /// The base of all scene hosts. Extend BaseSceneHost&lt;TContext, TApp&gt; or BaseSceneHost&lt;TContext&gt;.
     /// </summary>
     public abstract class BaseSceneHost: MonoBehaviour { }
 

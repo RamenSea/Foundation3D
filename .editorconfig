@@ -201,15 +201,15 @@ dotnet_diagnostic.CS8604.severity = none
 dotnet_diagnostic.CS8604.severity = none
 dotnet_diagnostic.CS8618.severity = none
 
-[Packages/Foundation3D/Foundation3DTests/Contexts/BaseContextTests.cs]
+[Packages/Foundation3D/Foundation3DTests/Foundation/Contexts/BaseContextTests.cs]
 dotnet_diagnostic.CA1852.severity = none
 dotnet_diagnostic.CA2201.severity = none
 dotnet_diagnostic.CS8602.severity = none
 dotnet_diagnostic.CS8618.severity = none
 dotnet_diagnostic.CS8625.severity = none
 
-[Packages/Foundation3D/Foundation3DTests/Extensions/RandomExtensionsTests.cs]
+[Packages/Foundation3D/Foundation3DTests/Foundation/Extensions/RandomExtensionsTests.cs]
 dotnet_diagnostic.CA1852.severity = none
 
-[Packages/Foundation3D/Foundation3DTests/PredictableRandom/LockPredictableRandomTest.cs]
+[Packages/Foundation3D/Foundation3DTests/Foundation/PredictableRandom/LockPredictableRandomTest.cs]
 dotnet_diagnostic.CS8625.severity = none

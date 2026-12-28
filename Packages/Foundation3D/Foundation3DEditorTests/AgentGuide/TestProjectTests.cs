@@ -5,7 +5,7 @@ using NUnit.Framework;
 using RamenSea.Foundation3DEditor.AgentGuide;
 
 namespace RamenSea.Foundation3DEditorTests.AgentGuide {
-    // Uses the real template of the package. Has no Unity code. DotNet/Foundation.Tests also compiles this file.
+    // Uses the real template of the package.
     public class TestProjectTests {
         private const string ITEM = "<Compile Include=\"../Assets/Code/**/*.cs\" LinkBase=\"Source\" />";
 
