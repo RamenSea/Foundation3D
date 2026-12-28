@@ -3,6 +3,17 @@
 These rules are for work on this repository. The guide for games that use the package is
 `Packages/Foundation3D/Documentation~/AgentGuide.md`.
 
+## Purpose
+
+This repository is a shared library for Unity games, and part of the setup that lets agents work on those games. It has two products:
+
+- **Common game systems:** code that many games can use, such as contexts, recyclers, saved values, random numbers and test helpers.
+  Public code with no use in this repository can be normal, because the games use it.
+- **Agent setup for games:** the guides in `Documentation~/` and `Packages/Foundation3D/README.md`, and the menu
+  `Install Agent Guide`, which writes `AgentGuide.md` into the `AGENTS.md` of a game and adds a project for tests without Unity.
+  Agents in games follow these texts, so a wrong or unclear sentence there is a fault in the product. If a change to a system
+  makes a guide wrong, correct the guide in the same pull request.
+
 ## Commands
 
 - All checks for the code that needs no Unity: `./DotNet/check.sh`. It builds with the lint and type rules and runs the tests.
@@ -16,7 +27,7 @@ All in `Packages/Foundation3D`, except the last line:
 - `Foundation/`: plain C# with no Unity references, also for servers.
 - `Foundation3D/`: the code that uses Unity.
 - `Foundation3DTesting/`: helpers for the Play mode tests of games. Games use them, so they are public API.
-- `Documentation~/`: guides and a test project that games copy. Rules for this repository do not belong there.
+- `Documentation~/`: files for games. Rules for this repository do not belong there.
 - `DotNet/`: builds and tests `Foundation`, and the editor code that has no Unity references, without Unity.
   A new test file for such code can need a line in `Foundation.Tests.csproj`.
 
@@ -103,8 +114,8 @@ Unity
   reliable than a sentence. If that is not small, propose it separately.
 - Lint rules are errors in `DotNet/.globalconfig`, and compiler warnings are errors in `DotNet/Directory.Build.props`. Do not put a
   rule with the level error in `.editorconfig`, because it can stop the compile in Unity.
-- After a change to a rule or a banned call, make the error on purpose and see that `check.sh` fails, because a wrong name gives no
-  message.
+- After a change to a rule, a banned call, `DotNet/Directory.Build.props` or `DotNet/check.sh`, make an error on purpose that the
+  changed part must find, and see that `check.sh` fails, because a wrong name gives no message.
 - If `.editorconfig` turns a rule off for one file, this hides an old problem, and also each new problem of that rule in that file.
   When you correct the file, delete the line. Do not add a line.
 
@@ -162,6 +173,7 @@ Human-approved merge: run a deep review until it passes. Then merge after a pers
 When the work on a pull request is done:
 
 1. Run each pass of `review-deep` with a separate agent that did not write the change, and post the report on the pull request.
+   Tell each review agent, and each agent that judges the issues, to read `## Purpose` first.
    The skill is not in this repository: read `skills/review-deep/SKILL.md` of AgentFoundation at the commit in `## AgentFoundation`.
 2. Fix the issues. Repeat only the passes that are INCOMPLETE or had a fixed issue of the "review again" level or higher. If a commit does more than fix issues or merge the main branch without a conflict, repeat all passes.
 3. The review passes when no pass must run again and no issue of the "fix" level or higher is open. If it does not pass within the set rounds, stop, add the label `needs-person` and report what is still open.

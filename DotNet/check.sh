@@ -15,7 +15,7 @@ find_dotnet() {
 }
 
 dotnet=$(find_dotnet)
-# Nullable is off in Unity
+# Finds a type such as `string?` in a file without `#nullable enable`, which is a warning in Unity
 "$dotnet" build Foundation.Tests --no-incremental -p:FoundationChecks=true -p:Nullable=disable
 "$dotnet" build Foundation.Tests --no-incremental -p:FoundationChecks=true
 "$dotnet" test Foundation.Tests --no-build -- RunConfiguration.TreatNoTestsAsError=true
