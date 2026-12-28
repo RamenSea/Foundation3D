@@ -11,7 +11,7 @@ can skip `Library`, so open the path directly:
 
 ### Unity rules
 
-Version: Unity 7 (7000.0).
+Version: Unity 7 (7000.0), with C# 14 and .NET 10.
 
 Use Unity's official agent skills, such as unity-cli, for how to compile, run tests, use Play mode, edit scenes and assets, and find API pages.
 If you do not have them, ask the user to run `unity skill install <client>`.
