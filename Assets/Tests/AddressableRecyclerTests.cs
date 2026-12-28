@@ -228,6 +228,13 @@ namespace Tests {
             Task.Run(source.Cancel).Wait();
             Assert.AreEqual(main, await thread);
         });
+        [Test]
+        public void RecycleOfAnObjectWithoutARecyclerThrows() {
+            var placed = new GameObject("Placed").AddComponent<AddressableRecyclerObject>();
+            placed.transform.SetParent(this.root.transform, false);
+            var error = Assert.Throws<BaseFoundationException>(() => this.recycler.Recycle(placed));
+            StringAssert.Contains("Placed has no recycler", error.Message);
+        }
         [UnityTest]
         public IEnumerator AWrongTypeDoesNotBreakTheKey() => UniTask.ToCoroutine(async () => {
             var go = new GameObject("New");

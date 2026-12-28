@@ -213,6 +213,7 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             } else {
                 item.Recycle();
                 recycler.ClearPool();
+                recycler.ClearPool();
             }
             item.Recycle();
             Assert.AreNotSame(item, recycler.Get());
