@@ -58,13 +58,13 @@ namespace RamenSea.Foundation3DTests.Components {
             var gameObject = new GameObject("Audio");
             var variation = gameObject.AddComponent<VariationAudioSource>();
             variation.audioSource = gameObject.AddComponent<AudioSource>();
-            variation.minPitch = variation.maxPitch = 0.5f;
-            variation.minVolume = variation.maxVolume = 0.25f;
+            (variation.minPitch, variation.maxPitch) = (0.5f, 0.9f);
+            (variation.minVolume, variation.maxVolume) = (0.1f, 0.4f);
             variation.predictableRandom = isPredictable ? new PredictableRandom(1) : null;
             variation.Play();
             Object.Destroy(gameObject);
-            Assert.AreEqual(0.5f, variation.audioSource.pitch);
-            Assert.AreEqual(0.25f, variation.audioSource.volume);
+            Assert.That(variation.audioSource.pitch, Is.GreaterThan(0.5f).And.LessThan(0.9f));
+            Assert.That(variation.audioSource.volume, Is.GreaterThan(0.1f).And.LessThan(0.4f));
         }
         [UnityTest]
         public IEnumerator VariationAudioSourceFindsItsAudioSource() {

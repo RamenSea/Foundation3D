@@ -6,9 +6,6 @@ using UnityEngine.TestTools;
 
 namespace Tests {
     public class PlayScenesTests {
-        [UnityTearDown]
-        public IEnumerator TearDown() => SceneCleanup.LeaveEmptyScene();
-
         [UnityTest]
         public IEnumerator LoadsASceneThatIsNotInTheSceneList() {
             const string path = "Assets/Scenes/SampleScene 1.unity";

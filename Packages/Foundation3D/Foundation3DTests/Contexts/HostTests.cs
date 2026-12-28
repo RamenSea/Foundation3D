@@ -108,12 +108,16 @@ namespace RamenSea.Foundation3DTests.Contexts {
         public class View: RecyclableObject, IInject<SceneContext> {
             [NonSerialized] public SceneContext context;
             public bool wasInjectedBeforeAwake;
+            public Vector3 positionInAwake;
             public int injections;
             public void Inject(SceneContext context) {
                 this.context = context;
                 this.injections++;
             }
-            private void Awake() => this.wasInjectedBeforeAwake = this.context != null;
+            private void Awake() {
+                this.wasInjectedBeforeAwake = this.context != null;
+                this.positionInAwake = this.transform.position;
+            }
         }
 
         private GameObject sceneRoot;
@@ -304,11 +308,9 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.IsTrue(child.wasInjectedBeforeAwake);
             Assert.AreSame(this.sceneRoot.transform, child.transform.parent);
 
-            var position = new Vector3(1, 2, 3);
-            var root = scene.spawner.Spawn(this.prefab, position, Quaternion.identity);
+            var root = scene.spawner.Spawn(this.prefab, new Vector3(1, 2, 3), Quaternion.identity);
             Assert.IsTrue(root.wasInjectedBeforeAwake);
             Assert.IsNull(root.transform.parent);
-            Assert.AreEqual(position, root.transform.position);
             Assert.AreEqual(this.sceneRoot.scene, root.gameObject.scene);
             Object.Destroy(root.gameObject);
             yield return null;
@@ -325,8 +327,10 @@ namespace RamenSea.Foundation3DTests.Contexts {
             var scale = new Vector3(1, 2, 0.5f);
             this.prefab.transform.localScale = scale;
 
-            var spawned = spawner.Spawn(this.prefab, position, rotation).transform;
-            Object.Destroy(spawned.gameObject);
+            var view = spawner.Spawn(this.prefab, position, rotation);
+            var spawned = view.transform;
+            Object.Destroy(view.gameObject);
+            Assert.AreEqual(0, Vector3.Distance(position, view.positionInAwake), 0.001f);
             Assert.AreEqual(0, Vector3.Distance(position, spawned.position), 0.001f);
             Assert.AreEqual(0, Quaternion.Angle(rotation, spawned.rotation), 0.1f);
             Assert.AreEqual(0, Vector3.Distance(scale, spawned.lossyScale), 0.001f);
