@@ -53,7 +53,8 @@ Check before you finish
 Game design
 - Before you design a mechanic, a level or balance numbers, or write a design file, read `Documentation~/GameDesign.md`.
   It is in the same folder as the README.md above. Open the path directly.
-- If the game has pages in Docs/Game, update them when your change alters what the player sees or does. Write ideas there, not values.
+- If the game has pages in Docs/Game, update them when your change alters what the player sees or does.
+  Describe the game as it is now, in ideas, not values.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
