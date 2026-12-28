@@ -48,6 +48,13 @@ The text of the guide is in [AgentGuide.md](Packages/Foundation3D/Documentation~
 It sends an agent that works on game design to [GameDesign.md](Packages/Foundation3D/Documentation~/GameDesign.md), which stays in the
 package, so an agent loads it only when it needs it.
 
+## Linter:
+
+A linter for Unity finds mistakes that the compiler does not know, such as `?.` on a Unity object, each time Unity compiles. The
+package does not install it. The steps for a game are in
+[LinterSetup.md](Packages/Foundation3D/Documentation~/LinterSetup.md). An agent with the agent guide can do them: ask it to set up
+the linter.
+
 ## Contexts:
 
 `Foundation` has a small dependency injection system for Unity and for plain C# servers. See the
