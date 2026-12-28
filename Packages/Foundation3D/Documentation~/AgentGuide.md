@@ -71,6 +71,8 @@ Work in code
 - Numbers in text follow the region of the PC, such as 1,5 for 1.5. Pass CultureInfo.InvariantCulture when you write or read a
   number in a save, a message or a file. For $"..." use FormattableString.Invariant($"..."). If the game is only in English,
   do this for text on the screen too.
+- For a plain C# object that can be null in normal use, write ?. and ?? instead of an if. Do not use ?., ?? or ??= on a Unity
+  object, also behind an interface or a generic T: they miss a destroyed one. Compare it with == null as its Unity type.
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
