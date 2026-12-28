@@ -357,6 +357,14 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 new[] { "tick group", "late group", "late last", "dispose group", "tick last" }, log);
         }
         [Test]
+        public void ServiceThatIsAddedInATickAlsoTicks() {
+            var context = new ActionContext();
+            var log = new List<string>();
+            context.OwnLate(new GroupTick(() => context.OwnLate(new Service("new", log))));
+            context.Tick(0.1f);
+            CollectionAssert.AreEqual(new[] { "tick new" }, log);
+        }
+        [Test]
         public void ServiceThatDisposesAnEarlierGroupIsDisposedOnce() {
             var log = new List<string>();
             var context = new ActionContext();
