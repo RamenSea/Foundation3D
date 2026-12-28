@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.Contracts;
 using System.Runtime.InteropServices;
 
 namespace RamenSea.Foundation.General {
@@ -26,16 +25,6 @@ namespace RamenSea.Foundation.General {
              public int iNext;
              public int iNextP;
              public int[] seedArray;
-
-             public void Copy(State other) {
-                 if (other.seedArray == null || other.seedArray.Length != 56) {
-                     throw new ArgumentException("State has no valid seedArray", nameof(other));
-                 }
-                 this.iNext = other.iNext;
-                 this.iNextP = other.iNextP;
-                 // A copied State shares its array, so do not write into the current one.
-                 this.seedArray = (int[]) other.seedArray.Clone();
-             }
          }
         //
         // Private Constants 
@@ -45,13 +34,27 @@ namespace RamenSea.Foundation.General {
         private const int MZ = 0;
 
         private State _state;
+        /// <summary>
+        /// A copy of the state. To restore it, set it on a random.
+        /// Throws for an array of the wrong length, and for indexes that no random can have.
+        /// </summary>
         public State state {
-            get => new State {
-                iNext = this._state.iNext,
-                iNextP = this._state.iNextP,
-                seedArray = (int[]) this._state.seedArray.Clone(),
-            };
-            set => this._state.Copy(value);
+            get => Copy(this._state);
+            set {
+                if (value.seedArray == null || value.seedArray.Length != 56) {
+                    throw new ArgumentException("State has no valid seedArray", nameof(value));
+                }
+                if (value.iNext is < 0 or > 55 || value.iNextP is < 1 or > 55 ||
+                    (value.iNextP - value.iNext + 55) % 55 != 21) {
+                    throw new ArgumentException($"State has no valid indexes: {value.iNext} and {value.iNextP}",
+                        nameof(value));
+                }
+                this._state = Copy(value);
+            }
+        }
+        private static State Copy(State state) {
+            state.seedArray = (int[]) state.seedArray.Clone();
+            return state;
         }
         public PredictableRandom()
             : this(Environment.TickCount) { }
@@ -165,13 +168,13 @@ namespace RamenSea.Foundation.General {
         **Returns: An int [minvalue..maxvalue)
         **Arguments: minValue -- the least legal value for the Random number.
         **           maxValue -- One greater than the greatest legal return value.
-        **Exceptions: None.
+        **Exceptions: ArgumentOutOfRangeException if minValue is more than maxValue
         ==============================================================================*/
         public virtual int Next(int minValue, int maxValue) {
-            // if (minValue>maxValue) {
-            // throw new ArgumentOutOfRangeException("minValue", Environment.GetResourceString("Argument_MinMaxValue", "minValue", "maxValue"));
-            // }
-            Contract.EndContractBlock();
+            if (minValue > maxValue) {
+                throw new ArgumentOutOfRangeException(nameof(minValue), minValue,
+                    $"It must not be above the maximum {maxValue}.");
+            }
 
             var range = (long)maxValue - minValue;
             if (range <= int.MaxValue)
@@ -183,13 +186,12 @@ namespace RamenSea.Foundation.General {
         /*=====================================Next=====================================
         **Returns: An int [0..maxValue)
         **Arguments: maxValue -- One more than the greatest legal return value.
-        **Exceptions: None.
+        **Exceptions: ArgumentOutOfRangeException if maxValue is less than 0
         ==============================================================================*/
         public virtual int Next(int maxValue) {
-            // if (maxValue<0) {
-            // throw new ArgumentOutOfRangeException("maxValue", Environment.GetResourceString("ArgumentOutOfRange_MustBePositive", "maxValue"));
-            // }
-            Contract.EndContractBlock();
+            if (maxValue < 0) {
+                throw new ArgumentOutOfRangeException(nameof(maxValue), maxValue, "It must be 0 or more.");
+            }
             return (int)(this.Sample() * maxValue);
         }
 
@@ -208,11 +210,10 @@ namespace RamenSea.Foundation.General {
         **Action:  Fills the byte array with random bytes [0..0xff].  The entire array is filled.
         **Returns:Void
         **Arugments:  buffer -- the array to be filled.
-        **Exceptions: None
+        **Exceptions: ArgumentNullException if buffer is null
         ==============================================================================*/
         public virtual void NextBytes(byte[] buffer) {
-            if (buffer == null) throw new ArgumentNullException("buffer");
-            Contract.EndContractBlock();
+            if (buffer == null) throw new ArgumentNullException(nameof(buffer));
             for (var i = 0; i < buffer.Length; i++) buffer[i] = (byte)(this.InternalSample() % (byte.MaxValue + 1));
         }
     }
