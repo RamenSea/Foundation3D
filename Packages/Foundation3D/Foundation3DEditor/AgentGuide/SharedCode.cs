@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace RamenSea.Foundation3DEditor.AgentGuide {
     // What an assembly definition file says. The names of the references are not GUIDs.
-    public class AssemblyDefinition {
+    internal sealed class AssemblyDefinition {
         public string name;
         public string folder; // From the project folder, such as Assets/Scripts/Shared.
         public string[] otherFolders = Array.Empty<string>(); // The folders of its assembly definition references.
@@ -16,10 +16,10 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         public IEnumerable<string> folders => this.otherFolders.Prepend(this.folder);
     }
 
-    // Finds the assemblies that the project DotNet can build: they reference Foundation, also through another one of them,
-    // and do not use Unity.
+    // Finds the assemblies that the project DotNet can build: those that reference Foundation, also through another one of
+    // them, what they use, and the tests of both. None of them uses Unity.
     // Has no Unity code. DotNet/Foundation.Tests also compiles this file.
-    public class SharedCode {
+    internal sealed class SharedCode {
         public const string NUNIT = "nunit.framework.dll";
         private const string FOUNDATION = "Foundation";
 
@@ -33,7 +33,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
 
         // all: the assembly definitions in Assets.
         public static SharedCode Find(IReadOnlyCollection<AssemblyDefinition> all) {
-            var byName = all.GroupBy(assembly => assembly.name).ToDictionary(group => group.Key, group => group.First());
+            var byName = all.ToDictionary(assembly => assembly.name);
             var reasons = ReasonsToLeaveOut(byName);
 
             var found = new HashSet<string>();
@@ -97,9 +97,10 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         }
 
         // The Compile items for SharedTests.csproj. An assembly definition in a folder inside another one takes its files from it.
+        // packageFolders: folders in Assets that belong to an assembly of a package.
         public static IEnumerable<string> CompileItems(IEnumerable<AssemblyDefinition> assemblies,
-            IReadOnlyCollection<AssemblyDefinition> all) {
-            var allFolders = all.SelectMany(assembly => assembly.folders).Distinct().ToList();
+            IEnumerable<AssemblyDefinition> all, IEnumerable<string> packageFolders) {
+            var allFolders = all.SelectMany(assembly => assembly.folders).Concat(packageFolders).Distinct().ToList();
             foreach (var folder in assemblies.SelectMany(assembly => assembly.folders)) {
                 var inside = allFolders.Where(other => other.StartsWith(folder + "/", StringComparison.Ordinal))
                     .OrderBy(other => other, StringComparer.Ordinal).Select(other => $"../{Escape(other)}/**").ToList();
