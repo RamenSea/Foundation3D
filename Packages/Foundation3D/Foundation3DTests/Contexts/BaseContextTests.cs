@@ -341,13 +341,39 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "tick group", "dispose group", "tick last" }, log);
         }
         [Test]
+        public void GroupDisposedAfterANestedTickSkipsNoOther() {
+            var context = new ActionContext();
+            var log = new List<string>();
+            var group = new GroupContext(context, log);
+            context.OwnLate(group);
+            context.OwnLate(new GroupTick(() => {
+                context.LateTick(0.1f);
+                group.Dispose();
+            }));
+            context.OwnLate(new Service("last", log));
+            context.Tick(0.1f);
+            CollectionAssert.AreEqual(
+                new[] { "tick group", "late group", "late last", "dispose group", "tick last" }, log);
+        }
+        [Test]
+        public void ServiceThatDisposesAnEarlierGroupIsDisposedOnce() {
+            var log = new List<string>();
+            var context = new ActionContext();
+            var group = new GroupContext(context, log);
+            context.OwnLate(group);
+            context.OwnLate(new ActionContext(context, () => log.Add("dispose middle"), group.Dispose));
+            context.OwnLate(new Service("last", log));
+            context.Dispose();
+            CollectionAssert.AreEqual(new[] { "dispose last", "dispose group", "dispose middle" }, log);
+        }
+        [Test]
         public void ContextReleasesADisposedGroupAndChild() {
             var context = new ActionContext();
             var references = AddAndDispose(context);
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
-            Assert.Less(references.FindAll(reference => reference.IsAlive).Count, 10);
+            Assert.AreEqual(0, references.FindAll(reference => reference.IsAlive).Count);
             GC.KeepAlive(context);
         }
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -361,8 +387,32 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 var child = new ActionContext(context);
                 child.Dispose();
                 references.Add(new WeakReference(child));
+                var groupWithoutParent = new ActionContext();
+                context.OwnLate(groupWithoutParent);
+                groupWithoutParent.Dispose();
+                references.Add(new WeakReference(groupWithoutParent));
             }
             return references;
+        }
+        [Test]
+        public void ContextReleasesAGroupThatIsDisposedInAFailedTick() {
+            var context = new ActionContext();
+            var reference = DisposeAGroupInAFailedTick(context);
+            GC.Collect();
+            Assert.IsFalse(reference.IsAlive);
+            GC.KeepAlive(context);
+        }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static WeakReference DisposeAGroupInAFailedTick(ActionContext context) {
+            var group = new ActionContext(context);
+            var reference = new WeakReference(group);
+            context.OwnLate(group);
+            context.OwnLate(new GroupTick(() => {
+                (reference.Target as ActionContext)?.Dispose();
+                throw new InvalidOperationException();
+            }));
+            Assert.Throws<InvalidOperationException>(() => context.Tick(0.1f));
+            return reference;
         }
         private class DeltaTimes: ITickable, IFixedTickable, ILateTickable {
             public readonly List<float> values = new();

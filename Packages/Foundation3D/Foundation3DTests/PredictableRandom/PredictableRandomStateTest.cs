@@ -33,7 +33,8 @@ namespace RamenSea.Foundation3DTests.PredictableRandom {
             }
         }
         [TestCase(0, 0)]
-        [TestCase(21, 0)]
+        [TestCase(34, 0)]
+        [TestCase(35, 56)]
         [TestCase(0, 22)]
         [TestCase(-1, 20)]
         [TestCase(56, 22)]
@@ -45,10 +46,12 @@ namespace RamenSea.Foundation3DTests.PredictableRandom {
         }
         [Test]
         public void RejectsAStateWithoutAFullArray() {
+            Assert.Throws<ArgumentException>(
+                () => new Foundation.General.PredictableRandom(default(Foundation.General.PredictableRandom.State)));
             var state = new Foundation.General.PredictableRandom(1).state;
-            state.seedArray = null!;
-            Assert.Throws<ArgumentException>(() => new Foundation.General.PredictableRandom(state));
             state.seedArray = new int[55];
+            Assert.Throws<ArgumentException>(() => new Foundation.General.PredictableRandom(state));
+            state.seedArray = new int[57];
             Assert.Throws<ArgumentException>(() => new Foundation.General.PredictableRandom(state));
         }
         [Test]

@@ -1,3 +1,5 @@
+using System;
+using System.Text;
 using NUnit.Framework;
 using RamenSea.Foundation.Pools;
 
@@ -31,6 +33,33 @@ namespace RamenSea.Foundation3DTests.Pools {
             using var third = pool.LocalGet();
             Assert.AreNotSame(second.builder, third.builder);
             Assert.AreEqual("text", second.ToString());
+        }
+        [Test]
+        public void DisposeWithoutAPoolKeepsTheText() {
+            var scope = new StringBuilderScope(new StringBuilder("text"));
+            scope.Dispose();
+            Assert.AreEqual("text", scope.ToString());
+            default(StringBuilderScope).Dispose();
+        }
+        [Test]
+        public void UseOfAWarmPoolMakesNoGarbage() {
+            var pool = new StringBuilderPool();
+            UseScopes(pool);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            UseScopes(pool);
+            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.AreEqual(0, bytes);
+        }
+        private static void UseScopes(StringBuilderPool pool) {
+            for (var i = 0; i < 1000; i++) {
+                using var outer = pool.LocalGet();
+                using var inner = pool.LocalGet();
+                outer.Append('a');
+                inner.Append('b');
+                var raw = pool.LocalGetRaw();
+                raw.Append('c');
+                pool.Recycle(raw);
+            }
         }
         [Test]
         public void SecondRecycleDoesNotGiveOneBuilderToTwoOwners() {

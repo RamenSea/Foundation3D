@@ -1,10 +1,13 @@
 Unreleased
 
-- Breaking: `PredictableRandom.Next` throws `ArgumentOutOfRangeException` for a maximum below 0 or below the minimum, as
-  `System.Random`. It returned a number outside the range before. The numbers of the other ranges do not change
-- Breaking: removed `Copy` of `PredictableRandom.State`. `random.state.Copy(saved)` changed only a copy. Use `random.state = saved`
+- Breaking: `PredictableRandom` throws `ArgumentOutOfRangeException` in `Next(max)` for a maximum below 0, and in
+  `Next(min, max)` for a maximum below the minimum, as `System.Random`. It returned a number outside the range before.
+  The numbers of the other ranges do not change
+- Breaking: removed `Copy` of `PredictableRandom.State`. `random.state.Copy(saved)` changed only a copy. Use
+  `random.state = saved`. In place of `saved.Copy(random.state)`, use `saved = random.state`
 - Breaking: the parameter `percentChance` of `NextBool` is `probability`, because it is from 0 to 1
-- `PredictableRandom` throws for a saved state with indexes that no random has. It returned only 0 for some of them before
+- `PredictableRandom` throws for a saved state with indexes that no random has. It returned only 0 for some of them
+  before
 - `Shuffle` also takes a `PredictableRandom`
 - `StringBuilderScope`: a second `Dispose` no longer gives the builder of the next owner to a third one
 - Contexts: a context no longer keeps a group in memory that was disposed before it

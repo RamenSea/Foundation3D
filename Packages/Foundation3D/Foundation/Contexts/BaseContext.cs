@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 
@@ -8,12 +9,14 @@ namespace RamenSea.Foundation.Contexts {
     /// Use one context from one thread. Contexts that share a parent can run on different threads.
     /// </summary>
     public abstract class BaseContext: ITickable, IFixedTickable, ILateTickable, IDisposable {
-        private readonly BaseContext parent;
+        private readonly BaseContext? parent;
         private readonly List<object> owned = new();
         private readonly List<BaseContext> children = new();
+        private BaseContext? owner;
+        private int runningTicks;
         private bool isDisposed = false;
 
-        protected BaseContext(BaseContext parent = null) {
+        protected BaseContext(BaseContext? parent = null) {
             this.parent = parent;
             if (parent == null) {
                 return;
@@ -40,6 +43,7 @@ namespace RamenSea.Foundation.Contexts {
             }
             this.owned.Add(service ?? throw new ArgumentNullException(nameof(service)));
             if (group != null) {
+                group.owner = this;
                 // A group is disposed with the owned services, not before them as the other children.
                 lock (this.children) {
                     this.children.Remove(group);
@@ -68,8 +72,8 @@ namespace RamenSea.Foundation.Contexts {
             throw new InvalidOperationException($"{target.GetType().Name} needs {contextType.Name}, " +
                 $"but {this.GetType().Name} and its parents do not provide it.");
         }
-        private BaseContext FindInGroups(Type contextType, IInjectable target) {
-            BaseContext found = null;
+        private BaseContext? FindInGroups(Type contextType, IInjectable target) {
+            BaseContext? found = null;
             for (var i = 0; i < this.owned.Count; i++) {
                 if (this.owned[i] is not BaseContext { isDisposed: false } group) {
                     continue;
@@ -93,24 +97,34 @@ namespace RamenSea.Foundation.Contexts {
         /// If a service throws, the exception goes to the caller, and the services after it do not run in that call.
         /// </summary>
         public void Tick(float deltaTime) {
-            for (var i = 0; i < this.owned.Count; i++) {
-                (this.owned[i] as ITickable)?.Tick(deltaTime);
-            }
+            this.TickOwned(deltaTime, static (service, deltaTime) => (service as ITickable)?.Tick(deltaTime));
         }
         /// <summary>
         /// The same as Tick, for the services that are IFixedTickable. Call it at a fixed rate.
         /// </summary>
         public void FixedTick(float deltaTime) {
-            for (var i = 0; i < this.owned.Count; i++) {
-                (this.owned[i] as IFixedTickable)?.FixedTick(deltaTime);
-            }
+            this.TickOwned(deltaTime, static (service, deltaTime) => (service as IFixedTickable)?.FixedTick(deltaTime));
         }
         /// <summary>
         /// The same as Tick, for the services that are ILateTickable. Call it after Tick on all contexts.
         /// </summary>
         public void LateTick(float deltaTime) {
-            for (var i = 0; i < this.owned.Count; i++) {
-                (this.owned[i] as ILateTickable)?.LateTick(deltaTime);
+            this.TickOwned(deltaTime, static (service, deltaTime) => (service as ILateTickable)?.LateTick(deltaTime));
+        }
+        private void TickOwned(float deltaTime, Action<object, float> tick) {
+            this.runningTicks++;
+            try {
+                for (var i = 0; i < this.owned.Count; i++) {
+                    tick(this.owned[i], deltaTime);
+                }
+            } finally {
+                this.runningTicks--;
+                this.ReleaseDisposedGroups();
+            }
+        }
+        private void ReleaseDisposedGroups() {
+            if (this.runningTicks == 0 && !this.isDisposed) {
+                this.owned.RemoveAll(static service => service is BaseContext { isDisposed: true });
             }
         }
 
@@ -130,13 +144,10 @@ namespace RamenSea.Foundation.Contexts {
             }
             if (this.parent != null) {
                 lock (this.parent.children) {
-                    var isGroup = !this.parent.children.Remove(this) && !this.parent.isDisposed;
-                    if (isGroup) {
-                        // Tick can go through the list now, so the other services keep their index.
-                        this.parent.owned[this.parent.owned.IndexOf(this)] = null;
-                    }
+                    this.parent.children.Remove(this);
                 }
             }
+            this.owner?.ReleaseDisposedGroups();
 
             var errors = new List<Exception>();
             for (var i = openChildren.Length - 1; i >= 0; i--) {

@@ -10,6 +10,10 @@ namespace RamenSea.Foundation3DTests.Extensions {
             public double value;
             public override double NextDouble() => this.value;
         }
+        private class FixedSystemRandom: System.Random {
+            public double value;
+            public override double NextDouble() => this.value;
+        }
 
         [Test]
         public void NextIsNeverMoreThanTheMaximum() {
@@ -34,6 +38,10 @@ namespace RamenSea.Foundation3DTests.Extensions {
             Assert.IsTrue(highest.NextBool(1f));
             Assert.IsFalse(highest.NextBool(0.999f));
             Assert.IsFalse(new Fixed { value = 0 }.NextBool(0f));
+            var highestSystem = new FixedSystemRandom { value = highest.value };
+            Assert.IsTrue(highestSystem.NextBool(1f));
+            Assert.IsFalse(highestSystem.NextBool(0.999f));
+            Assert.IsFalse(new FixedSystemRandom { value = 0 }.NextBool(0f));
         }
     }
 }

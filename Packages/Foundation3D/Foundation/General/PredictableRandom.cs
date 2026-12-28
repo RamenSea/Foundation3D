@@ -35,7 +35,8 @@ namespace RamenSea.Foundation.General {
 
         private State _state;
         /// <summary>
-        /// A copy of the state. To restore it, set it on a random. Throws for a state that no random can have.
+        /// A copy of the state. To restore it, set it on a random.
+        /// Throws for an array of the wrong length, and for indexes that no random can have.
         /// </summary>
         public State state {
             get => Copy(this._state);
@@ -45,7 +46,8 @@ namespace RamenSea.Foundation.General {
                 }
                 if (value.iNext is < 0 or > 55 || value.iNextP is < 1 or > 55 ||
                     (value.iNextP - value.iNext + 55) % 55 != 21) {
-                    throw new ArgumentException($"State has no valid indexes: {value.iNext} and {value.iNextP}", nameof(value));
+                    throw new ArgumentException($"State has no valid indexes: {value.iNext} and {value.iNextP}",
+                        nameof(value));
                 }
                 this._state = Copy(value);
             }
@@ -170,7 +172,8 @@ namespace RamenSea.Foundation.General {
         ==============================================================================*/
         public virtual int Next(int minValue, int maxValue) {
             if (minValue > maxValue) {
-                throw new ArgumentOutOfRangeException(nameof(minValue), $"{minValue} is more than the maximum {maxValue}");
+                throw new ArgumentOutOfRangeException(nameof(minValue), minValue,
+                    $"It must not be above the maximum {maxValue}.");
             }
 
             var range = (long)maxValue - minValue;
@@ -187,7 +190,7 @@ namespace RamenSea.Foundation.General {
         ==============================================================================*/
         public virtual int Next(int maxValue) {
             if (maxValue < 0) {
-                throw new ArgumentOutOfRangeException(nameof(maxValue), $"{maxValue} is less than 0");
+                throw new ArgumentOutOfRangeException(nameof(maxValue), maxValue, "It must be 0 or more.");
             }
             return (int)(this.Sample() * maxValue);
         }
@@ -207,10 +210,10 @@ namespace RamenSea.Foundation.General {
         **Action:  Fills the byte array with random bytes [0..0xff].  The entire array is filled.
         **Returns:Void
         **Arugments:  buffer -- the array to be filled.
-        **Exceptions: None
+        **Exceptions: ArgumentNullException if buffer is null
         ==============================================================================*/
         public virtual void NextBytes(byte[] buffer) {
-            if (buffer == null) throw new ArgumentNullException("buffer");
+            if (buffer == null) throw new ArgumentNullException(nameof(buffer));
             for (var i = 0; i < buffer.Length; i++) buffer[i] = (byte)(this.InternalSample() % (byte.MaxValue + 1));
         }
     }
