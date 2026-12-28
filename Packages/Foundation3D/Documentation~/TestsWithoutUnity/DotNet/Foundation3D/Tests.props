@@ -9,8 +9,14 @@
         <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
         <RunSettingsFilePath>$(MSBuildThisFileDirectory)tests.runsettings</RunSettingsFilePath>
         <!-- KnownFaultsTests reads the calls that the analyzer reported from this file. -->
-        <FaultLog>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(BaseIntermediateOutputPath)))faults.$(Configuration).json</FaultLog>
+        <FaultLog>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(BaseIntermediateOutputPath)))faults.$(MSBuildProjectName).$(Configuration).json</FaultLog>
         <ErrorLog>$(FaultLog),version=2.1</ErrorLog>
+        <!-- KnownFaultsTests decides which banned calls fail. -->
+        <WarningsNotAsErrors>$(WarningsNotAsErrors);RS0030</WarningsNotAsErrors>
+        <!-- An .editorconfig in a folder of the game could turn the banned calls off there, with no error. -->
+        <DiscoverEditorConfigFiles>false</DiscoverEditorConfigFiles>
+        <!-- The test SDK wants a newer Newtonsoft.Json than Unity has. The version of Unity must win. -->
+        <NoWarn>$(NoWarn);NU1605</NoWarn>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
@@ -21,6 +27,8 @@
         <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Foundation3D.txt" />
         <!-- The bans of your game, if it has some. -->
         <AdditionalFiles Include="$(MSBuildProjectDirectory)/BannedSymbols.txt" Condition="Exists('$(MSBuildProjectDirectory)/BannedSymbols.txt')" />
+        <!-- Compile again if a ban list is added, removed or replaced, also by an older file. -->
+        <CoreCompileCache Include="@(AdditionalFiles->'%(FullPath) %(ModifiedTime)')" />
         <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Foundation3D" />
         <AssemblyMetadata Include="FaultLog" Value="$(FaultLog)" />
         <AssemblyMetadata Include="KnownFaults" Value="$(MSBuildProjectDirectory)/known-faults.txt" />
@@ -33,7 +41,7 @@
         <LockFile>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../Packages/packages-lock.json'))</LockFile>
         <LockEntry>$([System.Text.RegularExpressions.Regex]::Match($(LockFile), `"com\.ramensea\.foundation3d":\s*\{(?:[^{}]|\{[^{}]*\})*\}`))</LockEntry>
         <LockVersion>$([System.Text.RegularExpressions.Regex]::Match($(LockEntry), `(?&lt;="version":\s*")[^"]+`))</LockVersion>
-        <Foundation3DUrl>$([System.Text.RegularExpressions.Regex]::Match($(LockVersion), `^[^?#]+`))</Foundation3DUrl>
+        <Foundation3DUrl>$([System.Text.RegularExpressions.Regex]::Match($(LockVersion), `(?&lt;=^(?:git\+)?)(?!git\+)[^?#]+`))</Foundation3DUrl>
         <Foundation3DHash>$([System.Text.RegularExpressions.Regex]::Match($(LockEntry), `(?&lt;="hash":\s*")[0-9a-f]+`))</Foundation3DHash>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Foundation3DPath)' == '' And $(LockVersion.StartsWith('file:'))">
@@ -48,14 +56,20 @@
                Text="Packages/packages-lock.json has no git version of com.ramensea.foundation3d. Open the project in Unity one time and commit that file." />
         <CallTarget Targets="DownloadFoundation3D" Condition="!Exists('$(Foundation3DPath)/Foundation')" />
         <ItemGroup>
+            <!-- Unity does not compile hidden files and folders, and folders whose names end with ~. -->
+            <Compile Remove="../Assets/**/.*;../Assets/**/.*/**;../Assets/**/*~/**" />
             <Compile Include="$(Foundation3DPath)/Foundation/**/*.cs" LinkBase="Foundation" />
         </ItemGroup>
     </Target>
     <Target Name="DownloadFoundation3D">
         <Error Condition="'$(Foundation3DClone)' == ''" Text="There is no Foundation3D package in $(Foundation3DPath)." />
         <Message Importance="high" Text="Downloading Foundation3D $(Foundation3DHash)" />
-        <Exec Command="git init --quiet &quot;$(Foundation3DClone)&quot;" />
-        <Exec Command="git -C &quot;$(Foundation3DClone)&quot; fetch --quiet --depth 1 &quot;$(Foundation3DUrl)&quot; $(Foundation3DHash)" />
-        <Exec Command="git -C &quot;$(Foundation3DClone)&quot; checkout --quiet FETCH_HEAD" />
+        <PropertyGroup>
+            <!-- In a git hook, these point to the repository of the game. Without this, git would change that one. -->
+            <OwnRepository>GIT_DIR=$(Foundation3DClone)/.git;GIT_WORK_TREE=$(Foundation3DClone);GIT_INDEX_FILE=$(Foundation3DClone)/.git/index</OwnRepository>
+        </PropertyGroup>
+        <Exec Command="git init --quiet &quot;$(Foundation3DClone)&quot;" EnvironmentVariables="$(OwnRepository)" />
+        <Exec Command="git -C &quot;$(Foundation3DClone)&quot; fetch --quiet --depth 1 &quot;$(Foundation3DUrl)&quot; $(Foundation3DHash)" EnvironmentVariables="$(OwnRepository)" />
+        <Exec Command="git -C &quot;$(Foundation3DClone)&quot; checkout --quiet FETCH_HEAD" EnvironmentVariables="$(OwnRepository)" />
     </Target>
 </Project>

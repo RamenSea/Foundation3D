@@ -31,6 +31,7 @@ Your job
 - At the end, tell the user which scene to open, what to try, where the values are, and each step to do in the Editor.
 
 Check before you finish
+- Run the tests that the change can affect. Tell the user which tests failed or did not run.
 - If the change affects play, the user wants proof in Play mode. Unity skills tell you to stop at zero console errors. That is not enough here.
 - Play the scene that the user will open. Use the change through simulated input, not only through a method call. Then read the game state
   to make sure that the input arrived. If it does not arrive, check through a method call and tell the user that input was not checked.
@@ -57,28 +58,30 @@ Work in code
 - Put Unity code in an assembly definition too, because tests cannot reference Assembly-CSharp. Reference the shared assembly,
   Foundation, Foundation3D, and each package that it uses, such as NaughtyAttributes.Core. Editor scripts need their own
   assembly definition, for the Editor platform only.
-- Before you write a formula, a helper or a constant, search the shared code and Foundation3D for it. If it is there, use it.
+- Before you write a formula, a helper or a constant, search the code of the game and Foundation3D for it. If it is there, use it.
   If only a copy inside another class is there, move it to one shared place and use it in both (DRY).
-  Keep both if one can change without the other.
+  Keep both only if they are different rules that look the same today.
 - Each class has one job (SOLID). Put a new feature, or a new kind of a thing such as a monster, in its own class or data.
-  In a large component or context, add only the call to it. Split old code only when tests cover it or you can run Unity.
+  In a large component or context, add only the call to it. Split old code only when tests cover it or you check it in Play mode.
 - Add an interface only if there are two implementations, a test needs a stand-in, or shared code must call Unity, the network
   or files. Do not add a base class, a wrapper or an option for a later need.
 - A method with Is, Has or Can in its name only answers. It changes nothing.
 - If a mode of a character stops other actions, such as riding or being carried, keep in one place what it stops and what it restores.
 - If several actions share a key, choose the action in one plain C# function that has their order, and test it.
-- Numbers in text follow the language of the PC. If the game has only one language, set CultureInfo.CurrentCulture and
-  CultureInfo.DefaultThreadCurrentCulture before the app host starts.
+- Numbers in text follow the region of the PC, such as 1,5 for 1.5. Pass CultureInfo.InvariantCulture when you write or read a
+  number in a save, a message or a file. For $"..." use FormattableString.Invariant($"..."). If the game is only in English,
+  do this for text on the screen too.
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
 - If you cannot reach an Editor, do not edit .unity, .prefab or .asset files by hand. Write an Editor script that the user runs, or tell the user the exact steps.
 - In an Editor script, set serialized fields with SerializedObject and ApplyModifiedProperties, then save the scene or the assets.
   A direct write to a prefab instance in a scene can be lost with no error.
-- If a change needs steps in the Editor, one menu command runs all of them in order. A step must not overwrite a value that the
-  user can tune.
-- Move or rename a file together with its .meta file. If you write .meta files for new images, set the type and shape
-  of the images in that folder in an AssetPostprocessor. With a short .meta file, Unity can import an image as a cube.
+- If the user must do steps in the Editor for your change, one menu command runs all of them in order, and it is safe to run
+  again. A step must not overwrite a value that the user can tune.
+- Move or rename a file together with its .meta file. If you write a .meta file with only a guid for a new image, Unity can
+  import the image as a cube. Set textureType and textureShape in OnPreprocessTexture of an AssetPostprocessor, only for an
+  assetPath in the folder of these images.
 
 Design values
 - A value that a service reads goes in a plain [Serializable] settings class with public fields. A ScriptableObject holds it:
@@ -136,21 +139,24 @@ Tests
 - A test of a rule sets the values that it needs. Do not write a test that demands that a settings asset has the same values as
   the code, because it then fails when the user tunes the game. A test can check that the values of an asset are in their limits.
 - Name a test after the behavior that it protects. For a bug, add one test that fails without the fix.
-- To run the tests of shared code without Unity, use the project in `Documentation~/TestsWithoutUnity`. Read the README.md there.
-  It also fails for a new banned call, such as new Random() without a seed.
+- To run the tests of shared code without Unity, use the project in the folder that has `SharedTests.csproj`, normally `DotNet`.
+  If no folder has it, make it as `Documentation~/TestsWithoutUnity/README.md` of the package says. The project also fails for a
+  new banned call, such as new Random() without a seed.
 - In PlayMode tests, use the assembly Foundation3DTesting: SimulatedInput, FixedFrameTime, PlaySteps and PlayScenes.
   "Tests in Play mode" in the README.md of the package has an example.
 
 Pull requests and review
-- Before a review, run the tests of shared code. Write in the pull request what ran, what failed and what did not run,
-  such as Play mode.
-- Review a change in the context of the whole project, not only its diff. Is this rule or formula already in another place?
-  Which code is no longer used after this change? Can the project do the same with less code?
-- For each real fault that a review finds, ask if the API, a type or a cheap check could have stopped it. If yes, add that in the
-  same change, and show that it fails on the old code.
-- From time to time, such as before a release, tell the user that a review of the whole project is due. It looks for copied
-  rules, unused code, classes with several jobs and two ways to do the same thing. Its changes keep the behavior, the saved data
-  and the tuned values. Make one small pull request for each topic.
+- If the game has its own rules or a template for pull requests, follow those where they differ from this part.
+- As the author, keep a pull request to one topic. Write what changes and why, and the results of the tests and of
+  "Check before you finish": what passed, what failed and what was not checked.
+- As the reviewer, read the code that the change uses and the code that uses it, not only the diff. Look for wrong behavior first.
+  Then ask: is this rule or formula already in another place? Which code is no longer used after this change?
+  For each fault, give the file, the line and a case in which it goes wrong. Change the code only if you are asked to fix it.
+- As the author, check each finding in the code. Fix the real ones and give a reason for the others.
+- As the author, if the same kind of fault can easily come back, prefer a fix that makes it impossible, such as a type,
+  or add a small check. If that is a large change, propose it to the user.
+- Before a release, propose a review of the whole project to the user. It looks for copied rules, unused code and classes with
+  several jobs. Its changes keep the behavior, the saved data and the tuned values.
 
 Prefabs
 - Make a prefab for each object that code creates or that is in more than one place. Give it one main component on the root.

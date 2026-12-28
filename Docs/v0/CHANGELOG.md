@@ -21,6 +21,8 @@ Unreleased
 - New assembly `Foundation3DTesting` for PlayMode tests: simulated input, a fixed frame time, exact steps and scene loads
 - New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK.
   It has a list of banned calls, now for random numbers without a seed, and fails only for new ones in an old project
+- Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update
+  replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 

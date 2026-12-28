@@ -3,32 +3,46 @@
 The folder `DotNet` here is a ready project that runs the tests of shared code with the .NET SDK. It works on macOS, Linux
 and Windows, on a build server and in a cloud agent that has no Unity.
 
+The menu item `Foundation3D > Install Agent Guide` makes the folder `DotNet` in the game, finds the shared code and its tests,
+and prints the steps that are left. From the command line, with the project closed:
+
+    <path to Unity> -batchmode -quit -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
+
+If the game already has another folder `DotNet`, or you have no Unity, do it by hand:
+
 1. Copy the folder `DotNet` into the Unity project folder, next to `Assets`. Then rename `gitignore.txt` in the copy to
    `.gitignore`. Without it, git can ignore the project file. Unity removes a `.gitignore` from a package, so it has another name here.
+   If the game already has another folder `DotNet`, give the copy a different name, such as `SharedTests`.
 2. In `DotNet/SharedTests.csproj`, set the paths of the shared code and of its tests. Add each package that they use.
+   A path that finds no file gives no error, so change it here too when you move or rename a folder.
 3. If the game already has shared code, put its old faults in a list one time, as in "Banned calls" below.
 4. Run `dotnet test` in the folder `DotNet`. For some tests only: `dotnet test --filter MatchTests`.
+   The test `TheTestsOfTheGameAreHere` fails until the game has its first test of shared code.
 5. Commit `DotNet` and `Packages/packages-lock.json`. Unity still runs the same tests in EditMode.
 
-The folder `DotNet/Foundation3D` belongs to the package. After an update of the package, delete it and copy the new one. All other files in
-`DotNet` belong to the game.
+The folder `DotNet/Foundation3D` belongs to the package. After an update of the package, Unity replaces it if it is in `DotNet`.
+If it is in another folder, delete it and copy the new one. All other files belong to the game, so Unity does not change them:
+add each new assembly of shared code to `SharedTests.csproj`.
 
 The tests of shared code need their own folder, because a file that uses `UnityEngine` does not compile here. Give the
 assembly definition of these tests `noEngineReferences: true`, so that Unity also shows the error.
 
-- The first run downloads the Foundation3D commit that is in `Packages/packages-lock.json` to `DotNet/.foundation3d`, with git.
-  After an update of the package, the next run downloads the new one.
+- If Foundation3D comes from git, the first run downloads the commit that is in `Packages/packages-lock.json` to
+  `DotNet/.foundation3d`. After an update of the package, the next run downloads the new one. A package in `Packages` or in a
+  `file:` path is used where it is.
 - The .NET SDK must be version 10. On a Mac without it, use the one in the Unity Editor:
   `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/Resources/Scripting/DotNetSdk/dotnet`. On Ubuntu, install
   `dotnet-sdk-10.0`.
 - Unity has NUnit 3.5, so asserts from later versions, such as `Assert.Multiple`, `Assert.Warn` and `Is.AnyOf`, compile here
   but not in Unity.
 - Shared code and tests are in one assembly here. If a test uses an `internal` member, Unity also needs `InternalsVisibleTo`.
+  Two assemblies cannot have the same type here.
 
 ## Banned calls
 
 The test `ThereIsNoNewBannedCall` fails if shared code or its tests make a random object without a seed, because a test then
 cannot repeat a match. The error names the file, the line and the fix.
+It does not find a class that inherits from `Random` and does not call `base(seed)`.
 
 - For your own bans, make `DotNet/BannedSymbols.txt`. Each line has the
   [id of the symbol](https://learn.microsoft.com/dotnet/csharp/language-reference/xmldoc/#id-strings), a semicolon and the
