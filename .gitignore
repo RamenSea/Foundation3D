@@ -548,3 +548,6 @@ test.app
 /Assets/AddressableAssetsData/OSX.meta
 /Assets/AddressableAssetsData/WebGL.meta
 /Assets/AddressableAssetsData/Windows.meta
+
+# Worktrees of Claude Code
+.claude/worktrees/

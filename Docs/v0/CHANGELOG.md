@@ -43,6 +43,7 @@ Unreleased
   It has a list of banned calls, now for random numbers without a seed, and fails only for new ones in an old project
 - Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update
   replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
+- The rules for agents in this repository follow version 3 of AgentFoundation. Nothing changes for games
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
