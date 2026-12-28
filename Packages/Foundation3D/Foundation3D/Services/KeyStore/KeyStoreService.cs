@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Diagnostics.CodeAnalysis;
 using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
 using UnityEngine;
@@ -52,15 +53,17 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             return this.GetStoredText(key) is { } s ? s.ToDouble(defaultValue) : defaultValue;
         }
 
+        [return: NotNullIfNotNull(nameof(defaultValue))]
         public T? GetDeserializedObject<T>(string key, T? defaultValue = default) {
             if (this.jsonSerializer == null) {
                 throw new BaseFoundationException($"Set jsonSerializer before you read {key}");
             }
             if (this.jsonSerializer.CanSerialize(typeof(T)) == false) {
-                throw new BaseFoundationException($"Can not read {key} as {typeof(T)}, because jsonSerializer does not support it");
+                throw new BaseFoundationException($"Can not read {key} as {typeof(T)}, because jsonSerializer does " +
+                    "not support it. Use a getter such as GetInt, or a class with a public field of that type.");
             }
 
-            var jsonString = this.GetString(key);
+            var jsonString = this.GetStoredText(key);
             if (string.IsNullOrEmpty(jsonString)) {
                 return defaultValue;
             }
@@ -76,13 +79,19 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             return Guid.TryParse(uuidString, out var uuid) ? uuid : defaultValue;
         }
         private string? GetStoredText(string key) {
-            var text = this.GetString(key);
-            if (text == "") {
-                Debug.LogError($"{key} exists, but not as text. Set it with the type of the getter, such as 5L for GetLong.");
+            if (!this.Contains(key)) {
+                return null;
             }
-            return text;
+            const string wrongType = "wrong type";
+            var text = PlayerPrefs.GetString(this.GetPrefixedKey(key), wrongType);
+            if (text != wrongType) {
+                return text;
+            }
+            Debug.LogError($"{key} holds a bool, an int or a float. Set it with the type that the getter reads, " +
+                           "such as 5L for GetLong.");
+            return null;
         }
-        // PlayerPrefs can return "" for a missing key when the default is null.
+        [return: NotNullIfNotNull(nameof(defaultValue))]
         public string? GetString(string key, string? defaultValue = null) =>
             this.Contains(key) ? PlayerPrefs.GetString(this.GetPrefixedKey(key), defaultValue) : defaultValue;
         public void Set(string key, object? obj) => this.Set(key, obj, this.defaultAutoSave);
@@ -107,7 +116,8 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             } else if (this.jsonSerializer != null && this.jsonSerializer.CanSerialize(obj.GetType())) {
                 PlayerPrefs.SetString(key, this.jsonSerializer.Serialize(obj));
             } else {
-                throw new BaseFoundationException($"Can not store a {obj.GetType()} as {key}");
+                throw new BaseFoundationException($"Can not store a {obj.GetType()} as {key}, because " +
+                    "jsonSerializer is not set or does not support it");
             }
 
             if (autoSave) {

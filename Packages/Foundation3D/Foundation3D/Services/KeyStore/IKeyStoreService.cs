@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using RamenSea.Foundation.General;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
     public interface IKeyStoreJsonSerializer {
         public bool CanSerialize(Type t);
         public string Serialize(object obj, bool prettyPrint = false);
+        [return: NotNullIfNotNull(nameof(defaultValue))]
         public T? Deserialize<T>(string json, T? defaultValue);
     }
 
@@ -18,11 +20,12 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
     /// Implementation of IKeyStoreJsonSerializer that works on Unity's own JSON system
     /// </summary>
     public struct UnityJsonSerializer: IKeyStoreJsonSerializer {
+        /// <summary>
+        /// False for enums, arrays, collections and most types in the namespace System.
+        /// </summary>
         public bool CanSerialize(Type t) {
             t = Nullable.GetUnderlyingType(t) ?? t;
-            // JsonUtility writes {} for these types, which loses the value.
             return !(t.IsEnum || t.IsArray || t == typeof(System.Numerics.BigInteger) ||
-                     // Generic structs stay, because ValueTuple works.
                      (t.Namespace == "System" && (t.IsClass || !t.IsGenericType)) ||
                      (t.Namespace?.StartsWith("System.Collections", StringComparison.Ordinal) ?? false));
         }
@@ -30,22 +33,25 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             var json = JsonUtility.ToJson(obj, prettyPrint: prettyPrint);
             if (string.IsNullOrWhiteSpace(json.Trim('{', '}')) && HasData(obj.GetType())) {
                 throw new BaseFoundationException($"JsonUtility can not write any field of {obj.GetType()}. " +
-                    "Use public fields, because it does not write properties, or mark what must not be saved with [NonSerialized].");
+                    "It writes no properties, and only public or [SerializeField] fields of a type that Unity " +
+                    "serializes, such as a class with [Serializable]. For a value that needs no saving, use " +
+                    "[NonSerialized], or [field: NonSerialized] on a property.");
             }
             return json;
         }
         private static bool HasData(Type? type) {
-            const BindingFlags FIELDS = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic |
-                                        BindingFlags.DeclaredOnly;
-            for (; type != null; type = type.BaseType) {
-                if (Array.Exists(type.GetFields(FIELDS), field => !field.IsDefined(typeof(NonSerializedAttribute)))) {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic |
+                                       BindingFlags.DeclaredOnly;
+            for (; type != null && type != typeof(ScriptableObject) && type != typeof(MonoBehaviour);
+                 type = type.BaseType) {
+                if (Array.Exists(type.GetFields(flags), field => !field.IsDefined(typeof(NonSerializedAttribute)))) {
                     return true;
                 }
             }
             return false;
         }
+        [return: NotNullIfNotNull(nameof(defaultValue))]
         public T? Deserialize<T>(string json, T? defaultValue) {
-            // JsonUtility can not read a Nullable, so this reads the type in it.
             var obj = JsonUtility.FromJson(json, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T));
             return obj == null ? defaultValue : (T) obj;
         }
@@ -66,7 +72,7 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
     /// </summary>
     public interface IKeyStoreService {
         /// <summary>
-        /// The autoSave value of Set without that argument, and of Remove and DeleteAll.
+        /// Whether Set without autoSave, Remove and DeleteAll write the values to disk at once.
         /// </summary>
         public bool defaultAutoSave { get; set; }
         /// <summary>
@@ -93,9 +99,10 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         /// <summary>
         /// Stores obj, or removes the key if obj is null.
         /// The type of obj selects the storage, so it must match the getter: use 1f for GetFloat and 5L for GetLong.
-        /// Accepts bool, int, long, float, double, string, Guid, and the types that jsonSerializer accepts. Throws for
-        /// others, and keeps the old value. UnityJsonSerializer writes only what JsonUtility can write: the other fields
-        /// of an object are lost, and Set throws if no field is left.
+        /// Accepts the primitives in the summary of IKeyStoreService, and the types that jsonSerializer accepts. Throws
+        /// for others, and keeps the old value. UnityJsonSerializer writes only what JsonUtility can write. Other
+        /// fields are lost with no error, also in nested objects. Set throws only if JsonUtility writes no field of an
+        /// object that has some.
         /// </summary>
         public void Set(string key, object? obj, bool autoSave);
         public void Set(string key, object? obj);
@@ -113,10 +120,12 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         /// With UnityJsonSerializer, T can not be a ScriptableObject or MonoBehaviour, although Set accepts them. Read
         /// those with GetString and JsonUtility.FromJsonOverwrite.
         /// </summary>
+        [return: NotNullIfNotNull(nameof(defaultValue))]
         public T? GetDeserializedObject<T>(string key, T? defaultValue = default);
         
         public Guid GetUuid(string key, Guid defaultValue = default);
 
+        [return: NotNullIfNotNull(nameof(defaultValue))]
         public string? GetString(string key, string? defaultValue = null);
 
         public void Remove(string key);

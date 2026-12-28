@@ -321,11 +321,16 @@ public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
 ### Saved values
 
 `KeyStoreService` saves small values in PlayerPrefs. It is Unity code. If shared code must save, declare an interface in the
-shared code, implement it in Unity code with a `KeyStoreService`, and pass it to the constructor of the context, as `IMusicPlayer`.
+shared code, implement it in Unity code with a `KeyStoreService`, and pass it to the constructor of the context, as the
+example does with `IMusicPlayer`.
 
-- The type of the value selects the storage. Use `Set(key, 5L)` for `GetLong`, and `Set(key, 1f)` for `GetFloat`.
-- To save an object, first set `jsonSerializer = new UnityJsonSerializer()`. Give the object public fields, because `JsonUtility`
-  does not write properties, and also loses a field of a type that it does not support, such as `Dictionary` or `DateTime`.
+- The type of the value selects the storage. Use `Set(key, 5L)` for `GetLong`, `Set(key, 5d)` for `GetDouble`, and
+  `Set(key, 1f)` for `GetFloat`.
+- To save an object, first set `jsonSerializer = new UnityJsonSerializer()`. Read it with `GetDeserializedObject<T>(key)`.
+- Give the object public fields, because `JsonUtility` does not write properties. Mark each class or struct of your own that
+  is the type of a field or of a list element with `[Serializable]`, and give it public fields too. Mark a `Dictionary`
+  field with `[SerializeField]`. Do not use a field of a type such as `DateTime` or `Guid`. Otherwise the value is lost, in
+  most cases with no error.
 - Put a list, an array or an enum in a class with a public field. `Set` throws for one alone.
 - `DeleteAll` deletes all PlayerPrefs of the game, not only the keys with `keyPrefix`.
 

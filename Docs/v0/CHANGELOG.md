@@ -7,10 +7,11 @@ Unreleased
   a class with only properties. It stored `{}` over the old value before
 - Breaking: key store: `GetDeserializedObject` throws for a type that `jsonSerializer` does not support, such as `List<int>`.
   It always returned the default value before
-- Key store: `GetLong`, `GetDouble` and `GetUuid` log an error for a key that exists with a different type, such as an `int` read
-  with `GetLong`. The errors name the key and the type
-- Key store: `IKeyStoreService` and `IKeyStoreJsonSerializer` have nullable annotations. A class that implements them can get
-  nullable warnings
+- Key store: `GetLong`, `GetDouble`, `GetUuid` and `GetDeserializedObject` log an error for a key that holds a `bool`, an
+  `int` or a `float`, such as after `Set(key, 5)` in place of `Set(key, 5L)`
+- Key store: `IKeyStoreService`, `IKeyStoreJsonSerializer` and `KeyStoreService` have nullable annotations. Code with
+  `#nullable enable` that calls or implements them can get nullable warnings. Give a default value that is not null, or
+  check the result. Implement `T? Deserialize<T>(string json, T? defaultValue)`, with `where T : default` if it is explicit
 - Contexts: a child context that its parent owns, `Own(new PipesContext(this))`, is a group. The parent injects it with
   `IInject<PipesContext>`, and disposes it in the order of the owned services, not before all of them
 - `BaseSceneHost<TContext>` runs a scene that needs no app context

@@ -22,6 +22,7 @@ namespace RamenSea.Foundation3DTests.KeyStore {
         }
         public class Inventory: List<int> { }
         public class Empty { }
+        public class EmptyAsset: ScriptableObject { }
         public class OnlyCache {
             [NonSerialized] public int cache = 1;
         }
@@ -70,7 +71,8 @@ namespace RamenSea.Foundation3DTests.KeyStore {
         public void ReadsAStructAsNullable() {
             Assert.IsNull(this.store.GetDeserializedObject<UnityEngine.Vector3?>(KEY));
             this.store.Set(KEY, new UnityEngine.Vector3(1, 2, 3));
-            Assert.AreEqual(new UnityEngine.Vector3(1, 2, 3), this.store.GetDeserializedObject<UnityEngine.Vector3?>(KEY));
+            Assert.AreEqual(new UnityEngine.Vector3(1, 2, 3),
+                this.store.GetDeserializedObject<UnityEngine.Vector3?>(KEY));
         }
         [Test]
         public void TypesThatJsonUtilityLosesThrowAndKeepTheOldValue() {
@@ -86,8 +88,15 @@ namespace RamenSea.Foundation3DTests.KeyStore {
         }
         [Test]
         public void StoresAnObjectWithNothingToLose() {
-            foreach (var value in new object[] { new Empty(), new OnlyCache() }) {
-                Assert.DoesNotThrow(() => this.store.Set(KEY, value), value.GetType().Name);
+            var asset = ScriptableObject.CreateInstance<EmptyAsset>();
+            try {
+                foreach (var value in new object[] { new Empty(), new OnlyCache(), asset }) {
+                    this.store.Remove(KEY);
+                    Assert.DoesNotThrow(() => this.store.Set(KEY, value), value.GetType().Name);
+                    Assert.IsTrue(this.store.Contains(KEY), value.GetType().Name);
+                }
+            } finally {
+                UnityEngine.Object.DestroyImmediate(asset);
             }
         }
         [Test]
@@ -147,10 +156,31 @@ namespace RamenSea.Foundation3DTests.KeyStore {
             Assert.AreEqual(uuid, this.store.GetUuid(KEY));
         }
         [Test]
-        public void LogsAnErrorForAnIntThatIsReadAsLong() {
+        public void MissingValuesAreTheDefaultWithNoError() {
+            this.AssertTextGettersReturnTheDefault();
+            LogAssert.NoUnexpectedReceived();
+        }
+        [Test]
+        public void EmptyTextIsTheDefaultWithNoError() {
+            this.store.Set(KEY, "");
+            this.AssertTextGettersReturnTheDefault();
+            LogAssert.NoUnexpectedReceived();
+        }
+        [Test]
+        public void LogsAnErrorForAnIntThatIsReadAsText() {
             this.store.Set(KEY, 5);
-            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(KEY));
-            Assert.AreEqual(0, this.store.GetLong(KEY));
+            for (var i = 0; i < 4; i++) {
+                LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex($"^{KEY} holds"));
+            }
+            this.AssertTextGettersReturnTheDefault();
+        }
+        private void AssertTextGettersReturnTheDefault() {
+            var uuid = Guid.NewGuid();
+            var save = new Save { level = 7 };
+            Assert.AreEqual(7L, this.store.GetLong(KEY, 7));
+            Assert.AreEqual(1.5, this.store.GetDouble(KEY, 1.5));
+            Assert.AreEqual(uuid, this.store.GetUuid(KEY, uuid));
+            Assert.AreSame(save, this.store.GetDeserializedObject(KEY, save));
         }
         [Test]
         public void AnotherPrefixIsAnotherValue() {
@@ -160,7 +190,7 @@ namespace RamenSea.Foundation3DTests.KeyStore {
             Assert.AreEqual(5, PlayerPrefs.GetInt(RAW_KEY));
         }
         [Test]
-        public void GetDeserializedObjectThrowsForATypeThatSetRejects() {
+        public void GetDeserializedObjectThrowsForATypeThatTheSerializerDoesNotSupport() {
             Assert.Throws<BaseFoundationException>(() => this.store.GetDeserializedObject<List<int>>(KEY));
         }
         [Test]
