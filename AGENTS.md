@@ -64,13 +64,12 @@ All in `Packages/Foundation3D`, except the last line:
 ## Languages and frameworks
 
 C#
+- Before you write or review C#, read `Docs/guides/languages/csharp/README.md`.
 - Use C# 14 and .NET 10, the versions of Unity 7. A test compiles in Unity with NUnit 3.5, so do not use newer asserts.
 - To mark a reference that can be null, add `#nullable enable` to the file, because Unity compiles without it otherwise.
-- `!` checks nothing. Change the type, or throw at the border.
-- Write `-=` in the same change as `+=`, and use a named method, because no analyzer finds a missing `-=`.
-- A broad `catch` also catches a cancellation. Let `OperationCanceledException` pass.
 
 Unity
+- Before you write or review code that uses Unity, read `### Unity rules` in `Packages/Foundation3D/Documentation~/AgentGuide.md`.
 - Compare a Unity object with `== null` as its Unity type. `?.`, `??` and `is null` do not see a destroyed object. Behind an
   interface, `object` or a `T` with no Unity constraint, `== null` does not see it either: use
   `x == null || x is UnityEngine.Object o && o == null`. Use `?.` and `??` for plain C# objects.
@@ -83,8 +82,15 @@ Unity
 - Name the realistic fault that makes a test fail. If you cannot, do not write the test. For example, do not test a constant, a type,
   the framework or only a call to a mock.
 - For a bug, first write a test that fails for the correct reason. Otherwise you do not know that the test finds the bug.
-- Do not skip or weaken a test to get a green result, because the fault then stays in the product.
+- Do not skip or weaken a test, or move it out of `check.sh`, to get a green result, because the fault then stays in the product.
 - Replace only the border of the system, such as the clock, because a test of replaced code proves nothing about the real code.
+- Do not write a slow test, because it delays each later pull request. Slow means more than about 10 seconds, without the build or a
+  startup that other tests share. Measure the time, and first try to make the test fast. If all new tests of a change add more than
+  about 30 seconds, make them faster or join cases.
+- A slow test is a very rare exception: a person asked for it, or no fast test can protect a critical behavior. Give the reason in the
+  pull request. Keep the test out of `check.sh` and write its command under `## Commands`, but move an old test out only if a person
+  agrees. Run it when you work on that behavior. A merge does not wait for it, but correct a fault of your change that it found.
+  A review does not ask for one.
 
 ## Comments
 
@@ -94,6 +100,7 @@ Unity
   When your change makes a comment untrue, first make sure that you intended the new behavior. Then correct or delete the comment.
 - Text that a tool needs is permitted. So is a label in a config file for a rule code or a setting whose name does not show what it
   does, and the short reason on a suppression of a lint rule or a compiler check. Before you suppress one, try to correct the code.
+  The reason says why the rule is wrong for this line. If the rule is right, `## Workarounds` applies.
 - A comment that explains strange code, also as part of a summary, is a very rare exception. Assume that your case is not one, because
   a reason is always easy to find. It is permitted only for a workaround for a fault outside the project, with all that `## Workarounds`
   requires. Name it in the description of the pull request.
@@ -101,7 +108,7 @@ Unity
 ## Workarounds
 
 - A workaround is code that hides a problem in place of a correction where the problem starts. Examples are a delay, a retry, a cast, a
-  broad `catch` or a condition for one case.
+  broad `catch` or a condition for one case. A true rule of the product is not a workaround: give it a name, and test it.
 - Do not add one, because the next agent copies it. Find where the problem starts, and correct it there, also when it is more work.
   Prefer a design in which the problem cannot occur.
 - If your task touches an existing workaround, do not extend it. Find the real problem, and tell the person the better solution.
@@ -189,5 +196,5 @@ When the work on a pull request is done:
 
 ## AgentFoundation
 
-This project uses version 1 of [AgentFoundation](https://github.com/RamenSea/AgentFoundation), commit `5dde0df73bfc79feccba6375563100066fbbb33f`. When a person asks for an update,
-follow `UPDATING.md` in that repository.
+This project uses version 3 of [AgentFoundation](https://github.com/RamenSea/AgentFoundation), commit `b3d27b8166d0002315cab010e80fe52f43763d19`. When a person asks for an update,
+follow `UPDATING.md` in that repository. When they ask for a full review, follow step 4 of its `GETTING_STARTED.md`.
