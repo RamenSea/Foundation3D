@@ -174,22 +174,50 @@ After the merge of that pull request:
 
 ## Pull request policy
 
-Human-approved merge: run a deep review until it passes. Then merge after a person approves it. Only a person changes these settings:
+When the work on a pull request is done, first do the review policy, and then the merge policy. If the text below does not explain the value of a setting, ask the person, and do not merge without their approval. Only a person changes these settings:
 
-- Fix before the merge: **Nit** and higher (Critical, High, Medium, Low, Nit)
-- Review again after a fix: **Low** and higher
-- Review rounds before you ask a person: **5**
+- review-policy: `deep-repeat`
+- security-review-policy: `deep-only`
+- review-again-level: `medium`
+- max-reviews: `5`
+- merge-policy: `always-human-required`
+- agent-merge-exceptions: `default`
 
-When the work on a pull request is done:
+### Review policy
 
-1. Run each pass of `review-deep` with a separate agent that did not write the change, and post the report on the pull request.
+- **`deep-repeat`:** the first round is a `review-deep`. Each later round repeats only the passes that are INCOMPLETE or had a fixed issue of the level in `review-again-level` or higher. If a commit does more than fix issues or merge the main branch without a conflict, repeat the full `review-deep`.
+- **`deep-only`:** a `review-deep` contains the `security` pass, and no other review does.
+
+1. Run each round with separate agents that did not write the change. For `review-deep`, use one agent for each pass. For `review`, use the severity table of `review-deep`. Post the report on the pull request, with the commit that it reviewed.
    Tell each review agent, and each agent that judges the issues, to read `## Purpose` first.
-   The skill is not in this repository: read `skills/review-deep/SKILL.md` of AgentFoundation at the commit in `## AgentFoundation`.
-2. Fix the issues. Repeat only the passes that are INCOMPLETE or had a fixed issue of the "review again" level or higher. If a commit does more than fix issues or merge the main branch without a conflict, repeat all passes.
-3. The review passes when no pass must run again and no issue of the "fix" level or higher is open. If it does not pass within the set rounds, stop, add the label `needs-person` and report what is still open.
-4. The pull request is ready when the review passes, the "Definition of done" is met, the proof shows the requested behavior, all checks pass on the last commit, and no request from a person is open.
-5. Tell the person that the pull request is ready, and wait for the approval: the label `ready-to-merge` or a message, not an approval on the Git host. An agent never adds this label.
-6. After the approval, merge if the pull request is still ready. If a commit after the approval does more than merge the main branch without a conflict, remove the label and ask for a new approval.
+   The skills are not in this repository: read `skills/review-deep/SKILL.md` and `skills/review/SKILL.md` of AgentFoundation at the commit in `## AgentFoundation`.
+2. Fix all real issues, except old ones that the change did not cause. Report the old ones in the pull request, because they do not block the merge.
+3. Do a new round if a pass is INCOMPLETE, or if you fixed an issue of the level in `review-again-level` or higher (critical, high, medium, low, nit). Do one also if a later commit does more than fix issues or merge the main branch without a conflict. In the new round, repeat each INCOMPLETE pass on its full target.
+4. The review passes when no new round is necessary and no issue that you must fix is open. If it does not pass within `max-reviews` rounds, with the first round included, stop. Add the label `needs-person` and report what is still open and which fixes nobody reviewed.
+5. If you cannot start other agents, do the first round yourself and fix the issues. Then stop, add the label `needs-person` and report that no separate agent reviewed the change.
+
+### Merge policy
+
+A pull request is ready when all of these are true:
+
+- The review passes, or a person accepted its open result, or the settings ask for no review.
+- The "Definition of done" is met, and the proof shows the requested behavior.
+- All checks pass on the last commit, and no request from a person is open.
+
+Who approves the merge of a ready pull request:
+
+- **`always-human-required`:** a person approves each merge.
+
+If a person must approve, or if a person or the agent that coordinates the work told you not to merge, tell the person that the pull request is ready. Wait for the label `ready-to-merge` or a message, not an approval on the Git host. An agent never adds this label. A yes to start the work is not this approval. After the approval, merge if the pull request is still ready. If a commit after the approval does more than merge the main branch without a conflict, remove the label and ask again.
+
+### Agent merge exceptions
+
+This list applies only if `merge-policy` lets agents merge. A person still approves the merge if the pull request:
+
+- contains something that "Ask first" lists, or its merge starts it, such as a release.
+- changes this policy or "Ask first", or makes a check, a review or the "Definition of done" less strict, because an agent must not extend its own permission.
+- is an experiment or has the label `experimental`. Add the label to an experiment. Only a person removes it.
+- **`default`:** is one of several iterations on something that a person still judges, changes a rule or a step in an agent file, a skill or a document that they link to, or contains a database migration or a different change to stored data that a revert does not undo.
 
 ## Ask first
 
