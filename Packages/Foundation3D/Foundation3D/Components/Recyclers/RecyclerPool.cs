@@ -27,7 +27,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// True if a Recycle of the object does nothing.
         /// </summary>
         public bool Holds(T t) =>
-            this.members.Contains(t) || this.changing.Contains(t) || this.destroyed.Contains(t);
+            this.members.Contains(t) || this.changing.Contains(t) ||
+            (t != null && this.destroyed.Contains(t));
 
         /// <summary>
         /// Returns an active object. It makes one if none waits for reuse.

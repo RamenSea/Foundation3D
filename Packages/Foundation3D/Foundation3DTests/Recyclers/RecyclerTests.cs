@@ -217,6 +217,15 @@ namespace RamenSea.Foundation3DTests.Recyclers {
             item.Recycle();
             Assert.AreNotSame(item, recycler.Get());
         }
+        [UnityTest]
+        public IEnumerator RecycleThrowsWhenUnityHasDestroyedTheObject() {
+            var recycler = new PrefabRecycler<Item>(this.prefab, this.root.transform);
+            var item = recycler.Get();
+            recycler.Recycle(item);
+            recycler.Clear();
+            yield return null;
+            Assert.Catch(() => recycler.Recycle(item));
+        }
         [Test]
         public void ClearAndRecycleInOnEnableDoesNotGiveTheObjectOutTwice() {
             var recycler = this.MakeRecycler();
