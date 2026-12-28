@@ -448,34 +448,47 @@ namespace RamenSea.Foundation3DTests.Contexts {
         [Test, Timeout(30000)]
         public void ChildFindsAGroupWhileItsParentReleasesOthers() {
             for (var round = 0; round < 100; round++) {
-                var root = new ActionContext();
-                var groups = new List<ActionContext>();
-                for (var i = 0; i < 100; i++) {
-                    groups.Add(new ActionContext(root));
-                    root.OwnLate(groups[i]);
+                InjectWhileGroupsAreDisposed(groupCount: 100, servicesInEach: 0);
+            }
+        }
+        [Test, Timeout(30000)]
+        public void ChildFindsAGroupWhileAnotherOneIsDisposed() {
+            for (var round = 0; round < 3000; round++) {
+                InjectWhileGroupsAreDisposed(groupCount: 1, servicesInEach: 200);
+            }
+        }
+        private static void InjectWhileGroupsAreDisposed(int groupCount, int servicesInEach) {
+            var root = new ActionContext();
+            var groups = new List<ActionContext>();
+            for (var i = 0; i < groupCount; i++) {
+                var group = new ActionContext(root);
+                for (var j = 0; j < servicesInEach; j++) {
+                    group.OwnLate(new object());
                 }
-                root.OwnLate(new GroupContext(root, new List<string>()));
-                var child = new ActionContext(root);
-                using var isInjecting = new ManualResetEventSlim();
-                var isReleased = 0;
-                Parallel.Invoke(() => {
-                    try {
-                        while (Volatile.Read(ref isReleased) == 0) {
-                            child.Inject(new Target<GroupContext>());
-                            isInjecting.Set();
-                        }
-                    } finally {
+                groups.Add(group);
+                root.OwnLate(group);
+            }
+            root.OwnLate(new GroupContext(root, new List<string>()));
+            var child = new ActionContext(root);
+            using var isInjecting = new ManualResetEventSlim();
+            var isDone = 0;
+            Parallel.Invoke(() => {
+                try {
+                    while (Volatile.Read(ref isDone) == 0) {
+                        child.Inject(new Target<GroupContext>());
                         isInjecting.Set();
                     }
-                }, () => {
-                    isInjecting.Wait();
-                    foreach (var group in groups) {
-                        group.Dispose();
-                    }
-                    Volatile.Write(ref isReleased, 1);
-                });
-                root.Dispose();
-            }
+                } finally {
+                    isInjecting.Set();
+                }
+            }, () => {
+                isInjecting.Wait();
+                foreach (var group in groups) {
+                    group.Dispose();
+                }
+                Volatile.Write(ref isDone, 1);
+            });
+            root.Dispose();
         }
     }
 }

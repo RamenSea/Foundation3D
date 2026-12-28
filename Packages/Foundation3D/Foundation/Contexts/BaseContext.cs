@@ -10,8 +10,7 @@ namespace RamenSea.Foundation.Contexts {
     /// </summary>
     public abstract class BaseContext: ITickable, IFixedTickable, ILateTickable, IDisposable {
         private readonly BaseContext? parent;
-        // A child on a different thread reads this list, so no item moves in it.
-        private volatile List<object> owned = new();
+        private volatile object[] owned = Array.Empty<object>();
         private readonly List<BaseContext> children = new();
         private BaseContext? owner;
         private int runningTicks;
@@ -42,7 +41,7 @@ namespace RamenSea.Foundation.Contexts {
                 throw new InvalidOperationException($"{this.GetType().Name} can not own {group.GetType().Name}, " +
                     $"because its parent is a {group.parent.GetType().Name}. Give it this context as its parent.");
             }
-            this.owned.Add(service ?? throw new ArgumentNullException(nameof(service)));
+            this.owned = [..this.owned, service ?? throw new ArgumentNullException(nameof(service))];
             if (group != null) {
                 group.owner = this;
                 // A group is disposed with the owned services, not before them as the other children.
@@ -75,9 +74,8 @@ namespace RamenSea.Foundation.Contexts {
         }
         private BaseContext? FindInGroups(Type contextType, IInjectable target) {
             BaseContext? found = null;
-            var owned = this.owned;
-            for (var i = 0; i < owned.Count; i++) {
-                if (owned[i] is not BaseContext { isDisposed: false } group) {
+            foreach (var service in this.owned) {
+                if (service is not BaseContext { isDisposed: false } group) {
                     continue;
                 }
                 var match = contextType.IsInstanceOfType(group) ? group : group.FindInGroups(contextType, target);
@@ -116,7 +114,7 @@ namespace RamenSea.Foundation.Contexts {
         private void TickOwned(float deltaTime, Action<object, float> tick) {
             this.runningTicks++;
             try {
-                for (var i = 0; i < this.owned.Count; i++) {
+                for (var i = 0; i < this.owned.Length; i++) {
                     tick(this.owned[i], deltaTime);
                 }
             } finally {
@@ -125,8 +123,8 @@ namespace RamenSea.Foundation.Contexts {
             }
         }
         private void ReleaseDisposedGroups() {
-            if (this.runningTicks == 0 && !this.isDisposed && this.owned.Exists(IsDisposedGroup)) {
-                this.owned = this.owned.FindAll(static service => !IsDisposedGroup(service));
+            if (this.runningTicks == 0 && !this.isDisposed && Array.Exists(this.owned, IsDisposedGroup)) {
+                this.owned = Array.FindAll(this.owned, static service => !IsDisposedGroup(service));
             }
         }
         private static bool IsDisposedGroup(object service) => service is BaseContext { isDisposed: true };
@@ -156,10 +154,10 @@ namespace RamenSea.Foundation.Contexts {
             for (var i = openChildren.Length - 1; i >= 0; i--) {
                 TryDispose(openChildren[i], errors);
             }
-            for (var i = this.owned.Count - 1; i >= 0; i--) {
+            for (var i = this.owned.Length - 1; i >= 0; i--) {
                 TryDispose(this.owned[i], errors);
             }
-            this.owned.Clear();
+            this.owned = Array.Empty<object>();
             if (errors.Count > 0) {
                 throw new AggregateException($"{this.GetType().Name} could not dispose all its services.", errors);
             }
