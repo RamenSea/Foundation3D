@@ -43,13 +43,13 @@ Unreleased
   It has a list of banned calls, now for random numbers without a seed, and fails only for new ones in an old project
 - Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update
   replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
+- The rules for agents in this repository follow version 3 of AgentFoundation. Nothing changes for games
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects
 - `DotNet/check.sh` of this repository runs the lint and type rules and the tests that need no Unity
-- The rules for agents in this repository follow version 3 of AgentFoundation. Nothing changes for games
 - The package and the agent guide assume C# 14 and .NET 10, as Unity 7 has. The package can stop compiling on a platform where
   Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
 - Breaking: recycler components: `Recycle` throws for an object of a different recycler. It went into the wrong pool

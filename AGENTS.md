@@ -91,9 +91,9 @@ Unity
   startup that other tests share. Measure the time, and first try to make the test fast. If all new tests of a change add more than
   about 30 seconds, make them faster or join cases.
 - A slow test is a very rare exception: a person asked for it, or no fast test can protect a critical behavior. Give the reason in the
-  pull request. Keep the test out of `check.sh` and the normal Unity test run, and write its command under `## Commands`, but move an old
-  test out only if a person agrees. Run it when you work on that behavior. A merge does not wait for it, but correct a fault of your change that it found.
-  A review does not ask for one.
+  pull request. Keep the test out of `check.sh` and the normal Unity test run, and write its command under `## Commands`. Move an old
+  test out only if a person agrees. Run it when you work on that behavior. A merge does not wait for it, but correct a fault of your
+  change that it found. A review does not ask for one.
 
 ## Comments
 
