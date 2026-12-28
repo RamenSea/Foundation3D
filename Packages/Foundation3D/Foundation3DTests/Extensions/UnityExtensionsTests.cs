@@ -82,8 +82,8 @@ namespace RamenSea.Foundation3DTests.Extensions {
             var looking = new GameObject("Looking").transform;
             var target = new GameObject("Target").transform;
             try {
-                looking.position = new Vector3(5, 0, 0);
-                target.position = new Vector3(3, 0, 0);
+                looking.position = new Vector3(5, 0, 2);
+                target.position = new Vector3(3, 0, 2);
                 looking.LookAway(target);
                 Assert.AreEqual(0f, Vector3.Distance(Vector3.right, looking.forward), 0.001f);
             } finally {
