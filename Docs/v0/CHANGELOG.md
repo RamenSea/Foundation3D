@@ -24,6 +24,7 @@ Unreleased
 - Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update
   replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
+- `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects
