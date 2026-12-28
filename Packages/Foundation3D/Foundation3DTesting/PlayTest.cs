@@ -7,8 +7,8 @@ namespace RamenSea.Foundation3D.Testing {
     /// </summary>
     public static class PlayTest {
         /// <summary>
-        /// Ends the SimulatedInput, the FixedFrameTime and the pause that a test left. Call it in the TearDown of each
-        /// test class that uses one of them or PlaySteps, because a failed check in PlaySteps skips the using of the test.
+        /// Ends the SimulatedInput and the FixedFrameTime that a test left, and sets Time.timeScale to 1. Call it in the
+        /// TearDown of each test class that uses SimulatedInput, FixedFrameTime or PlaySteps.
         /// </summary>
         public static void Reset() {
 #if FOUNDATION3D_INPUT_SYSTEM

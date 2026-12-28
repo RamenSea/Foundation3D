@@ -24,8 +24,8 @@ namespace RamenSea.Foundation3D.Testing {
         }
 
         /// <summary>
-        /// Waits for a number of physics steps. While Time.timeScale is 0, no step comes. After at least 5
-        /// seconds and 100 frames of such a pause, this sets Time.timeScale to 1 and throws.
+        /// Waits for a number of physics steps. While Time.timeScale is 0, no step comes. If such a pause lasts too
+        /// long, this sets Time.timeScale to 1 and throws.
         /// </summary>
         /// <param name="count">The number of steps</param>
         /// <param name="check">Runs after each step, so it sees the result of the physics</param>

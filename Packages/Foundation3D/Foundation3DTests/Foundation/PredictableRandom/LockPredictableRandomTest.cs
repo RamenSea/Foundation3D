@@ -4,18 +4,10 @@ using RamenSea.Foundation.General;
 
 namespace RamenSea.Foundation3DTests.General {
     public class LockPredictableRandomTest {
-
-        private PredictableRandom GetRandom(bool reseed, int seed, PredictableRandom r) {
-            if (reseed && r != null) {
-                r.Reseed(seed);
-                return r;
-            }
-            return new PredictableRandom(seed);
-        }
         [Test]
         public void LockedToValues() {
             var seedToTest = 1;
-            var r = this.GetRandom(false, seedToTest, null);
+            var r = new PredictableRandom(seedToTest);
             var predictedValues = new int[] {
                 534011718,
                 237820880,
@@ -38,14 +30,14 @@ namespace RamenSea.Foundation3DTests.General {
             foreach (var predictedValue in predictedValues) {
                 Assert.AreEqual(predictedValue, r.Next());
             }
-            r = this.GetRandom(true, seedToTest, r);
+            r.Reseed(seedToTest);
             foreach (var predictedValue in predictedValues) {
                 Assert.AreEqual(predictedValue, r.Next());
             }
             
 
             seedToTest = 9542134;
-            r = this.GetRandom(false, seedToTest, r);
+            r = new PredictableRandom(seedToTest);
             predictedValues = new int[] {
                 170141001,
                 1255127886,
@@ -151,7 +143,7 @@ namespace RamenSea.Foundation3DTests.General {
             foreach (var predictedValue in predictedValues) {
                 Assert.AreEqual(predictedValue, r.Next());
             }
-            r = this.GetRandom(true, seedToTest, r);
+            r.Reseed(seedToTest);
             foreach (var predictedValue in predictedValues) {
                 Assert.AreEqual(predictedValue, r.Next());
             }

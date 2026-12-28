@@ -7,8 +7,7 @@ using Object = UnityEngine.Object;
 
 namespace RamenSea.Foundation3D.Services.Context {
     /// <summary>
-    /// Creates prefabs and injects them before their Awake. It makes each one below an inactive object, where Awake does
-    /// not run, and then moves it to its parent.
+    /// Creates prefabs and injects them before their Awake.
     /// </summary>
     public class Spawner {
         private readonly BaseContext context;

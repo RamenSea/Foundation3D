@@ -11,9 +11,10 @@ namespace RamenSea.Foundation3D.Testing {
     /// <summary>
     /// Simulated input for tests. Its devices look like real ones to a game that uses the Input System, but
     /// UnityEngine.Input does not see them. The game sees a change in the next update of the Input System, by default
-    /// before the next Update. Two changes before that update both count. While this exists, input also arrives when the
-    /// game has no focus, as in an Editor without a window, and the real devices are off, so nobody can disturb a test.
-    /// Dispose removes the simulated devices and sets all of this back. Only one can exist at a time.
+    /// before the next Update. The game can miss a button that is pressed and released before the same update. While
+    /// this exists, input also arrives when the game has no focus, as in an Editor without a window, and the real
+    /// devices are off, so nobody can disturb a test. Dispose removes the simulated devices and sets all of this back.
+    /// Only one can exist at a time.
     /// </summary>
     public sealed partial class SimulatedInput: IDisposable {
         [AutoStaticsCleanup] internal static SimulatedInput current { get; private set; }

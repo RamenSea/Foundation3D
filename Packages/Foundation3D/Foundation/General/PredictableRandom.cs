@@ -132,7 +132,8 @@ namespace RamenSea.Foundation.General {
         }
 
         /// <summary>
-        /// Returns a number from minValue to below maxValue, or minValue if they are equal.
+        /// Returns a number from minValue to below maxValue, or minValue if they are equal. Throws if minValue is
+        /// above maxValue.
         /// </summary>
         public virtual int Next(int minValue, int maxValue) {
             if (minValue > maxValue) {
@@ -147,7 +148,7 @@ namespace RamenSea.Foundation.General {
         }
 
         /// <summary>
-        /// Returns a number from 0 to below maxValue, or 0 if maxValue is 0.
+        /// Returns a number from 0 to below maxValue, or 0 if maxValue is 0. Throws if maxValue is below 0.
         /// </summary>
         public virtual int Next(int maxValue) {
             if (maxValue < 0) {
