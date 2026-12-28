@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
+using RamenSea.Foundation.General;
 using RamenSea.Foundation3D.Components;
 using RamenSea.Foundation3D.Components.Audio;
 using UnityEngine;
@@ -37,6 +38,33 @@ namespace RamenSea.Foundation3DTests.Components {
         [Test]
         public void AMissingFieldKeepsItsDefault() {
             Assert.AreEqual(DefaultHolder.Default, (Guid) JsonUtility.FromJson<DefaultHolder>("{}").id);
+        }
+        [Test]
+        public void ComparesAUuidWithNull() {
+            SerializableUuid none = null;
+            var id = new SerializableUuid(DefaultHolder.Default);
+            Assert.IsTrue(none == null);
+            Assert.IsFalse(none != null);
+            Assert.IsFalse(id == null);
+            Assert.IsFalse(null == id);
+            Assert.IsTrue(id != null);
+            Assert.IsTrue(null != id);
+            Assert.IsTrue(id == new SerializableUuid(DefaultHolder.Default));
+            Assert.IsTrue(id != SerializableUuid.Empty);
+        }
+        [TestCase(true)]
+        [TestCase(false)]
+        public void VariationAudioSourceUsesTheRangeOfEachValue(bool isPredictable) {
+            var gameObject = new GameObject("Audio");
+            var variation = gameObject.AddComponent<VariationAudioSource>();
+            variation.audioSource = gameObject.AddComponent<AudioSource>();
+            variation.minPitch = variation.maxPitch = 0.5f;
+            variation.minVolume = variation.maxVolume = 0.25f;
+            variation.predictableRandom = isPredictable ? new PredictableRandom(1) : null;
+            variation.Play();
+            Object.Destroy(gameObject);
+            Assert.AreEqual(0.5f, variation.audioSource.pitch);
+            Assert.AreEqual(0.25f, variation.audioSource.volume);
         }
         [UnityTest]
         public IEnumerator VariationAudioSourceFindsItsAudioSource() {

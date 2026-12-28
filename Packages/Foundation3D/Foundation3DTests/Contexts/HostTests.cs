@@ -57,10 +57,11 @@ namespace RamenSea.Foundation3DTests.Contexts {
             protected override AppContext Create() => last = new AppContext(this.AddService<AppComponent>());
         }
         public class BadAppHost: BaseAppHost<AppContext> {
+            public static AppContext last;
             public static void Boot() => Boot<BadAppHost>();
             protected override AppContext Create() {
                 this.AddService<BadView>();
-                return new AppContext();
+                return last = new AppContext();
             }
         }
         public class SceneHost: BaseSceneHost<SceneContext, AppContext> {
@@ -176,7 +177,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.AreEqual(0, app.counter.disposes);
         }
         [UnityTest]
-        public IEnumerator AppHostDisposesSceneContextFirst() {
+        public IEnumerator AppHostDisposesTheSceneContext() {
             AppHost.Boot();
             var app = AppHost.last;
             var scene = this.CreateScene(out _).context;
@@ -195,6 +196,23 @@ namespace RamenSea.Foundation3DTests.Contexts {
             AppHost.Boot();
             Assert.AreEqual(1, Object.FindObjectsByType<AppHost>().Length);
             yield return null;
+        }
+        [UnityTest]
+        public IEnumerator ASecondAppHostThrowsAndTheFirstKeepsRunning() {
+            AppHost.Boot();
+            var app = AppHost.last;
+            LogAssert.Expect(LogType.Exception, new Regex("AppContext is already running"));
+            Object.Destroy(new GameObject("Second").AddComponent<AppHost>().gameObject);
+            yield return null;
+
+            Assert.AreSame(app, AppHost.last);
+            Assert.AreEqual(0, app.counter.disposes);
+            var ticks = app.counter.ticks;
+            yield return null;
+            yield return null;
+            Assert.Greater(app.counter.ticks, ticks);
+            AppHost.Boot();
+            Assert.AreSame(app, AppHost.last);
         }
         [UnityTest]
         public IEnumerator AppHostInjectsComponentServicesBeforeAwake() {
@@ -221,6 +239,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
             this.CreateScene(out _);
             Object.Destroy(Object.FindAnyObjectByType<BadAppHost>().gameObject);
             yield return null;
+            Assert.AreEqual(1, BadAppHost.last.counter.disposes);
         }
         [UnityTest]
         public IEnumerator AppServicesSpanScenes() {
@@ -292,6 +311,25 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.AreEqual(position, root.transform.position);
             Assert.AreEqual(this.sceneRoot.scene, root.gameObject.scene);
             Object.Destroy(root.gameObject);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator SpawnWithAPoseIgnoresTheTransformOfTheOwner() {
+            AppHost.Boot();
+            var spawner = this.CreateScene(out _).context.spawner;
+            var owner = this.sceneRoot.transform;
+            owner.SetPositionAndRotation(new Vector3(5, 6, 7), Quaternion.Euler(10, 20, 30));
+            owner.localScale = new Vector3(2, 3, 4);
+            var position = new Vector3(1, 2, 3);
+            var rotation = Quaternion.Euler(40, 50, 60);
+            var scale = new Vector3(1, 2, 0.5f);
+            this.prefab.transform.localScale = scale;
+
+            var spawned = spawner.Spawn(this.prefab, position, rotation).transform;
+            Object.Destroy(spawned.gameObject);
+            Assert.AreEqual(0, Vector3.Distance(position, spawned.position), 0.001f);
+            Assert.AreEqual(0, Quaternion.Angle(rotation, spawned.rotation), 0.1f);
+            Assert.AreEqual(0, Vector3.Distance(scale, spawned.lossyScale), 0.001f);
             yield return null;
         }
         [UnityTest]
