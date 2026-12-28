@@ -10,5 +10,5 @@ They come from AgentFoundation. Nobody tested them in a Unity Editor.
 - **Do not read `renderer.material` without an owner.** It makes a copy that your code must destroy. Use `sharedMaterial` to read.
 - **Check for a full buffer after a `NonAlloc` physics call.** It drops hits with no error, and the hits have no order.
 - **Do not use `Lerp(current, target, speed * Time.deltaTime)`.** The result depends on the frame rate. Use `SmoothDamp`, `MoveTowards` or `1 - exp(-speed * dt)`.
-- **Do not depend on the order of `Awake` or `Update` between components.** Let one service call the others.
+- **Do not depend on the order of `Awake` or `Update` between components.** Let one service call the others. The exception is an order that the code declares, as `ContextExecutionOrder` does for the hosts.
 - **Do not allocate memory in each frame.** Change UI text only when its value changes, and do not use LINQ in `Update`.
