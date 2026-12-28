@@ -23,26 +23,26 @@ namespace RamenSea.Foundation.Pools {
         /// <summary>
         /// </summary>
         public int Length => this.builder.Length; //break convention here to match StringBuilder's api
-        public StringBuilder Append(string value) => this.builder.Append(value);
-        public StringBuilder Append(object value) => this.builder.Append(value);
+        public StringBuilder Append(string? value) => this.builder.Append(value);
+        public StringBuilder Append(object? value) => this.builder.Append(value);
         public StringBuilder Append(char value) => this.builder.Append(value);
         public StringBuilder Append(int value) => this.builder.Append(value);
-        public StringBuilder Append(char[] value) => this.builder.Append(value);
+        public StringBuilder Append(char[]? value) => this.builder.Append(value);
 
-        public StringBuilder Insert(int index, string value) => this.builder.Insert(index, value);
-        public StringBuilder Insert(int index, object value) => this.builder.Insert(index, value);
+        public StringBuilder Insert(int index, string? value) => this.builder.Insert(index, value);
+        public StringBuilder Insert(int index, object? value) => this.builder.Insert(index, value);
         public StringBuilder Insert(int index, char value) => this.builder.Insert(index, value);
         public StringBuilder Insert(int index, int value) => this.builder.Insert(index, value);
-        public StringBuilder Insert(int index, char[] value) => this.builder.Insert(index, value);
+        public StringBuilder Insert(int index, char[]? value) => this.builder.Insert(index, value);
         
         public override string ToString() => this.builder.ToString();
         public override int GetHashCode() => this.builder.GetHashCode();
 
-        public static StringBuilderScope operator +(StringBuilderScope scope, string str) { 
+        public static StringBuilderScope operator +(StringBuilderScope scope, string? str) { 
             scope.Append(str);
             return scope;
         }
-        public static StringBuilderScope operator +(StringBuilderScope scope, object obj) { 
+        public static StringBuilderScope operator +(StringBuilderScope scope, object? obj) { 
             scope.Append(obj);
             return scope;
         }
