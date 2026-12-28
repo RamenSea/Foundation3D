@@ -40,6 +40,15 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 0.5f, cube.position.y, 0.01f);
         }
         [Test]
+        public void PutsACharacterControllerOnTheGround() {
+            var character = new GameObject("Character").transform;
+            character.SetParent(this.root.transform);
+            character.position = new Vector3(0, GROUND + 3f, 0);
+            character.gameObject.AddComponent<CharacterController>().height = 2f;
+            Snap(character);
+            Assert.AreEqual(GROUND + 1f, character.position.y, 0.01f);
+        }
+        [Test]
         public void PivotCanBeAboveTheCollider() {
             var parent = new GameObject("Parent").transform;
             parent.SetParent(this.root.transform);
