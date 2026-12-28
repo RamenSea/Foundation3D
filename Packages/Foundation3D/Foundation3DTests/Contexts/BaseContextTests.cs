@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using RamenSea.Foundation.Contexts;
@@ -443,6 +444,38 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 child.Dispose();
             });
             root.Dispose();
+        }
+        [Test, Timeout(30000)]
+        public void ChildFindsAGroupWhileItsParentReleasesOthers() {
+            for (var round = 0; round < 100; round++) {
+                var root = new ActionContext();
+                var groups = new List<ActionContext>();
+                for (var i = 0; i < 100; i++) {
+                    groups.Add(new ActionContext(root));
+                    root.OwnLate(groups[i]);
+                }
+                root.OwnLate(new GroupContext(root, new List<string>()));
+                var child = new ActionContext(root);
+                using var isInjecting = new ManualResetEventSlim();
+                var isReleased = 0;
+                Parallel.Invoke(() => {
+                    try {
+                        while (Volatile.Read(ref isReleased) == 0) {
+                            child.Inject(new Target<GroupContext>());
+                            isInjecting.Set();
+                        }
+                    } finally {
+                        isInjecting.Set();
+                    }
+                }, () => {
+                    isInjecting.Wait();
+                    foreach (var group in groups) {
+                        group.Dispose();
+                    }
+                    Volatile.Write(ref isReleased, 1);
+                });
+                root.Dispose();
+            }
         }
     }
 }

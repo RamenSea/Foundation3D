@@ -10,7 +10,8 @@ namespace RamenSea.Foundation.Contexts {
     /// </summary>
     public abstract class BaseContext: ITickable, IFixedTickable, ILateTickable, IDisposable {
         private readonly BaseContext? parent;
-        private readonly List<object> owned = new();
+        // A child on a different thread reads this list, so no item moves in it.
+        private volatile List<object> owned = new();
         private readonly List<BaseContext> children = new();
         private BaseContext? owner;
         private int runningTicks;
@@ -74,8 +75,9 @@ namespace RamenSea.Foundation.Contexts {
         }
         private BaseContext? FindInGroups(Type contextType, IInjectable target) {
             BaseContext? found = null;
-            for (var i = 0; i < this.owned.Count; i++) {
-                if (this.owned[i] is not BaseContext { isDisposed: false } group) {
+            var owned = this.owned;
+            for (var i = 0; i < owned.Count; i++) {
+                if (owned[i] is not BaseContext { isDisposed: false } group) {
                     continue;
                 }
                 var match = contextType.IsInstanceOfType(group) ? group : group.FindInGroups(contextType, target);
@@ -123,10 +125,11 @@ namespace RamenSea.Foundation.Contexts {
             }
         }
         private void ReleaseDisposedGroups() {
-            if (this.runningTicks == 0 && !this.isDisposed) {
-                this.owned.RemoveAll(static service => service is BaseContext { isDisposed: true });
+            if (this.runningTicks == 0 && !this.isDisposed && this.owned.Exists(IsDisposedGroup)) {
+                this.owned = this.owned.FindAll(static service => !IsDisposedGroup(service));
             }
         }
+        private static bool IsDisposedGroup(object service) => service is BaseContext { isDisposed: true };
 
         /// <summary>
         /// Disposes the child contexts that it does not own, then the owned services and groups, in reverse order.
