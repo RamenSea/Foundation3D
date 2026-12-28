@@ -8,7 +8,8 @@ and prints the steps that are left. From the command line, with the project clos
 
     <path to Unity> -batchmode -quit -logFile - -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
 
-`-logFile -` writes the log with these steps to the terminal.
+On macOS and Linux, `-logFile -` writes the log with these steps to the terminal. On Windows, use `-logFile install.log` and read
+that file.
 
 If the game already has another folder `DotNet`, or you have no Unity, do it by hand:
 
@@ -28,7 +29,8 @@ add each new assembly of shared code to `SharedTests.csproj`.
 
 The tests of shared code need their own folder, because a file that uses `UnityEngine` does not compile here. Give the
 assembly definition of these tests `noEngineReferences: true`, so that Unity also shows the error.
-If only a few files in an old test folder use Unity, leave them out in `SharedTests.csproj` until you move them:
+If a few files in an old test folder use Unity, you cannot set that yet. Until you move them, name them in the `Exclude` of the one
+`Compile` line of that folder in `SharedTests.csproj`. Keep the paths that are already there, with a `;` between them:
 
     <Compile Include="../Assets/Tests/**/*.cs" Exclude="../Assets/Tests/SceneTests.cs" LinkBase="Source" />
 

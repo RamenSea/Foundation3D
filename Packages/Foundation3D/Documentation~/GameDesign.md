@@ -7,7 +7,7 @@ These rules are for an AI agent that writes the design of a game: a mechanic, a 
 - If the open question is how something feels, offer to build a small playable version of each idea, so that the user can compare them in play.
   Do not build a large mechanic or a level before the user accepts its design.
 - Docs/Design has the exact rules and start values, so that an agent can build them. If the game also has pages in Docs/Game, they
-  describe the game as it is now, in ideas and not in values. Update them when a change alters what the player sees or does.
+  describe the game as it is now, in ideas and not in values.
 - Write one short file for each mechanic, in Docs/Design, with these parts:
   - Goal: what the player does, and the feeling that it must give, in two sentences.
   - Rules: a numbered list, with exact conditions, and numbers with units.

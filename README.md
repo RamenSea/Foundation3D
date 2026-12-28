@@ -24,6 +24,8 @@ the command line with the project closed:
 
     <path to Unity> -batchmode -quit -logFile - -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
 
+On Windows, use `-logFile install.log` and read that file.
+
 It prints what it did and the steps that are left, and it is safe to run again. It writes two things in the Unity project folder.
 When the package changes, Unity updates both. Commit them after an update.
 

@@ -53,6 +53,7 @@ Check before you finish
 Game design
 - Before you design a mechanic, a level or balance numbers, or write a design file, read `Documentation~/GameDesign.md`.
   It is in the same folder as the README.md above. Open the path directly.
+- If the game has pages in Docs/Game, update them when your change alters what the player sees or does.
 
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
@@ -72,16 +73,20 @@ Work in code
 - If a mode of a character stops other actions, such as riding or being carried, keep in one place what it stops and what it restores.
 - If several actions share a key, choose the action in one plain C# function that has their order, and test it.
 - A number in text, also in $"...", follows the region of the PC, such as 1,5 for 1.5. In a save, a message or a file, write and
-  read it with CultureInfo.InvariantCulture, or write it with FormattableString.Invariant($"..."). On the screen, use the culture of
-  the language that the game shows, not of the PC. In a game that is only in English, use InvariantCulture there too.
+  read it with CultureInfo.InvariantCulture, or write it with FormattableString.Invariant($"..."). For the screen, set
+  CultureInfo.CurrentCulture and DefaultThreadCurrentCulture in Create of the app host, and again when the language changes, to the
+  culture of the language that the game shows. In a game that is only in English, use InvariantCulture. Do not set them in an async
+  method, because its caller does not keep the change.
 - For a plain C# object that can be null in normal use, write ?. and ?? instead of an if. Do not use ?., ?? or ??= on a Unity
   object, also behind an interface or a generic T: they miss a destroyed one. Compare it with == null as its Unity type.
-- Read a button press in Update. FixedUpdate can miss it or see it two times. If FixedUpdate needs the press, store it in Update, and
-  clear it when FixedUpdate uses it. Only if the update mode of the Input System is FixedUpdate, read it there.
+- Read a button press in Update. FixedUpdate can miss it or see it two times. If FixedUpdate needs the press, set a field
+  to true in Update. Only FixedUpdate sets it to false. Only if the update mode of the Input System is FixedUpdate, read it there.
 - Move a Rigidbody in FixedUpdate: a dynamic one with forces or its velocity, a kinematic one with MovePosition. A write to
-  transform.position looks right, but breaks its collisions.
-- A NonAlloc physics call, such as Physics.RaycastNonAlloc, drops hits with no error when its array is full, and the hits have no
-  order. If the count is the length of the array, use a larger array and call again.
+  transform.position looks right, but breaks its collisions. To teleport one, such as at a respawn, set Rigidbody.position.
+  Set transform.position only for the start position of a new or pooled object.
+- For all hits of a physics query, use RaycastAll, SphereCastAll or OverlapSphere, or in 2D the overload with a List. In 3D, the hits
+  have no order. Use a NonAlloc call only in code that runs each frame. It drops hits with no error when its array is full: if the
+  count is the length of the array, use a larger array and call again.
 - Keep a MonoBehaviour thin: it reads input, shows state, reports Unity events such as collisions, and calls services.
 - Use [SerializeField] private only for assets, design values, parts of the same prefab, and links between scene objects
   that a designer sets, such as a switch and its door.
@@ -89,7 +94,8 @@ Work in code
 - In an Editor script, set serialized fields with SerializedObject and ApplyModifiedProperties, then save the scene or the assets.
   A direct write to a prefab instance in a scene can be lost with no error.
 - If the user must do steps in the Editor for your change, one menu command runs all of them in order, and it is safe to run
-  again. A step must not overwrite a value that the user can tune, unless the user asked for the new value.
+  again. A step must not overwrite a value that the user can tune. If the user asked for a new value, set it only if the old
+  value is still there.
 - Move or rename a file together with its .meta file. If you write a .meta file with only a guid for a new image, Unity can
   import the image as a cube. Set textureType and textureShape in OnPreprocessTexture of an AssetPostprocessor, only for an
   assetPath in the folder of these images.
@@ -152,8 +158,8 @@ Tests
 - Name a test after the behavior that it protects. For a bug, add one test that fails without the fix.
 - To run the tests of shared code without Unity, use the project in the folder that has `SharedTests.csproj`, normally `DotNet`.
   If no folder has it, make it as `Documentation~/TestsWithoutUnity/README.md` of the package says. The project also fails for a
-  new banned call, such as new Random() without a seed. It needs the .NET 10 SDK. An older `dotnet` fails. Unity 7 has the right one:
-  the same README has its path.
+  new banned call, such as new Random() without a seed. It needs the .NET 10 SDK. If `dotnet` does not find it, do not
+  change `global.json`: the same README tells where to get it.
 - In PlayMode tests, use the assembly Foundation3DTesting: SimulatedInput, FixedFrameTime, PlaySteps and PlayScenes.
   "Tests in Play mode" in the README.md of the package has an example.
 
@@ -168,7 +174,7 @@ Pull requests and review
 - As the author, if the same kind of fault can easily come back, prefer a fix that makes it impossible, such as a type,
   or add a small check. If that is a large change, propose it to the user.
 - Review the whole project only when the user asks for it. Look for copied rules, unused code and classes with several jobs.
-  The changes keep the behavior, the saved data and the tuned values.
+  If you also fix what you find, keep the behavior, the saved data and the tuned values.
 
 Prefabs
 - Make a prefab for each object that code creates or that is in more than one place. Give it one main component on the root.
