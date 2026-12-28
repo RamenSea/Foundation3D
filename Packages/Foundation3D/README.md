@@ -318,6 +318,17 @@ public class LevelHost: BaseSceneHost<LevelContext, GameContext> {
 - Do not call `Begin` from a button, because the old level still runs in that frame.
 - To leave the match, load the menu. Its host calls `app.matches.End()` in `Create`.
 
+### Saved values
+
+`KeyStoreService` saves small values in PlayerPrefs. It is Unity code. If shared code must save, declare an interface in the
+shared code, implement it in Unity code with a `KeyStoreService`, and pass it to the constructor of the context, as `IMusicPlayer`.
+
+- The type of the value selects the storage. Use `Set(key, 5L)` for `GetLong`, and `Set(key, 1f)` for `GetFloat`.
+- To save an object, first set `jsonSerializer = new UnityJsonSerializer()`. Give the object public fields, because `JsonUtility`
+  does not write properties, and also loses a field of a type that it does not support, such as `Dictionary` or `DateTime`.
+- Put a list, an array or an enum in a class with a public field. `Set` throws for one alone.
+- `DeleteAll` deletes all PlayerPrefs of the game, not only the keys with `keyPrefix`.
+
 ## 4. Run the contexts in a server
 
 Add the Foundation3D repository as a git submodule and reference `DotNet/Foundation/Foundation.csproj`. Keep the full

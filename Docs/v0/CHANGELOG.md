@@ -3,6 +3,14 @@ Unreleased
 - Breaking: `context` of `BaseSceneHost` is public to read, so a test needs no reflection. A test that finds it with
   reflection and only `BindingFlags.NonPublic` gets null. Use `host.context` there
 - Breaking: `Own` throws for a context that has a different parent
+- Breaking: key store: with `UnityJsonSerializer`, `Set` throws for an object if `JsonUtility` can write none of its fields, such as
+  a class with only properties. It stored `{}` over the old value before
+- Breaking: key store: `GetDeserializedObject` throws for a type that `jsonSerializer` does not support, such as `List<int>`.
+  It always returned the default value before
+- Key store: `GetLong`, `GetDouble` and `GetUuid` log an error for a key that exists with a different type, such as an `int` read
+  with `GetLong`. The errors name the key and the type
+- Key store: `IKeyStoreService` and `IKeyStoreJsonSerializer` have nullable annotations. A class that implements them can get
+  nullable warnings
 - Contexts: a child context that its parent owns, `Own(new PipesContext(this))`, is a group. The parent injects it with
   `IInject<PipesContext>`, and disposes it in the order of the owned services, not before all of them
 - `BaseSceneHost<TContext>` runs a scene that needs no app context
