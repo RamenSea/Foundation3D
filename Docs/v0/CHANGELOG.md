@@ -53,6 +53,27 @@ Unreleased
   and unused `.meta` files
 - The package and the agent guide assume C# 14 and .NET 10, as Unity 7 has. The package can stop compiling on a platform where
   Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
+- Breaking: recycler components: `Recycle` throws for an object of a different recycler. It went into the wrong pool
+  before, or `AddressableRecyclerBehavior` logged a warning and deactivated it
+- Breaking: `AddressableRecyclerBehavior`: `Recycle` also throws for an object with no recycler, such as one placed by hand.
+  It logged a warning and deactivated the object before
+- Breaking: `RecyclerBehavior` and `KeyedRecyclerBehavior`: `Get` throws after the recycler is destroyed. It made an object
+  that nobody owned
+- Breaking: `PrefabRecycler.prefab` is read-only. For a different prefab, make a new recycler
+- Breaking: `Preload<T>` of `AddressableRecyclerBehavior` does not check that the prefab has a `T`. `Get<T>` does. A wrong
+  type in one call no longer breaks the other calls with the same key
+- Recyclers: `Recycle` does nothing while the recycler changes the state of the same object: in `OnGet`, `OnDisable`,
+  the `OnRecycle` hook and the `OnEnable` of a reused object. `Get` also returns a new object that went into its pool in
+  its `Awake` or `OnEnable` as active and in use. Before, two callers could get one object, or the call repeated without
+  end
+- Recyclers: `Recycle` ignores an object that `Clear` destroyed in the same frame. The next `Get` returned it before
+- Recyclers: an object that clears its pool in `OnDisable` or the `OnRecycle` hook is destroyed too
+- `RecyclerBehavior` and `KeyedRecyclerBehavior`: an object with no recycler belongs to the first one that gets it with
+  `Recycle`. Two recyclers could give it out before
+- Keyed recyclers: `Recycle` ignores an object that is already in the pool of a different key. Two callers could get it before
+- Addressable recycler: a canceled `Get` throws at once, not when the load ends, and always on the main thread
+- `Fetch Prefabs` of `KeyedRecyclerBehavior` keeps the list and logs an error if it finds nothing
+- The recycler components have a common base class, `RecyclerComponent`
 - Install Agent Guide keeps the encoding of `AGENTS.md`, also UTF-16 and a UTF-8 byte order mark. If it can not, it
   changes nothing and shows an error
 - Snap To Ground uses the lowest point of the object. A rotated object or a table that is one mesh sank into the ground

@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using RamenSea.Foundation.Contexts;
+using RamenSea.Foundation3D.Extensions;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -47,7 +48,7 @@ namespace RamenSea.Foundation3D.Services.Context {
             try {
                 this.context.InjectGameObject(instance.gameObject);
             } catch {
-                Object.Destroy(instance.gameObject);
+                instance.gameObject.Destroy();
                 throw;
             }
             return instance;
