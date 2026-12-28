@@ -28,6 +28,8 @@ Unreleased
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects
+- The package can use C# 14, the version of Unity 7 on platforms that use .NET 10. It can stop compiling on a platform where
+  Unity has C# 9, such as Universal Windows Platform or Embedded Linux
 
 V 0.7.1
 

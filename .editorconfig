@@ -36,7 +36,7 @@ csharp_preserve_single_line_statements = false
 dotnet_diagnostic.IDE0055.severity = suggestion
 
 # Usings and namespaces.
-# Block-scoped, because a file-scoped namespace needs C# 10, and Unity still compiles with C# 9 on .NET Standard 2.1.
+# Block-scoped, as in all files here. A change to file-scoped would touch every file.
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:suggestion
@@ -70,13 +70,6 @@ csharp_style_expression_bodied_methods = false:silent
 csharp_style_expression_bodied_constructors = false:silent
 csharp_style_expression_bodied_operators = false:silent
 csharp_style_expression_bodied_local_functions = false:silent
-
-# Off: these suggest syntax that is newer than C# 9. The package must also compile on .NET Standard 2.1, where Unity has C# 9.
-csharp_style_prefer_primary_constructors = false
-dotnet_style_prefer_collection_expression = never
-csharp_style_prefer_utf8_string_literals = false
-csharp_prefer_system_threading_lock = false
-csharp_style_prefer_extended_property_pattern = false
 
 # Off: ?., ?? and "is null" do not see that Unity destroyed an object. Only == null does.
 dotnet_style_coalesce_expression = false
