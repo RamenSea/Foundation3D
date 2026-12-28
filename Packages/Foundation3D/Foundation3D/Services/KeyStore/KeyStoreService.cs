@@ -60,7 +60,7 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
             }
             if (this.jsonSerializer.CanSerialize(typeof(T)) == false) {
                 throw new BaseFoundationException($"Can not read {key} as {typeof(T)}, because jsonSerializer does " +
-                    "not support it. Use a getter such as GetInt, or a class with a public field of that type.");
+                    "not support it. Use a getter such as GetInt, or put a list, an array or an enum in a class.");
             }
 
             var jsonString = this.GetStoredText(key);
