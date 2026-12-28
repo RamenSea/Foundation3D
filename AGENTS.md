@@ -5,10 +5,10 @@ These rules are for work on this repository. The guide for games that use the pa
 
 ## Commands
 
-- All checks that work without Unity: `./DotNet/check.sh`. It builds with the lint and type rules and runs the tests.
-  It uses the .NET 10 SDK, or the one inside an installed Unity 7.
-- It does not compile the code that uses Unity. For a change to that code, run the Edit mode and Play mode tests in Unity too.
-  If you can not, say in the pull request that they did not run.
+- All checks for the code that needs no Unity: `./DotNet/check.sh`. It builds with the lint and type rules and runs the tests.
+  It uses the .NET 10 SDK, or on macOS the one inside an installed Unity 7.
+- It does not compile the code that uses Unity, or the test project in `Documentation~/`. For a change to code that uses Unity, run
+  the Edit mode and Play mode tests in Unity too. If you can not, say in the pull request that they did not run.
 
 ## Layout
 
@@ -44,8 +44,8 @@ All in `Packages/Foundation3D`, except the last line:
 
 - Before you write code, read two or three places that do a similar task. Use the same names, helpers and error handling.
   Do not copy a workaround.
-- The old files do not have the format and the names of `.editorconfig` yet. In an old file, keep the style of the file, because a
-  mixed file is hard to review. Use `.editorconfig` in a new file.
+- If a file does not have the format and the names of `.editorconfig`, keep the style of the file, because a mixed file is hard to
+  review. Use `.editorconfig` in a new file.
 - Check data at the border and trust the types inside. Do not hide missing data with a default value, because the error then appears
   far from its cause.
 - Do not add an option, a wrapper or a path for old versions that nobody asked for.
@@ -60,9 +60,11 @@ C#
 - A broad `catch` also catches a cancellation. Let `OperationCanceledException` pass.
 
 Unity
-- Compare a Unity object with `== null`, also behind an interface or a generic type. `?.`, `??` and `is null` do not see a destroyed
-  object. Use `?.` and `??` for plain C# objects.
-- When you rename a serialized field, add `[FormerlySerializedAs]`, because games lose the saved value otherwise.
+- Compare a Unity object with `== null` as its Unity type. `?.`, `??` and `is null` do not see a destroyed object. Behind an
+  interface, `object` or a `T` with no Unity constraint, `== null` does not see it either: use
+  `x == null || x is UnityEngine.Object o && o == null`. Use `?.` and `??` for plain C# objects.
+- When you rename a serialized field, add `[FormerlySerializedAs]`, because games lose the saved value otherwise. `Foundation` can
+  not use it, so do not rename a serialized field there, such as those of `PredictableRandom.State`.
 - Move or rename a file together with its `.meta` file, because games lose their references otherwise.
 
 ## Tests
@@ -99,9 +101,12 @@ Unity
 
 - When a person corrects a mistake that can occur again, add a type, a lint rule or a test that finds it, because a check is more
   reliable than a sentence. If that is not small, propose it separately.
-- Lint rules are errors in `DotNet/.globalconfig`. The end of `.editorconfig` lists the old problems, for each file. When you correct
-  one, delete its line. Do not add a line. Do not put a rule with the level error in `.editorconfig`, because it can stop the compile
-  in Unity.
+- Lint rules are errors in `DotNet/.globalconfig`, and compiler warnings are errors in `DotNet/Directory.Build.props`. Do not put a
+  rule with the level error in `.editorconfig`, because it can stop the compile in Unity.
+- After a change to a rule or a banned call, make the error on purpose and see that `check.sh` fails, because a wrong name gives no
+  message.
+- If `.editorconfig` turns a rule off for one file, this hides an old problem, and also each new problem of that rule in that file.
+  When you correct the file, delete the line. Do not add a line.
 
 ## Definition of done
 
@@ -156,8 +161,8 @@ Human-approved merge: run a deep review until it passes. Then merge after a pers
 
 When the work on a pull request is done:
 
-1. Run each pass of the [`review-deep` skill](https://github.com/RamenSea/AgentFoundation/blob/main/skills/review-deep/SKILL.md) of AgentFoundation with a separate agent
-   that did not write the change, and post the report on the pull request. The skill is not in this repository, so read it from there.
+1. Run each pass of `review-deep` with a separate agent that did not write the change, and post the report on the pull request.
+   The skill is not in this repository: read `skills/review-deep/SKILL.md` of AgentFoundation at the commit in `## AgentFoundation`.
 2. Fix the issues. Repeat only the passes that are INCOMPLETE or had a fixed issue of the "review again" level or higher. If a commit does more than fix issues or merge the main branch without a conflict, repeat all passes.
 3. The review passes when no pass must run again and no issue of the "fix" level or higher is open. If it does not pass within the set rounds, stop, add the label `needs-person` and report what is still open.
 4. The pull request is ready when the review passes, the "Definition of done" is met, the proof shows the requested behavior, all checks pass on the last commit, and no request from a person is open.
@@ -172,5 +177,5 @@ When the work on a pull request is done:
 
 ## AgentFoundation
 
-This project uses version 1 of [AgentFoundation](https://github.com/RamenSea/AgentFoundation), commit `deef600322e1571dd35ea2d4cbc510d17de9b771`. When a person asks for an update,
+This project uses version 1 of [AgentFoundation](https://github.com/RamenSea/AgentFoundation), commit `5dde0df73bfc79feccba6375563100066fbbb33f`. When a person asks for an update,
 follow `UPDATING.md` in that repository.

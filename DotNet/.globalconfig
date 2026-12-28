@@ -9,7 +9,7 @@ dotnet_diagnostic.VSTHRD200.severity = none      # Async suffix (NuGet), a namin
 dotnet_diagnostic.CA2016.severity = error        # forward the CancellationToken
 dotnet_diagnostic.CA2012.severity = error        # ValueTask used more than one time
 dotnet_diagnostic.CA2025.severity = error        # disposable used by a task that is not awaited
-dotnet_diagnostic.CA2007.severity = none         # ConfigureAwait: a library only
+dotnet_diagnostic.CA2007.severity = none         # ConfigureAwait
 # Errors and ownership
 dotnet_diagnostic.CA1031.severity = error        # broad catch
 dotnet_diagnostic.CA2200.severity = error        # throw e;

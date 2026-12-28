@@ -173,8 +173,7 @@ csharp_style_throw_expression = true:suggestion
 dotnet_diagnostic.IDE0041.severity = suggestion
 dotnet_diagnostic.IDE0074.severity = suggestion
 
-# Old problems. The rules are in DotNet/.globalconfig, and each one is off here only in the files that broke it before.
-# When you correct a file, delete its lines. Do not add a line.
+# Old problems. See "Other rules" in AGENTS.md.
 [Packages/Foundation3D/Foundation/Contexts/BaseContext.cs]
 dotnet_diagnostic.CA1031.severity = none
 dotnet_diagnostic.CS8600.severity = none
