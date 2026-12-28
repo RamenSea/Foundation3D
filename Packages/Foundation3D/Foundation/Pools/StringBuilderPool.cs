@@ -5,6 +5,9 @@ using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace RamenSea.Foundation.Pools {
+    /// <summary>
+    /// A builder from a pool, with some members of StringBuilder. Dispose gives it back.
+    /// </summary>
     public readonly struct StringBuilderScope: IDisposable {
         public readonly StringBuilder builder;
         private readonly StringBuilderPool? pool;
@@ -17,12 +20,7 @@ namespace RamenSea.Foundation.Pools {
             this.leaseVersion = this.lease?.Value ?? 0;
         }
 
-        /**
-         * Attempt to mimic String Builder so you can drop it in
-         */
-        /// <summary>
-        /// </summary>
-        public int Length => this.builder.Length; //break convention here to match StringBuilder's api
+        public int Length => this.builder.Length;
         public StringBuilder Append(string? value) => this.builder.Append(value);
         public StringBuilder Append(object? value) => this.builder.Append(value);
         public StringBuilder Append(char value) => this.builder.Append(value);
@@ -62,17 +60,13 @@ namespace RamenSea.Foundation.Pools {
             return false;
         }
     }
-    /// <summary>
-    /// A string builder pool
-    /// </summary>
     /// <example>
     /// using var sb = StringBuilderPool.Get();
     /// sb.Append("Some string");
     /// string s = sb.ToString();
     /// </example>
     public class StringBuilderPool {
-        // In chars. Clear keeps the capacity, so a larger builder in the pool would hold its memory forever.
-        private const int MAX_POOLED_CAPACITY = 1024 * 1024;
+        private const int MAX_POOLED_CHARS = 1024 * 1024;
         private readonly Stack<StringBuilder> pool = new();
         private readonly Stack<StrongBox<int>> leases = new();
         public StringBuilderScope LocalGet() => new StringBuilderScope(this.LocalGetRaw(), this);
@@ -85,7 +79,7 @@ namespace RamenSea.Foundation.Pools {
             return new StringBuilder();
         }
         public void Recycle(StringBuilder b) {
-            if (b.Capacity > MAX_POOLED_CAPACITY) {
+            if (b.Capacity > MAX_POOLED_CHARS) {
                 return;
             }
             b.Clear();
@@ -117,19 +111,8 @@ namespace RamenSea.Foundation.Pools {
             }
         }
         
-        /**
-         * The global pool
-         */
         private static readonly StringBuilderPool GlobalPool = new StringBuilderPool();
 
-        /// <summary>
-        /// </summary>
-        /// <example>
-        /// using var sb = StringBuilderPool.Get();
-        /// sb.Append("Some string");
-        /// string s = sb.ToString();
-        /// </example>
-        /// <returns></returns>
         public static StringBuilderScope Get() => GlobalPool.LocalGet();
         public static void GlobalRecycle(StringBuilderScope s) {
             s.Dispose();

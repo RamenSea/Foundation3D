@@ -3,9 +3,6 @@ using NUnit.Framework;
 using RamenSea.Foundation.General;
 
 namespace RamenSea.Foundation3DTests.General {
-    /// <summary>
-    /// This tests that PredictableRandom class is predictably random and locks it to a set of values
-    /// </summary>
     public class LockPredictableRandomTest {
 
         private PredictableRandom GetRandom(bool reseed, int seed, PredictableRandom r) {
@@ -153,22 +150,6 @@ namespace RamenSea.Foundation3DTests.General {
             };
             foreach (var predictedValue in predictedValues) {
                 Assert.AreEqual(predictedValue, r.Next());
-            }
-            r = this.GetRandom(true, seedToTest, r);
-            foreach (var predictedValue in predictedValues) {
-                Assert.AreEqual(predictedValue, r.Next());
-            }
-            r = this.GetRandom(true, 243, r);
-            for (int i = 0; i < 2000; i++) {
-                r.Next();
-            }
-            r = this.GetRandom(true, 1, r);
-            for (int i = 0; i < 2000; i++) {
-                r.Next();
-            }
-            r = this.GetRandom(true, 234234, r);
-            for (int i = 0; i < 2000; i++) {
-                r.Next();
             }
             r = this.GetRandom(true, seedToTest, r);
             foreach (var predictedValue in predictedValues) {

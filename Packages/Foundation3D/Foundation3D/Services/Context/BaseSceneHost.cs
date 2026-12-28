@@ -19,17 +19,14 @@ namespace RamenSea.Foundation3D.Services.Context {
     [DefaultExecutionOrder(ContextExecutionOrder.SCENE_HOST)]
     public abstract class BaseSceneHost<TContext>: BaseSceneHost where TContext: BaseContext {
         /// <summary>
-        /// It is public for tests. A component gets its context with IInject. Null until Awake.
+        /// Null until Awake. A component gets its context with IInject.
         /// </summary>
         public TContext context { get; private set; }
 
         protected abstract TContext Create();
 
         protected virtual void Awake() {
-            // Throws if the scene has two hosts.
-            this.FindInScene<BaseSceneHost>();
-
-            // Collect before Create, because a Spawner injects the objects that Create makes.
+            this.NeedOnlyHostInScene();
             var targets = new List<IInjectable>();
             foreach (var root in this.gameObject.scene.GetRootGameObjects()) {
                 targets.AddRange(root.GetComponentsInChildren<IInjectable>(true));
@@ -39,6 +36,7 @@ namespace RamenSea.Foundation3D.Services.Context {
                 this.context.InjectComponent(target);
             }
         }
+        private void NeedOnlyHostInScene() => this.FindInScene<BaseSceneHost>();
         protected virtual void Update() {
             this.context?.Tick(Time.deltaTime);
         }
@@ -53,7 +51,8 @@ namespace RamenSea.Foundation3D.Services.Context {
         }
 
         /// <summary>
-        /// Finds the one component of a type in this scene, inactive objects included. Use it in Create.
+        /// Finds the one component of a type in this scene, inactive objects included. Throws if there is none or more
+        /// than one. Use it in Create.
         /// </summary>
         protected T FindInScene<T>() where T: Component {
             T found = null;

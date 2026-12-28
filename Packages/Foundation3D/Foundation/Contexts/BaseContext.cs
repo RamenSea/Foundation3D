@@ -37,14 +37,12 @@ namespace RamenSea.Foundation.Contexts {
             this.ThrowIfDisposed();
             var group = service as BaseContext;
             if (group?.parent != null && group.parent != this) {
-                // Its parent would dispose it too early, before the services of this context that can use it.
                 throw new InvalidOperationException($"{this.GetType().Name} can not own {group.GetType().Name}, " +
                     $"because its parent is a {group.parent.GetType().Name}. Give it this context as its parent.");
             }
             this.owned = [..this.owned, service ?? throw new ArgumentNullException(nameof(service))];
             if (group != null) {
                 group.owner = this;
-                // A group is disposed with the owned services, not before them as the other children.
                 lock (this.children) {
                     this.children.Remove(group);
                 }

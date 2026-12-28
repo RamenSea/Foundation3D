@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace RamenSea.Foundation3D.Components {
     /// <summary>
-    /// A serializable UUID field
-    /// Partially taken from Unity's solution in OpenXR and https://github.com/Searous/Unity.SerializableGuid
+    /// A Guid that Unity can serialize. The constructor without arguments makes a random id.
+    /// Based on Unity.SerializableGuid. The license is in Third Party Notices.md.
     /// </summary>
     [Serializable]
     public class SerializableUuid : ISerializationCallbackReceiver, IEquatable<SerializableUuid> {
@@ -13,7 +13,6 @@ namespace RamenSea.Foundation3D.Components {
         [SerializeField] private ulong lowBytes;
         [SerializeField] private ulong highBytes;
 
-        // A new instance each time, because Unity can deserialize into the instance that a field holds.
         public static SerializableUuid Empty => new SerializableUuid(Guid.Empty);
         public SerializableUuid() {
             this.uuid = Guid.NewGuid();

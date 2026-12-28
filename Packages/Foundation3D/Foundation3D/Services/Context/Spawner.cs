@@ -7,7 +7,8 @@ using Object = UnityEngine.Object;
 
 namespace RamenSea.Foundation3D.Services.Context {
     /// <summary>
-    /// Creates prefabs and injects them before their Awake.
+    /// Creates prefabs and injects them before their Awake. It makes each one below an inactive object, where Awake does
+    /// not run, and then moves it to its parent.
     /// </summary>
     public class Spawner {
         private readonly BaseContext context;
@@ -18,7 +19,6 @@ namespace RamenSea.Foundation3D.Services.Context {
         public Spawner(BaseContext context, Transform owner) {
             this.context = context;
 
-            // Awake does not run below an inactive parent, so a prefab can be injected first.
             var go = new GameObject("Spawner");
             go.SetActive(false);
             go.transform.SetParent(owner, false);
@@ -38,7 +38,6 @@ namespace RamenSea.Foundation3D.Services.Context {
         }
 
         private T Create<T>(T prefab) where T: Component {
-            // With a destroyed parent, Instantiate would run Awake before the injection.
             if (this.root == null) {
                 throw new InvalidOperationException(
                     $"Can not spawn {prefab.name}. The owner of the Spawner is destroyed.");

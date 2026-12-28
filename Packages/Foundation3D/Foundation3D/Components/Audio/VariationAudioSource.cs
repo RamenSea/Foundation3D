@@ -7,17 +7,7 @@ using Random = UnityEngine.Random;
 
 namespace RamenSea.Foundation3D.Components.Audio {
     /// <summary>
-    /// Plays audio clips with a random pitch and volume. This is useful for creating variation while reducing the
-    /// number of audio files needed.
-    ///
-    /// There is an option to give it a [PredictableRandom] class if you need to have its variations predictable.
-    ///
-    /// TODO: add a random clip feature
-    /// 
-    /// <example>
-    /// VariationAudioSource vas = /** reference **/;
-    /// vas.Play();
-    /// </example>
+    /// Plays the clip of an AudioSource with a random pitch and volume. Set predictableRandom for repeatable values.
     /// </summary>
     public class VariationAudioSource: MonoBehaviour {
         [SerializeField] public float minPitch = 1.0f;
@@ -28,9 +18,6 @@ namespace RamenSea.Foundation3D.Components.Audio {
 
         [NonSerialized] public PredictableRandom predictableRandom = null;
         
-        /// <summary>
-        /// Plays the clip of the audio source with a random pitch and volume. The Inspector has a button for it in play mode.
-        /// </summary>
         [Button("Test Play", EButtonEnableMode.Playmode)]
         public virtual void Play() {
             this.FindAudioSource();

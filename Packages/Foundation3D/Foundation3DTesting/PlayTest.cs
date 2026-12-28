@@ -7,10 +7,8 @@ namespace RamenSea.Foundation3D.Testing {
     /// </summary>
     public static class PlayTest {
         /// <summary>
-        /// Ends a SimulatedInput and a FixedFrameTime that a test left, and a pause of the game, because Time.timeScale
-        /// stays for the next test. When a check inside PlaySteps fails, Unity does not run the rest of the test, also
-        /// not its using. So call this in the TearDown of each test class that uses PlaySteps, SimulatedInput or
-        /// FixedFrameTime.
+        /// Ends the SimulatedInput, the FixedFrameTime and the pause that a test left. Call it in the TearDown of each
+        /// test class that uses one of them or PlaySteps, because a failed check in PlaySteps skips the using of the test.
         /// </summary>
         public static void Reset() {
 #if FOUNDATION3D_INPUT_SYSTEM
