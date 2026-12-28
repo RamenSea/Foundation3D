@@ -172,3 +172,53 @@ dotnet_style_null_propagation = true:suggestion
 csharp_style_throw_expression = true:suggestion
 dotnet_diagnostic.IDE0041.severity = suggestion
 dotnet_diagnostic.IDE0074.severity = suggestion
+
+# Old problems. The rules are in DotNet/.globalconfig, and each one is off here only in the files that broke it before.
+# When you correct a file, delete its lines. Do not add a line.
+[Packages/Foundation3D/Foundation/Contexts/BaseContext.cs]
+dotnet_diagnostic.CA1031.severity = none
+dotnet_diagnostic.CS8600.severity = none
+dotnet_diagnostic.CS8603.severity = none
+dotnet_diagnostic.CS8625.severity = none
+
+[Packages/Foundation3D/Foundation/Contexts/Injector.cs]
+dotnet_diagnostic.CS8600.severity = none
+dotnet_diagnostic.CS8604.severity = none
+
+[Packages/Foundation3D/Foundation/Extensions/DictionaryExtensions.cs]
+dotnet_diagnostic.CS8603.severity = none
+dotnet_diagnostic.CS8714.severity = none
+
+[Packages/Foundation3D/Foundation/General/TimeUtility.cs]
+dotnet_diagnostic.RS0030.severity = none
+
+[Packages/Foundation3D/Foundation/Pools/StringBuilderPool.cs]
+dotnet_diagnostic.CS8625.severity = none
+dotnet_diagnostic.CS8765.severity = none
+
+[Packages/Foundation3D/Foundation3DEditor/AgentGuide/AgentGuideSection.cs]
+dotnet_diagnostic.CS8604.severity = none
+
+[Packages/Foundation3D/Foundation3DEditor/AgentGuide/SharedCode.cs]
+dotnet_diagnostic.CS8618.severity = none
+
+[Packages/Foundation3D/Foundation3DEditor/AgentGuide/TestProject.cs]
+dotnet_diagnostic.CA1310.severity = none
+dotnet_diagnostic.CS8604.severity = none
+
+[Packages/Foundation3D/Foundation3DEditorTests/AgentGuide/TestProjectTests.cs]
+dotnet_diagnostic.CS8604.severity = none
+dotnet_diagnostic.CS8618.severity = none
+
+[Packages/Foundation3D/Foundation3DTests/Contexts/BaseContextTests.cs]
+dotnet_diagnostic.CA1852.severity = none
+dotnet_diagnostic.CA2201.severity = none
+dotnet_diagnostic.CS8602.severity = none
+dotnet_diagnostic.CS8618.severity = none
+dotnet_diagnostic.CS8625.severity = none
+
+[Packages/Foundation3D/Foundation3DTests/Extensions/RandomExtensionsTests.cs]
+dotnet_diagnostic.CA1852.severity = none
+
+[Packages/Foundation3D/Foundation3DTests/PredictableRandom/LockPredictableRandomTest.cs]
+dotnet_diagnostic.CS8625.severity = none

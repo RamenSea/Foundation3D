@@ -3,6 +3,113 @@
 These rules are for work on this repository. The guide for games that use the package is
 `Packages/Foundation3D/Documentation~/AgentGuide.md`.
 
+## Commands
+
+- All checks that work without Unity: `./DotNet/check.sh`. It builds with the lint and type rules and runs the tests.
+  It uses the .NET 10 SDK, or the one inside an installed Unity 7.
+- It does not compile the code that uses Unity. For a change to that code, run the Edit mode and Play mode tests in Unity too.
+  If you can not, say in the pull request that they did not run.
+
+## Layout
+
+All in `Packages/Foundation3D`, except the last line:
+- `Foundation/`: plain C# with no Unity references, also for servers.
+- `Foundation3D/`: the code that uses Unity.
+- `Foundation3DTesting/`: helpers for the Play mode tests of games. Games use them, so they are public API.
+- `Documentation~/`: guides and a test project that games copy. Rules for this repository do not belong there.
+- `DotNet/`: builds and tests `Foundation`, and the editor code that has no Unity references, without Unity.
+  A new test file for such code can need a line in `Foundation.Tests.csproj`.
+
+## Critical behavior
+
+- An update must not break a game with no warning. A change to the public API that breaks code is a breaking change in the changelog.
+- Saved data and serialized fields of games stay readable, such as those of `KeyStoreService` and `SerializableUuid`.
+- `PredictableRandom` gives the same numbers for the same seed on each platform and in each version.
+- A context disposes its services in reverse order, and disposes the others when one throws.
+- A recycler never gives out a destroyed object, or one that is in use. An addressable recycler releases each asset that it loaded.
+- `Install Agent Guide` does not change the text of a game outside its section, and does not replace files that belong to the game.
+
+## Code structure
+
+- Before you write a helper, a constant or a rule, search the full project for one, because copies of one rule become different.
+  Share it only if the copies must change together.
+- Put code that does not need Unity in `Foundation`, because servers and the tests without Unity can then use it.
+- Split a unit when its parts change for different reasons, not because it is long.
+- Keep rules and calculations apart from input and output. Give them the time, random values and loaded data, so that a test can run
+  them alone.
+- Add an interface only for a second implementation, a stand-in in a test, an outside service that you will probably swap, or a
+  border to the engine, a network or a file system. Other layers only make the code more difficult to follow.
+
+## Code style
+
+- Before you write code, read two or three places that do a similar task. Use the same names, helpers and error handling.
+  Do not copy a workaround.
+- The old files do not have the format and the names of `.editorconfig` yet. In an old file, keep the style of the file, because a
+  mixed file is hard to review. Use `.editorconfig` in a new file.
+- Check data at the border and trust the types inside. Do not hide missing data with a default value, because the error then appears
+  far from its cause.
+- Do not add an option, a wrapper or a path for old versions that nobody asked for.
+
+## Languages and frameworks
+
+C#
+- Use C# 14 and .NET 10, the versions of Unity 7. A test compiles in Unity with NUnit 3.5, so do not use newer asserts.
+- To mark a reference that can be null, add `#nullable enable` to the file, because Unity compiles without it otherwise.
+- `!` checks nothing. Change the type, or throw at the border.
+- Write `-=` in the same change as `+=`, and use a named method, because no analyzer finds a missing `-=`.
+- A broad `catch` also catches a cancellation. Let `OperationCanceledException` pass.
+
+Unity
+- Compare a Unity object with `== null`, also behind an interface or a generic type. `?.`, `??` and `is null` do not see a destroyed
+  object. Use `?.` and `??` for plain C# objects.
+- When you rename a serialized field, add `[FormerlySerializedAs]`, because games lose the saved value otherwise.
+- Move or rename a file together with its `.meta` file, because games lose their references otherwise.
+
+## Tests
+
+- Name the realistic fault that makes a test fail. If you cannot, do not write the test. For example, do not test a constant, a type,
+  the framework or only a call to a mock.
+- For a bug, first write a test that fails for the correct reason. Otherwise you do not know that the test finds the bug.
+- Do not skip or weaken a test to get a green result, because the fault then stays in the product.
+- Replace only the border of the system, such as the clock, because a test of replaced code proves nothing about the real code.
+
+## Comments
+
+- Write few comments: a short summary of what a class or function does, only if its name and types do not say it, or an overview of a
+  complex solution. Do not justify code in a comment, because comments become old.
+- Describe only what the code does now. Never refer to old, changed or removed behavior, because the reader sees only the current code.
+  When your change makes a comment untrue, first make sure that you intended the new behavior. Then correct or delete the comment.
+- Text that a tool needs is permitted. So is a label in a config file for a rule code or a setting whose name does not show what it
+  does, and the short reason on a suppression of a lint rule or a compiler check. Before you suppress one, try to correct the code.
+- A comment that explains strange code, also as part of a summary, is a very rare exception. Assume that your case is not one, because
+  a reason is always easy to find. It is permitted only for a workaround for a fault outside the project, with all that `## Workarounds`
+  requires. Name it in the description of the pull request.
+
+## Workarounds
+
+- A workaround is code that hides a problem in place of a correction where the problem starts. Examples are a delay, a retry, a cast, a
+  broad `catch` or a condition for one case.
+- Do not add one, because the next agent copies it. Find where the problem starts, and correct it there, also when it is more work.
+  Prefer a design in which the problem cannot occur.
+- If your task touches an existing workaround, do not extend it. Find the real problem, and tell the person the better solution.
+- If the cause is outside the project, such as a bug in Unity, keep the workaround in one place. Give it a link to the cause, the
+  condition to remove it and a test.
+
+## Other rules
+
+- When a person corrects a mistake that can occur again, add a type, a lint rule or a test that finds it, because a check is more
+  reliable than a sentence. If that is not small, propose it separately.
+- Lint rules are errors in `DotNet/.globalconfig`. The end of `.editorconfig` lists the old problems, for each file. When you correct
+  one, delete its line. Do not add a line. Do not put a rule with the level error in `.editorconfig`, because it can stop the compile
+  in Unity.
+
+## Definition of done
+
+- `./DotNet/check.sh` passes.
+- For a change to code that uses Unity, the tests in Unity pass, and you used the change in a scene.
+- The changelog has a line for the change.
+- The pull request shows the proof and says what you did not check.
+
 ## Versions
 
 Change the version only for a release, not in each pull request. A release can hold many pull requests.
@@ -38,3 +145,32 @@ After the merge of that pull request:
 - Do not move or delete a tag that is pushed. Games can use it already. Make a new version for a fix.
 - A cloud agent can not push a tag or make a release, because it gets error 403. Push the tag from the user's computer, if the user
   agrees. For the release, give the user the link `https://github.com/RamenSea/Foundation3D/releases/new?tag=<version>`.
+
+## Pull request policy
+
+Human-approved merge: run a deep review until it passes. Then merge after a person approves it. Only a person changes these settings:
+
+- Fix before the merge: **Nit** and higher (Critical, High, Medium, Low, Nit)
+- Review again after a fix: **Low** and higher
+- Review rounds before you ask a person: **5**
+
+When the work on a pull request is done:
+
+1. Run each pass of the [`review-deep` skill](https://github.com/RamenSea/AgentFoundation/blob/main/skills/review-deep/SKILL.md) of AgentFoundation with a separate agent
+   that did not write the change, and post the report on the pull request. The skill is not in this repository, so read it from there.
+2. Fix the issues. Repeat only the passes that are INCOMPLETE or had a fixed issue of the "review again" level or higher. If a commit does more than fix issues or merge the main branch without a conflict, repeat all passes.
+3. The review passes when no pass must run again and no issue of the "fix" level or higher is open. If it does not pass within the set rounds, stop, add the label `needs-person` and report what is still open.
+4. The pull request is ready when the review passes, the "Definition of done" is met, the proof shows the requested behavior, all checks pass on the last commit, and no request from a person is open.
+5. Tell the person that the pull request is ready, and wait for the approval: the label `ready-to-merge` or a message, not an approval on the Git host. An agent never adds this label.
+6. After the approval, merge if the pull request is still ready. If a commit after the approval does more than merge the main branch without a conflict, remove the label and ask for a new approval.
+
+## Ask first
+
+- A release, a tag or a new version number.
+- A change to the public API that breaks games, or to the format of saved data or serialized fields.
+- A new dependency of the package, because each game must then install it.
+
+## AgentFoundation
+
+This project uses version 1 of [AgentFoundation](https://github.com/RamenSea/AgentFoundation), commit `deef600322e1571dd35ea2d4cbc510d17de9b771`. When a person asks for an update,
+follow `UPDATING.md` in that repository.
