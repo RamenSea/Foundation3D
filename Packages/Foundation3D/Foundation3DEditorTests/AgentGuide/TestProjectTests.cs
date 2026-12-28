@@ -83,6 +83,13 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
             Assert.IsFalse(this.project.Update());
         }
         [Test]
+        public void UpdateKeepsAHiddenFile() {
+            this.Install(ITEM);
+            File.WriteAllText(this.PathOf("Foundation3D/.DS_Store"), "");
+            Assert.IsFalse(this.project.Update());
+            Assert.IsTrue(File.Exists(this.PathOf("Foundation3D/.DS_Store")));
+        }
+        [Test]
         public void UpdateAddsAMissingFile() {
             this.Install(ITEM);
             File.Delete(this.PathOf("Foundation3D/tests.runsettings"));

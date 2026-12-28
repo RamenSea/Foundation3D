@@ -38,7 +38,8 @@ When the package changes, Unity updates both. Commit them after an update.
 **`DotNet`** is a project that runs the tests of shared code without Unity. Its
 [README](Packages/Foundation3D/Documentation~/TestsWithoutUnity/README.md) tells how to use it.
 
-- It has the assemblies in `Assets` that reference `Foundation` and do not use Unity, and their tests.
+- It has the assemblies in `Assets` that reference `Foundation` and do not use Unity, what they use, and the tests
+  of both.
 - `DotNet/Foundation3D` belongs to the package, and an update replaces it. The other files belong to the game: they are written
   only one time.
 - If the game already has another `DotNet` folder, nothing changes in it.

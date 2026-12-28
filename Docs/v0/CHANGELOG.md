@@ -1,8 +1,28 @@
 Unreleased
 
+- Breaking: `PredictableRandom` throws `ArgumentOutOfRangeException` in `Next(max)` for a maximum below 0, and in
+  `Next(min, max)` for a maximum below the minimum, as `System.Random`. It returned a number outside the range before.
+  The numbers of the other ranges do not change
+- Breaking: removed `Copy` of `PredictableRandom.State`. `random.state.Copy(saved)` changed only a copy. Use
+  `random.state = saved`. In place of `saved.Copy(random.state)`, use `saved = random.state`
+- Breaking: the parameter `percentChance` of `NextBool` is `probability`, because it is from 0 to 1
+- `PredictableRandom` throws for a saved state with indexes that no random has. It returned only 0 for some of them
+  before
+- `Shuffle` also takes a `PredictableRandom`
+- `StringBuilderScope`: a second `Dispose` no longer gives the builder of the next owner to a third one
+- Contexts: a context no longer keeps a group in memory that was disposed before it
 - Breaking: `context` of `BaseSceneHost` is public to read, so a test needs no reflection. A test that finds it with
   reflection and only `BindingFlags.NonPublic` gets null. Use `host.context` there
 - Breaking: `Own` throws for a context that has a different parent
+- Breaking: key store: with `UnityJsonSerializer`, `Set` throws for an object if `JsonUtility` can write none of its fields, such as
+  a class with only properties. It stored `{}` over the old value before
+- Breaking: key store: `GetDeserializedObject` throws for a type that `jsonSerializer` does not support, such as `List<int>`.
+  It always returned the default value before
+- Key store: `GetLong`, `GetDouble`, `GetUuid` and `GetDeserializedObject` log an error for a key that holds a `bool`, an
+  `int` or a `float`, such as after `Set(key, 5)` in place of `Set(key, 5L)`
+- Key store: `IKeyStoreService`, `IKeyStoreJsonSerializer` and `KeyStoreService` have nullable annotations. Code with
+  `#nullable enable` that calls or implements them can get nullable warnings. Give a default value that is not null, or
+  check the result. Implement `T? Deserialize<T>(string json, T? defaultValue)`, with `where T : default` if it is explicit
 - Contexts: a child context that its parent owns, `Own(new PipesContext(this))`, is a group. The parent injects it with
   `IInject<PipesContext>`, and disposes it in the order of the owned services, not before all of them
 - `BaseSceneHost<TContext>` runs a scene that needs no app context
@@ -52,6 +72,10 @@ Unreleased
 - Addressable recycler: a canceled `Get` throws at once, not when the load ends, and always on the main thread
 - `Fetch Prefabs` of `KeyedRecyclerBehavior` keeps the list and logs an error if it finds nothing
 - The recycler components have a common base class, `RecyclerComponent`
+- Install Agent Guide keeps the encoding of `AGENTS.md`, also UTF-16 and a UTF-8 byte order mark. If it can not, it
+  changes nothing and shows an error
+- Snap To Ground uses the lowest point of the object. A rotated object or a table that is one mesh sank into the ground
+- Snap To Ground moves selected objects in the order of their lowest points, so a stack with uneven pivots stays a stack
 
 V 0.7.1
 

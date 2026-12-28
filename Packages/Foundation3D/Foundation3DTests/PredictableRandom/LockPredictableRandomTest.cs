@@ -174,6 +174,14 @@ namespace RamenSea.Foundation3DTests.PredictableRandom {
                 Assert.AreEqual(predictedValue, r.Next());
             }
         }
+        [Test]
+        public void NextRejectsAnImpossibleRange() {
+            var r = new Foundation.General.PredictableRandom(1);
+            Assert.Throws<ArgumentOutOfRangeException>(() => r.Next(-5));
+            Assert.Throws<ArgumentOutOfRangeException>(() => r.Next(10, 0));
+            Assert.AreEqual(0, r.Next(0));
+            Assert.AreEqual(3, r.Next(3, 3));
+        }
         // The values are from System.Random(1) on .NET 10.
         [Test]
         public void OtherMethodsAreLockedToValues() {

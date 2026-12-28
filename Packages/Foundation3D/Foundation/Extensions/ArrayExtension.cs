@@ -127,5 +127,14 @@ namespace RamenSea.Foundation.Extensions {
                 (a[n], a[k]) = (a[k], a[n]);
             }
         }
+
+        public static void Shuffle<T>(this IList<T> a, PredictableRandom random) {
+            var n = a.Count;
+            while (n > 1) {
+                var k = random.Next(n);
+                n--;
+                (a[n], a[k]) = (a[k], a[n]);
+            }
+        }
     }
 }

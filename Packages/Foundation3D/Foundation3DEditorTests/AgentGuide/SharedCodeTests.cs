@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 using RamenSea.Foundation3DEditor.AgentGuide;
@@ -97,13 +98,19 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
                 "<Compile Include=\"../Assets/More/**/*.cs\" LinkBase=\"Source\" />",
                 "<Compile Include=\"../Assets/Shared/Tests/**/*.cs\" LinkBase=\"Source\" />",
                 "<Compile Include=\"../Assets/Shared/Cases/**/*.cs\" LinkBase=\"Source\" />",
-            }, SharedCode.CompileItems(new[] { shared, tests }, new[] { shared, tests, near }));
+            }, SharedCode.CompileItems(new[] { shared, tests }, new[] { shared, tests, near }, Array.Empty<string>()));
+        }
+        [Test]
+        public void AFolderOfAPackageAssemblyIsNotCompiled() {
+            var shared = Assembly("Shared", true, "Foundation");
+            Assert.AreEqual("<Compile Include=\"../Assets/Shared/**/*.cs\" Exclude=\"../Assets/Shared/Hooks/**\" LinkBase=\"Source\" />",
+                SharedCode.CompileItems(new[] { shared }, new[] { shared }, new[] { "Assets/Shared/Hooks" }).Single());
         }
         [Test]
         public void EscapesTheFolder() {
             var shared = Assembly("A & B (50%) $@;'", true, "Foundation");
             Assert.AreEqual("<Compile Include=\"../Assets/A %26 B %2850%25%29 %24%40%3B%27/**/*.cs\" LinkBase=\"Source\" />",
-                SharedCode.CompileItems(new[] { shared }, new[] { shared }).Single());
+                SharedCode.CompileItems(new[] { shared }, new[] { shared }, Array.Empty<string>()).Single());
         }
     }
 }
