@@ -57,8 +57,9 @@ a random object without a seed, or the time of the PC, because a test then canno
 the rule and the fault. The rules do not run in Unity, so they never stop its compile, and they do not check code that uses Unity.
 
 - The rules are warnings, so that the build does not stop before the test runs. Ignore a warning for a file of the package.
-- The test does not find a number in `$"{number}"` or `"" + number`, which also follows the region of the PC, the time from `Stopwatch` or
-  `TimeProvider.System`, or a class that inherits from `Random` and does not call `base(seed)`.
+- The test does not find each use of the region of the PC. It misses `$"{number}"`, `"" + number`, `StringBuilder.Append(number)`,
+  `string.Join` with numbers and `float.TryParse(text, out _)`. It also does not find the time from `Stopwatch` or `TimeProvider.System`,
+  or a class that inherits from `Random` and does not call `base(seed)`.
 - If a rule is wrong in one place, such as a random choice of a sound, turn it off there and write the reason:
   ```csharp
   #pragma warning disable RS0030 // Only chooses a sound.
@@ -70,6 +71,7 @@ the rule and the fault. The rules do not run in Unity, so they never stop its co
   is_global = true
   dotnet_diagnostic.CA1852.severity = none
   ```
+  For `RS0030`, use `suggestion` and not `none`, because the test fails if this rule does not run. This turns off all bans, also your own.
 - For your own bans, make `DotNet/BannedSymbols.txt`. Each line has the
   [id of the symbol](https://learn.microsoft.com/dotnet/csharp/language-reference/xmldoc/#id-strings), a semicolon and the
   fix, such as `M:System.Guid.NewGuid;Take the id as a parameter.`
@@ -83,7 +85,7 @@ In a game with old faults, write them to `DotNet/known-faults.txt` one time and 
 
     dotnet test --filter ThereIsNoNewFault -e WRITE_KNOWN_FAULTS=1
 
-- Write the list again only if an update of the package added a rule, or if the user wants a new ban or turns a rule on again. Fix the new faults of your own change first, because the list
-  takes all faults. Look at the diff of the list. Never write it again only to make the test pass.
+- Write the list again only if an update of the package added a rule, or if the user wants a new ban or turns a rule on again. Fix the
+  new faults of your own change first, because the list takes all faults. Look at the diff of the list. Never write it again only to make the test pass.
 - Delete a line when you fix its fault. If you change the text of a line that has an old fault, or rename its file, the test reports it
   as new.

@@ -57,7 +57,8 @@ namespace RamenSea.TestsWithoutUnity {
             using var log = JsonDocument.Parse(File.ReadAllText(path));
             var results = log.RootElement.GetProperty("runs")[0].GetProperty("results").EnumerateArray().ToList();
             Assert.That(results.Any(result => result.GetProperty("ruleId").GetString() == BANNED_CALL), Is.True,
-                $"The rule {BANNED_CALL} is off, so no banned call is found. Look for it in NoWarn, RunAnalyzers and ErrorLog.");
+                $"The rule {BANNED_CALL} is off, so no banned call is found. Look for it in " +
+                "DotNet/.globalconfig, NoWarn, RunAnalyzers and ErrorLog. To turn it off on purpose, use the severity suggestion.");
             var rules = ValueOf("CSharpRules").Split(';');
             var foundation = ValueOf("Foundation");
             var faults = new List<(string key, string place)>();
