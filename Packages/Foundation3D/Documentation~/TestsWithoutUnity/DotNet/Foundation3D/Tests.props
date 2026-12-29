@@ -7,6 +7,9 @@
         <LangVersion>14.0</LangVersion>
         <IsPackable>false</IsPackable>
         <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+        <!-- Without the settings of a folder above the game, such as the package versions of a server. -->
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+        <ImportDirectoryBuildTargets Condition="!Exists('$(MSBuildProjectDirectory)/Directory.Build.targets')">false</ImportDirectoryBuildTargets>
         <RunSettingsFilePath>$(MSBuildThisFileDirectory)tests.runsettings</RunSettingsFilePath>
         <!-- KnownFaultsTests reads the calls that the analyzer reported from this file. -->
         <FaultLog>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(BaseIntermediateOutputPath)))faults.$(MSBuildProjectName).$(Configuration).json</FaultLog>

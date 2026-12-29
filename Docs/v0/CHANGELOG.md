@@ -52,6 +52,10 @@ Unreleased
 - Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update
   replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
 - The rules for agents in this repository follow version 3 of AgentFoundation, with a normal review, a required security review and squash merges. Nothing changes for games
+- Tests without Unity: the test project of a game ignores a `Directory.Packages.props` and a `Directory.Build.targets` in a
+  folder above the game, such as those of a server
+- Docs: `KeyedPrefabRecycler`, `Recycle` of your own recyclable class, a server and the game in one repository, Play mode tests
+  that share the app host, and where the test template is without Unity
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review

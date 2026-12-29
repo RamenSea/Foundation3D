@@ -16,6 +16,9 @@ If the game already has another folder `DotNet`, or you have no Unity, do it by 
 1. Copy the folder `DotNet` into the Unity project folder, next to `Assets`. Then rename `gitignore.txt` in the copy to
    `.gitignore`. Without it, git can ignore the project file. Unity removes a `.gitignore` from a package, so it has another name here.
    If the game already has another folder `DotNet`, give the copy a different name, such as `SharedTests`.
+   If the package is not on this computer, clone https://github.com/RamenSea/Foundation3D and check out the `hash` that
+   `Packages/packages-lock.json` has for `com.ramensea.foundation3d`. The folder is in
+   `Packages/Foundation3D/Documentation~/TestsWithoutUnity`.
 2. In `DotNet/SharedTests.csproj`, set the paths of the shared code and of its tests. Add each package that they use.
    A path that finds no file gives no error, so change it here too when you move or rename a folder.
 3. If the game already has shared code, put its old faults in a list one time, as in "Banned calls" below.
