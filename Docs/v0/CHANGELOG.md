@@ -82,6 +82,11 @@ Unreleased
   changes nothing and shows an error
 - Snap To Ground uses the lowest point of the object. A rotated object or a table that is one mesh sank into the ground
 - Snap To Ground moves selected objects in the order of their lowest points, so a stack with uneven pivots stays a stack
+- Agent guide: rules for button presses, a `Rigidbody` and `NonAlloc` physics calls. Numbers on the screen follow the language of the
+  game, an agent reviews the whole project only when the user asks, and some rules are shorter, changed or removed
+- `GameDesign.md` says what belongs in `Docs/Design` and what in `Docs/Game`
+- Tests without Unity: the message for a random object without a seed says where the seed comes from, and the README tells how to
+  leave out files that use Unity
 - Breaking: `EditorGizmo`: `GetDirectionMesh` returns a `Mesh`, not a `UniTask<Mesh>`. Remove the `await` in a subclass. The methods
   now also exist in a build, so an override needs no `#if UNITY_EDITOR`
 - `VariationAudioSource`: the button `Test Play` works only in play mode. In edit mode it changed the pitch and the volume in the

@@ -6,7 +6,10 @@ and Windows, on a build server and in a cloud agent that has no Unity.
 The menu item `Foundation3D > Install Agent Guide` makes the folder `DotNet` in the game, finds the shared code and its tests,
 and prints the steps that are left. From the command line, with the project closed:
 
-    <path to Unity> -batchmode -quit -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
+    <path to Unity> -batchmode -quit -logFile - -projectPath . -executeMethod RamenSea.Foundation3DEditor.AgentGuide.AgentGuideInstaller.Install
+
+On macOS and Linux, `-logFile -` writes the log with these steps to the terminal. On Windows, use `-logFile install.log` and read
+that file.
 
 If the game already has another folder `DotNet`, or you have no Unity, do it by hand:
 
@@ -26,13 +29,18 @@ add each new assembly of shared code to `SharedTests.csproj`.
 
 The tests of shared code need their own folder, because a file that uses `UnityEngine` does not compile here. Give the
 assembly definition of these tests `noEngineReferences: true`, so that Unity also shows the error.
+If a few files in an old test folder use Unity, you cannot set that yet, and `Install Agent Guide` leaves the folder out. Until you
+move them, give the folder one `Compile` line in `SharedTests.csproj`, and name them in its `Exclude`. If the line is already there,
+keep its paths, with a `;` between them:
+
+    <Compile Include="../Assets/Tests/**/*.cs" Exclude="../Assets/Tests/SceneTests.cs" LinkBase="Source" />
 
 - If Foundation3D comes from git, the first run downloads the commit that is in `Packages/packages-lock.json` to
   `DotNet/.foundation3d`. After an update of the package, the next run downloads the new one. A package in `Packages` or in a
   `file:` path is used where it is.
 - The .NET SDK must be version 10. On a Mac without it, use the one in the Unity Editor:
   `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/Resources/Scripting/DotNetSdk/dotnet`. On Ubuntu, install
-  `dotnet-sdk-10.0`.
+  `dotnet-sdk-10.0`. Otherwise, get it from https://dotnet.microsoft.com/download/dotnet/10.0.
 - Unity has NUnit 3.5, so asserts from later versions, such as `Assert.Multiple`, `Assert.Warn` and `Is.AnyOf`, compile here
   but not in Unity.
 - Shared code and tests are in one assembly here. If a test uses an `internal` member, Unity also needs `InternalsVisibleTo`.
