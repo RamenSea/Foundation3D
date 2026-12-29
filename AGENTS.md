@@ -160,7 +160,7 @@ Release only when the user asks for it. Make one pull request for the release:
 After the merge of that pull request:
 1. Make sure that all pull requests for this version are in `v0` and that the tests pass.
 2. Ask the user before you tag, unless they already told you to release this version.
-3. Tag the merge commit on `v0`. The tag name is the version only, with no `v`, and it must be the same as in `package.json`:
+3. Tag the commit of the release pull request on `v0`. The tag name is the version only, with no `v`, and it must be the same as in `package.json`:
    ```
    git fetch origin v0
    git show origin/v0:Packages/Foundation3D/package.json | grep '"version"'
