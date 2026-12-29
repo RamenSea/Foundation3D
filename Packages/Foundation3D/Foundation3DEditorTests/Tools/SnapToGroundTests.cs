@@ -5,42 +5,50 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace RamenSea.Foundation3DEditorTests.Tools {
-    public class SnapToGroundTests {
+namespace RamenSea.Foundation3DEditorTests.Tools
+{
+    public class SnapToGroundTests
+    {
         // Far from the objects of an open scene.
         private const float GROUND = 5000f;
         private GameObject root;
 
         [SetUp]
-        public void SetUp() {
+        public void SetUp()
+        {
             this.root = new GameObject("Root");
             this.Make(PrimitiveType.Cube, new Vector3(0, GROUND - 0.5f, 0)).localScale = new Vector3(20, 1, 20);
         }
         [TearDown]
-        public void TearDown() {
+        public void TearDown()
+        {
             Selection.objects = new Object[0];
             Object.DestroyImmediate(this.root);
         }
-        private Transform Make(PrimitiveType type, Vector3 position) {
+        private Transform Make(PrimitiveType type, Vector3 position)
+        {
             var t = GameObject.CreatePrimitive(type).transform;
             t.SetParent(this.root.transform);
             t.position = position;
             return t;
         }
-        private static void Snap(Transform t) {
+        private static void Snap(Transform t)
+        {
             Selection.objects = new Object[] { t.gameObject };
             SnapToGround.Perform();
         }
 
         [TestCase(3f)]
         [TestCase(0.2f)] // partly below the ground
-        public void PutsACubeOnTheGround(float height) {
+        public void PutsACubeOnTheGround(float height)
+        {
             var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + height, 0));
             Snap(cube);
             Assert.AreEqual(GROUND + 0.5f, cube.position.y, 0.01f);
         }
         [Test]
-        public void PutsACharacterControllerOnTheGround() {
+        public void PutsACharacterControllerOnTheGround()
+        {
             var character = new GameObject("Character").transform;
             character.SetParent(this.root.transform);
             character.position = new Vector3(0, GROUND + 3f, 0);
@@ -49,7 +57,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 1f, character.position.y, 0.01f);
         }
         [Test]
-        public void PivotCanBeAboveTheCollider() {
+        public void PivotCanBeAboveTheCollider()
+        {
             var parent = new GameObject("Parent").transform;
             parent.SetParent(this.root.transform);
             parent.position = new Vector3(0, GROUND + 6f, 0);
@@ -59,7 +68,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 0.5f, child.position.y, 0.01f);
         }
         [Test]
-        public void PutsTheLegsOfATableOnTheGround() {
+        public void PutsTheLegsOfATableOnTheGround()
+        {
             var table = new GameObject("Table").transform;
             table.SetParent(this.root.transform);
             table.position = new Vector3(0, GROUND + 5f, 0);
@@ -73,7 +83,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 1f, leg.position.y, 0.01f);
         }
         [Test]
-        public void StackedObjectsKeepTheirOrder() {
+        public void StackedObjectsKeepTheirOrder()
+        {
             var upper = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 6f, 0));
             var lower = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
             Selection.objects = new Object[] { upper.gameObject, lower.gameObject };
@@ -82,7 +93,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 1.5f, upper.position.y, 0.01f);
         }
         [Test]
-        public void DoesNotMoveAnInactiveObject() {
+        public void DoesNotMoveAnInactiveObject()
+        {
             var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
             cube.gameObject.SetActive(false);
             Snap(cube);
@@ -90,9 +102,11 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
         }
         // Prefab Mode uses a preview scene, which has its own physics scene.
         [Test]
-        public void UsesTheGroundOfItsOwnScene() {
+        public void UsesTheGroundOfItsOwnScene()
+        {
             var preview = EditorSceneManager.NewPreviewScene();
-            try {
+            try
+            {
                 var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 SceneManager.MoveGameObjectToScene(ground, preview);
@@ -102,13 +116,16 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
                 cube.transform.position = new Vector3(0, GROUND + 3f, 0);
                 Snap(cube.transform);
                 Assert.AreEqual(GROUND - 9.5f, cube.transform.position.y, 0.01f);
-            } finally {
+            }
+            finally
+            {
                 Selection.objects = new Object[0];
                 EditorSceneManager.ClosePreviewScene(preview);
             }
         }
         [Test]
-        public void IgnoresATrigger() {
+        public void IgnoresATrigger()
+        {
             var trigger = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 2f, 0));
             trigger.GetComponent<Collider>().isTrigger = true;
             var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 5f, 0));
@@ -116,7 +133,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 0.5f, cube.position.y, 0.01f);
         }
         [Test]
-        public void PutsTheLowestCornerOfARotatedCubeOnTheGround() {
+        public void PutsTheLowestCornerOfARotatedCubeOnTheGround()
+        {
             var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
             cube.rotation = Quaternion.Euler(0, 0, 30);
             Snap(cube);
@@ -126,12 +144,14 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
         [TestCase(true, 1f)]
         [TestCase(false, 1f)]
         [TestCase(true, 2f)]
-        public void PutsTheLegsOfATableMeshOnTheGround(bool isReadable, float scale) {
+        public void PutsTheLegsOfATableMeshOnTheGround(bool isReadable, float scale)
+        {
             var table = this.Make(PrimitiveType.Cube, Vector3.zero);
             var part = table.GetComponent<MeshFilter>().sharedMesh;
             var leg = Matrix4x4.TRS(new Vector3(1.5f, -1f, 1.5f), Quaternion.identity, new Vector3(0.2f, 2f, 0.2f));
             var mesh = new Mesh();
-            try {
+            try
+            {
                 mesh.CombineMeshes(new[] {
                     new CombineInstance { mesh = part, transform = Matrix4x4.Scale(new Vector3(4, 0.2f, 4)) },
                     new CombineInstance { mesh = part, transform = leg },
@@ -142,16 +162,20 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
                 table.position = new Vector3(0, GROUND + 5f, 0);
                 Snap(table);
                 Assert.AreEqual(GROUND + 2f * scale, table.position.y, 0.01f);
-            } finally {
+            }
+            finally
+            {
                 Object.DestroyImmediate(mesh);
             }
         }
-        private static void UseMeshCollider(Transform t, Mesh mesh) {
+        private static void UseMeshCollider(Transform t, Mesh mesh)
+        {
             Object.DestroyImmediate(t.GetComponent<Collider>());
             t.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
         // Returns the height of the surface at x = 0 and z = 0.
-        private float MakeSlope(float angle) {
+        private float MakeSlope(float angle)
+        {
             var slope = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 10f, 0));
             slope.localScale = new Vector3(20, 1, 20);
             slope.rotation = Quaternion.Euler(0, 0, angle);
@@ -161,11 +185,13 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
         [TestCase(4f, 0.2f, true)]
         [TestCase(1f, 1f, false)]
         [TestCase(1f, 1f, true)]
-        public void AnObjectThatIsAlignedWithASlopeLiesOnIt(float width, float height, bool isMesh) {
+        public void AnObjectThatIsAlignedWithASlopeLiesOnIt(float width, float height, bool isMesh)
+        {
             const float angle = 20f;
             var surface = this.MakeSlope(angle);
             var plank = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 15f, 0));
-            if (isMesh) {
+            if (isMesh)
+            {
                 UseMeshCollider(plank, plank.GetComponent<MeshFilter>().sharedMesh);
             }
             plank.localScale = new Vector3(width, height, 1);
@@ -175,17 +201,20 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
         }
         [TestCase(false)]
         [TestCase(true)]
-        public void TheCenterOfAnUprightObjectTouchesASlope(bool isMesh) {
+        public void TheCenterOfAnUprightObjectTouchesASlope(bool isMesh)
+        {
             var surface = this.MakeSlope(20f);
             var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 15f, 0));
-            if (isMesh) {
+            if (isMesh)
+            {
                 UseMeshCollider(cube, cube.GetComponent<MeshFilter>().sharedMesh);
             }
             Snap(cube);
             Assert.AreEqual(surface + 0.5f, cube.position.y, 0.01f);
         }
         [Test]
-        public void IgnoresAMeshColliderWithoutAMesh() {
+        public void IgnoresAMeshColliderWithoutAMesh()
+        {
             var cube = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
             cube.gameObject.AddComponent<MeshCollider>().sharedMesh = null;
             Snap(cube);
@@ -193,7 +222,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
         }
         // The bounds of the rotated mesh reach above the roof.
         [Test]
-        public void ARotatedMeshStaysBelowALowRoof() {
+        public void ARotatedMeshStaysBelowALowRoof()
+        {
             this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3.65f, 0)).localScale = new Vector3(4, 0.1f, 4);
             var sphere = this.Make(PrimitiveType.Sphere, new Vector3(0, GROUND + 3f, 0));
             UseMeshCollider(sphere, sphere.GetComponent<MeshFilter>().sharedMesh);
@@ -202,7 +232,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 0.5f, sphere.position.y, 0.02f);
         }
         [Test]
-        public void ACupStaysOnATableWithAHighPivot() {
+        public void ACupStaysOnATableWithAHighPivot()
+        {
             var table = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
             var pivot = new GameObject("Table").transform;
             pivot.SetParent(this.root.transform);
@@ -215,7 +246,8 @@ namespace RamenSea.Foundation3DEditorTests.Tools {
             Assert.AreEqual(GROUND + 1.5f, cup.position.y, 0.01f);
         }
         [Test]
-        public void UsesTheSurfaceOfARotatedMesh() {
+        public void UsesTheSurfaceOfARotatedMesh()
+        {
             var sphere = this.Make(PrimitiveType.Sphere, new Vector3(0, GROUND + 3f, 0));
             UseMeshCollider(sphere, sphere.GetComponent<MeshFilter>().sharedMesh);
             sphere.rotation = Quaternion.Euler(45, 0, 45);

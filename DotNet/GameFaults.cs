@@ -12,7 +12,8 @@ using System.Threading.Tasks;
 
 public enum Kind { A, B }
 
-public struct Point {
+public struct Point
+{
     private readonly int x;
     public Point(int x) { this.x = x; }
     public int X => this.x;
@@ -20,31 +21,37 @@ public struct Point {
 
 internal class NotSealed { }
 
-public class NoHashCode {
+public class NoHashCode
+{
     public override bool Equals(object other) => true;
 }
 
-public class NoEqualsOfObject : IEquatable<NoEqualsOfObject> {
+public class NoEqualsOfObject : IEquatable<NoEqualsOfObject>
+{
     public bool Equals(NoEqualsOfObject other) => true;
 }
 
-public class NotDisposable {
+public class NotDisposable
+{
     private readonly FileStream file = new("a", FileMode.Open);
     public long Length => this.file.Length;
 }
 
-public class NotDisposed : IDisposable {
+public class NotDisposed : IDisposable
+{
     private readonly FileStream file = new("a", FileMode.Open);
     public long Length => this.file.Length;
     public void Dispose() { }
 }
 
-public class GameFaults {
+public class GameFaults
+{
     public static int visible;
 
     public Task Work(CancellationToken token = default) => Task.Delay(1, token);
     public ValueTask<int> Value() => new(1);
-    public async Task Use(Stream file) {
+    public async Task Use(Stream file)
+    {
         await Task.Yield();
         file.WriteByte(1);
     }
@@ -53,30 +60,40 @@ public class GameFaults {
     public void AsyncLambda() => new List<int>().ForEach(async _ => await this.Work());
     public void Blocks() => this.Work().Wait();
     public void NotObserved() { this.Work(); }
-    public async Task NotAwaited() {
+    public async Task NotAwaited()
+    {
         this.Work();
         await this.Work();
     }
     public async Task TokenIsNotPassedOn(CancellationToken token) => await this.Work();
-    public async Task AwaitsTwice() {
+    public async Task AwaitsTwice()
+    {
         var value = this.Value();
         await value;
         await value;
     }
-    public Task DisposesTooEarly() {
+    public Task DisposesTooEarly()
+    {
         using var file = new FileStream("a", FileMode.Open);
         return this.Use(file);
     }
 
-    public void CatchesAll() {
-        try {
+    public void CatchesAll()
+    {
+        try
+        {
             this.Blocks();
-        } catch (Exception) { }
+        }
+        catch (Exception) { }
     }
-    public void LosesTheStack() {
-        try {
+    public void LosesTheStack()
+    {
+        try
+        {
             this.Blocks();
-        } catch (IOException e) {
+        }
+        catch (IOException e)
+        {
             throw e;
         }
     }

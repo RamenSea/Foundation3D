@@ -3,39 +3,46 @@ using System;
 using RamenSea.Foundation.Extensions;
 using UnityEngine;
 
-namespace RamenSea.Foundation3D.Components {
+namespace RamenSea.Foundation3D.Components
+{
     /// <summary>
     /// A Guid that Unity can serialize. The constructor without arguments makes a random id.
     /// Based on Unity.SerializableGuid. The license is in Third Party Notices.md.
     /// </summary>
     [Serializable]
-    public class SerializableUuid : ISerializationCallbackReceiver, IEquatable<SerializableUuid> {
+    public class SerializableUuid : ISerializationCallbackReceiver, IEquatable<SerializableUuid>
+    {
         private Guid uuid;
         [SerializeField] private ulong lowBytes;
         [SerializeField] private ulong highBytes;
 
         public static SerializableUuid Empty => new SerializableUuid(Guid.Empty);
-        public SerializableUuid() {
+        public SerializableUuid()
+        {
             this.uuid = Guid.NewGuid();
             this.lowBytes = 0;
             this.highBytes = 0;
         }
-        public SerializableUuid(Guid uuid) {
+        public SerializableUuid(Guid uuid)
+        {
             this.uuid = uuid;
             this.lowBytes = 0;
             this.highBytes = 0;
         }
-        public SerializableUuid(ulong lowBytes, ulong highBytes) {
+        public SerializableUuid(ulong lowBytes, ulong highBytes)
+        {
             this.uuid = UUIDExtensions.CreateUuidFrom(lowBytes, highBytes);
             this.lowBytes = lowBytes;
             this.highBytes = highBytes;
         }
 
-        public void OnAfterDeserialize() {
+        public void OnAfterDeserialize()
+        {
             uuid = UUIDExtensions.CreateUuidFrom(this.lowBytes, this.highBytes);
         }
 
-        public void OnBeforeSerialize() {
+        public void OnBeforeSerialize()
+        {
             this.uuid.GetULong(out this.lowBytes, out this.highBytes);
         }
 

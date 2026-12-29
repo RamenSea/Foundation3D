@@ -1,4 +1,5 @@
-namespace RamenSea.Foundation.Contexts {
+namespace RamenSea.Foundation.Contexts
+{
     /// <summary>
     /// Marks an object that a context can inject. Implement IInject&lt;TContext&gt;, not this interface.
     /// </summary>
@@ -9,7 +10,8 @@ namespace RamenSea.Foundation.Contexts {
     /// TContext can be a context class, a base class or an interface that the context implements.
     /// A class can implement this for more than one context.
     /// </summary>
-    public interface IInject<TContext>: IInjectable where TContext: class {
+    public interface IInject<TContext> : IInjectable where TContext : class
+    {
         void Inject(TContext context);
     }
 }

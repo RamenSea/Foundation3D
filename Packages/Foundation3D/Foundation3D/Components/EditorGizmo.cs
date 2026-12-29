@@ -1,9 +1,11 @@
 using System;
 using UnityEngine;
 
-namespace RamenSea.Foundation3D.Components {
+namespace RamenSea.Foundation3D.Components
+{
     [Serializable]
-    public enum EditorGizmoShape {
+    public enum EditorGizmoShape
+    {
         None,
         Cube,
         WireCube,
@@ -12,7 +14,8 @@ namespace RamenSea.Foundation3D.Components {
         Direction,
         WireDirection,
     }
-    public class EditorGizmo: MonoBehaviour {
+    public class EditorGizmo : MonoBehaviour
+    {
         public EditorGizmoShape shape = EditorGizmoShape.Cube;
 
         public bool onlyDrawWhenSelected = false;
@@ -27,7 +30,8 @@ namespace RamenSea.Foundation3D.Components {
         /// <summary>
         /// The mesh of Direction and WireDirection. Only for the Editor: it throws in a build.
         /// </summary>
-        protected Mesh GetDirectionMesh() {
+        protected Mesh GetDirectionMesh()
+        {
 #if UNITY_EDITOR
             if (pyramidMesh1 == null) {
                 pyramidMesh1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>("Packages/com.ramensea.foundation3d/Foundation3DEditor/Meshes/Pyramid.fbx");
@@ -37,45 +41,58 @@ namespace RamenSea.Foundation3D.Components {
             throw new NotSupportedException("The gizmo mesh exists only in the Editor.");
 #endif
         }
-        protected virtual void OnDrawGizmos() {
-            if (this.onlyDrawWhenSelected == false) {
+        protected virtual void OnDrawGizmos()
+        {
+            if (this.onlyDrawWhenSelected == false)
+            {
                 this.DrawShape();
             }
         }
 
-        protected virtual void OnDrawGizmosSelected() {
-            if (this.onlyDrawWhenSelected) {
+        protected virtual void OnDrawGizmosSelected()
+        {
+            if (this.onlyDrawWhenSelected)
+            {
                 this.DrawShape();
             }
         }
 
-        protected virtual void DrawShape() {
-            if (this.shape == EditorGizmoShape.None) {
+        protected virtual void DrawShape()
+        {
+            if (this.shape == EditorGizmoShape.None)
+            {
                 return;
             }
             Gizmos.color = this.color;
-            switch (this.shape) {
-                case EditorGizmoShape.Cube: {
+            switch (this.shape)
+            {
+                case EditorGizmoShape.Cube:
+                {
                     Gizmos.DrawCube(this.transform.position, this.size);
                     break;
                 }
-                case EditorGizmoShape.WireCube: {
+                case EditorGizmoShape.WireCube:
+                {
                     Gizmos.DrawWireCube(this.transform.position, this.size);
                     break;
                 }
-                case EditorGizmoShape.Sphere: {
+                case EditorGizmoShape.Sphere:
+                {
                     Gizmos.DrawSphere(this.transform.position, this.size.x);
                     break;
                 }
-                case EditorGizmoShape.WireSphere: {
+                case EditorGizmoShape.WireSphere:
+                {
                     Gizmos.DrawWireSphere(this.transform.position, this.size.x);
                     break;
                 }
-                case EditorGizmoShape.Direction: {
+                case EditorGizmoShape.Direction:
+                {
                     Gizmos.DrawMesh(this.GetDirectionMesh(), this.transform.position, this.transform.rotation, this.size);
                     break;
                 }
-                case EditorGizmoShape.WireDirection: {
+                case EditorGizmoShape.WireDirection:
+                {
                     Gizmos.DrawWireMesh(this.GetDirectionMesh(), this.transform.position, this.transform.rotation, this.size);
                     break;
                 }

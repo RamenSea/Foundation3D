@@ -4,10 +4,13 @@ using RamenSea.Foundation3D.Testing;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace Tests {
-    public class PlayScenesTests {
+namespace Tests
+{
+    public class PlayScenesTests
+    {
         [UnityTest]
-        public IEnumerator LoadsASceneThatIsNotInTheSceneList() {
+        public IEnumerator LoadsASceneThatIsNotInTheSceneList()
+        {
             const string path = "Assets/Scenes/SampleScene 1.unity";
             Assert.AreEqual(-1, SceneUtility.GetBuildIndexByScenePath(path));
             yield return PlayScenes.Load(path);

@@ -3,26 +3,32 @@ using NUnit.Framework;
 using RamenSea.Foundation.Extensions;
 using RamenSea.Foundation.General;
 
-namespace RamenSea.Foundation3DTests.Extensions {
-    public class RandomExtensionsTests {
-        private class Fixed: PredictableRandom {
+namespace RamenSea.Foundation3DTests.Extensions
+{
+    public class RandomExtensionsTests
+    {
+        private class Fixed : PredictableRandom
+        {
             public double value;
             public override double NextDouble() => this.value;
         }
-        private class FixedSystemRandom: System.Random {
+        private class FixedSystemRandom : System.Random
+        {
             public double value;
             public override double NextDouble() => this.value;
         }
 
         [Test]
-        public void NextIsNeverMoreThanTheMaximum() {
+        public void NextIsNeverMoreThanTheMaximum()
+        {
             var highest = new Fixed { value = (int.MaxValue - 1) * (1.0 / int.MaxValue) };
             Assert.AreEqual(0.2f, highest.Next(-0.1f, 0.2f));
             Assert.AreEqual(0.1f, highest.Next(-1f, 0.1f));
             Assert.AreEqual(1f, highest.Next(5f, 1f));
         }
         [Test]
-        public void ShuffleGivesTheSameOrderForASeed() {
+        public void ShuffleGivesTheSameOrderForASeed()
+        {
             var array = new[] { 0, 1, 2, 3, 4, 5, 6, 7 };
             var list = new List<int>(array);
             array.Shuffle(new PredictableRandom(1));
@@ -31,7 +37,8 @@ namespace RamenSea.Foundation3DTests.Extensions {
             CollectionAssert.AreEqual(array, list);
         }
         [Test]
-        public void NextBoolWithAChanceOf1IsAlwaysTrue() {
+        public void NextBoolWithAChanceOf1IsAlwaysTrue()
+        {
             // The largest sample. As a float, it is 1.
             var highest = new Fixed { value = (int.MaxValue - 1) * (1.0 / int.MaxValue) };
             Assert.IsTrue(highest.NextBool(1f));

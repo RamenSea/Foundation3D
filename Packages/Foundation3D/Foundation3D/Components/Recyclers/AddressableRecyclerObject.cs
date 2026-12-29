@@ -4,8 +4,10 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
-namespace RamenSea.Foundation3D.Components.Recyclers {
-    public class AddressableRecyclerObject: MonoBehaviour {
+namespace RamenSea.Foundation3D.Components.Recyclers
+{
+    public class AddressableRecyclerObject : MonoBehaviour
+    {
         public AssetReference? assetReference { internal set; get; }
         public IRecycler? recycler { internal set; get; }
         /// <summary>
@@ -17,15 +19,20 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         // Keeps the asset loaded while this object exists, because the object can outlive its recycler.
         internal AsyncOperationHandle<GameObject> asset;
 
-        internal static AddressableRecyclerObject Of(object o) {
-            if (o is AddressableRecyclerObject self) {
+        internal static AddressableRecyclerObject Of(object o)
+        {
+            if (o is AddressableRecyclerObject self)
+            {
                 return self;
             }
-            if (o is Component component) {
-                if (component == null) {
+            if (o is Component component)
+            {
+                if (component == null)
+                {
                     throw new BaseFoundationException("Can not recycle a destroyed object.");
                 }
-                if (component.TryGetComponent(out AddressableRecyclerObject found)) {
+                if (component.TryGetComponent(out AddressableRecyclerObject found))
+                {
                     return found;
                 }
             }
@@ -36,22 +43,24 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// Runs at the end of each Get of an AddressableRecyclerBehavior, after OnEnable. Do not call Recycle here.
         /// A plain AddressableRecycler does not call it.
         /// </summary>
-        public virtual void OnGet() {}
+        public virtual void OnGet() { }
         /// <summary>
         /// Runs before an AddressableRecyclerBehavior puts the object in its pool.
         /// A plain AddressableRecycler does not call it.
         /// </summary>
-        public virtual void OnRecycle() {}
+        public virtual void OnRecycle() { }
         /// <summary>
         /// Releases the asset. A subclass that overrides it must call base.
         /// </summary>
         protected virtual void OnDestroy() => this.ReleaseAsset();
         internal void ReleaseAsset() => ReleaseOnce(ref this.asset);
-        internal static void ReleaseOnce(ref AsyncOperationHandle<GameObject> handle) {
+        internal static void ReleaseOnce(ref AsyncOperationHandle<GameObject> handle)
+        {
             // Clear the field first. A second release could take the reference of another owner of the asset.
             var released = handle;
             handle = default;
-            if (released.IsValid()) {
+            if (released.IsValid())
+            {
                 Addressables.Release(released);
             }
         }

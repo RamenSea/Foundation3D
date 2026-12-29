@@ -3,7 +3,8 @@ using System;
 using RamenSea.Foundation.Contexts;
 using UnityEngine;
 
-namespace RamenSea.Foundation3D.Services.Context {
+namespace RamenSea.Foundation3D.Services.Context
+{
     /// <summary>
     /// Runs the application context in Unity. It stays alive through scene loads.
     /// Call Boot from a RuntimeInitializeOnLoadMethod with BeforeSceneLoad.
@@ -11,7 +12,8 @@ namespace RamenSea.Foundation3D.Services.Context {
     /// services. There, only unsubscribe or unregister from services, and make the service accept that after its Dispose.
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.APP_HOST)]
-    public abstract class BaseAppHost<TContext>: MonoBehaviour where TContext: BaseContext {
+    public abstract class BaseAppHost<TContext> : MonoBehaviour where TContext : BaseContext
+    {
         internal static TContext? current { get; private set; }
 
         private TContext? context;
@@ -31,8 +33,10 @@ namespace RamenSea.Foundation3D.Services.Context {
         /// <summary>
         /// Makes a service that is a component. Call it only in Create.
         /// </summary>
-        protected T AddService<T>() where T: Component {
-            if (this.services.gameObject.activeSelf) {
+        protected T AddService<T>() where T : Component
+        {
+            if (this.services.gameObject.activeSelf)
+            {
                 throw new InvalidOperationException("Call AddService only in Create.");
             }
             var go = new GameObject(typeof(T).Name);
@@ -40,14 +44,18 @@ namespace RamenSea.Foundation3D.Services.Context {
             return go.AddComponent<T>();
         }
 
-        protected static void Boot<THost>() where THost: BaseAppHost<TContext> {
-            if (current == null) {
+        protected static void Boot<THost>() where THost : BaseAppHost<TContext>
+        {
+            if (current == null)
+            {
                 new GameObject(typeof(THost).Name).AddComponent<THost>();
             }
         }
 
-        protected virtual void Awake() {
-            if (current != null) {
+        protected virtual void Awake()
+        {
+            if (current != null)
+            {
                 throw new InvalidOperationException($"{typeof(TContext).Name} is already running.");
             }
             DontDestroyOnLoad(this.gameObject);
@@ -60,20 +68,26 @@ namespace RamenSea.Foundation3D.Services.Context {
             current = this.context;
             this.services.gameObject.SetActive(true);
         }
-        protected virtual void Update() {
+        protected virtual void Update()
+        {
             this.context?.Tick(Time.deltaTime);
         }
-        protected virtual void FixedUpdate() {
+        protected virtual void FixedUpdate()
+        {
             this.context?.FixedTick(Time.fixedDeltaTime);
         }
-        protected virtual void LateUpdate() {
+        protected virtual void LateUpdate()
+        {
             this.context?.LateTick(Time.deltaTime);
         }
-        protected virtual void OnDestroy() {
-            if (this.context == null) {
+        protected virtual void OnDestroy()
+        {
+            if (this.context == null)
+            {
                 return;
             }
-            if (current == this.context) {
+            if (current == this.context)
+            {
                 current = null;
             }
             this.context.Dispose();
