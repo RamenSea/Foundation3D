@@ -49,6 +49,18 @@ keep its paths, with a `;` between them:
 - Shared code and tests are in one assembly here. If a test uses an `internal` member, Unity also needs `InternalsVisibleTo`.
   Two assemblies cannot have the same type here.
 
+## Slow tests
+
+A slow test, such as many bot matches for the balance, has `[Explicit, Category("Slow")]`. `dotnet test` skips it. Run all of them:
+
+    dotnet test --filter TestCategory=Slow
+
+Only those of one class:
+
+    dotnet test --filter "TestCategory=Slow&FullyQualifiedName~BotTests"
+
+A run with a name, such as `--filter BalanceTests`, also runs only the tests that are not slow, unless only slow ones have that name.
+
 ## C# rules
 
 The test `ThereIsNoNewFault` fails if shared code or its tests break a rule of `DotNet/Foundation3D/CSharpRules.globalconfig`, such as

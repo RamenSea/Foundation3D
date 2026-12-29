@@ -71,9 +71,9 @@ C#
 - To mark a reference that can be null, add `#nullable enable` to the file, because Unity compiles without it otherwise.
 
 Unity
-- Before you write or review code that uses Unity, read `Docs/guides/frameworks/unity/README.md`, and `### Unity rules` in
-  `Packages/Foundation3D/Documentation~/AgentGuide.md`. The second text is for games: use its rules for code, and skip its steps for a
-  game. If one of them disagrees with this file, this file wins.
+- Before you write or review code that uses Unity, read `### Unity rules` in
+  `Packages/Foundation3D/Documentation~/AgentGuide.md`, and `UnityTraps.md` next to it. They are for games: use the rules for code, and
+  skip the steps for a game and the rules for slow tests. If one of them disagrees with this file, this file wins.
 - Compare a Unity object with `== null` as its Unity type. `?.`, `??` and `is null` do not see a destroyed object. Behind an
   interface, `object` or a `T` with no Unity constraint, `== null` does not see it either: use
   `x == null || x is UnityEngine.Object o && o == null`. Use `?.` and `??` for plain C# objects.

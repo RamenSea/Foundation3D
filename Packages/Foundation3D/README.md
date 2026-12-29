@@ -426,4 +426,19 @@ public class WalkTests {
   its start.
 - Call `PlayTest.Reset` in `TearDown`. When a check fails inside `PlaySteps`, Unity does not run the `using` of the test.
 
+A test that takes more than a few seconds, such as a full match, is useful while you work on the game, but it must not delay each
+merge. Mark it, so that a normal run and `Run All` skip it:
+
+```csharp
+[UnityTest, Explicit, Category("Slow"), Timeout(600000)]
+public IEnumerator ABotPlaysAFullMatch() {
+```
+
+- `Timeout` is in milliseconds. Without it, Unity stops a test after 180 seconds.
+- Run the slow tests from the command line, with the project closed:
+  `<path to Unity> -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory Slow -testResults slow.xml`.
+  For those of one class, add `-testFilter <class>`. Without `-testCategory`, a name filter in Unity also runs slow tests. To skip them,
+  add `-testCategory '!Slow'`. In `cmd.exe`, write it without the quotes.
+  In the Test Runner window, select a slow test and choose `Run Selected`.
+
 To run the tests of plain C# code without Unity, see `Documentation~/TestsWithoutUnity/README.md`.
