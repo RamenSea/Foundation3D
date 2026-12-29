@@ -8,39 +8,47 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
-namespace RamenSea.Foundation3DTests.Components {
-    public class ComponentTests {
+namespace RamenSea.Foundation3DTests.Components
+{
+    public class ComponentTests
+    {
         [Serializable]
-        public class UuidHolder {
+        public class UuidHolder
+        {
             public SerializableUuid id = SerializableUuid.Empty;
         }
 
         [Serializable]
-        public class DefaultHolder {
+        public class DefaultHolder
+        {
             public static readonly Guid Default = Guid.Parse("11111111-2222-3333-4444-555555555555");
             public SerializableUuid id = new(Default);
         }
 
         [Test]
-        public void DeserializationDoesNotChangeEmpty() {
+        public void DeserializationDoesNotChangeEmpty()
+        {
             var saved = new UuidHolder { id = Guid.NewGuid() };
             var holder = new UuidHolder();
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(saved), holder);
             Assert.AreEqual(saved.id, holder.id);
-            Assert.AreEqual(Guid.Empty, (Guid) SerializableUuid.Empty);
+            Assert.AreEqual(Guid.Empty, (Guid)SerializableUuid.Empty);
         }
         [Test]
-        public void ReadsAUuidThatAGameSaved() {
+        public void ReadsAUuidThatAGameSaved()
+        {
             var holder = JsonUtility.FromJson<UuidHolder>(
                 @"{""id"":{""lowBytes"":7383445245961249331,""highBytes"":18441921395520346504}}");
-            Assert.AreEqual(new Guid("00112233-4455-6677-8899-aabbccddeeff"), (Guid) holder.id);
+            Assert.AreEqual(new Guid("00112233-4455-6677-8899-aabbccddeeff"), (Guid)holder.id);
         }
         [Test]
-        public void AMissingFieldKeepsItsDefault() {
-            Assert.AreEqual(DefaultHolder.Default, (Guid) JsonUtility.FromJson<DefaultHolder>("{}").id);
+        public void AMissingFieldKeepsItsDefault()
+        {
+            Assert.AreEqual(DefaultHolder.Default, (Guid)JsonUtility.FromJson<DefaultHolder>("{}").id);
         }
         [Test]
-        public void ComparesAUuidWithNull() {
+        public void ComparesAUuidWithNull()
+        {
             SerializableUuid none = null;
             var id = new SerializableUuid(DefaultHolder.Default);
             Assert.IsTrue(none == null);
@@ -54,7 +62,8 @@ namespace RamenSea.Foundation3DTests.Components {
         }
         [TestCase(true)]
         [TestCase(false)]
-        public void VariationAudioSourceUsesTheRangeOfEachValue(bool isPredictable) {
+        public void VariationAudioSourceUsesTheRangeOfEachValue(bool isPredictable)
+        {
             var gameObject = new GameObject("Audio");
             var variation = gameObject.AddComponent<VariationAudioSource>();
             variation.audioSource = gameObject.AddComponent<AudioSource>();
@@ -67,7 +76,8 @@ namespace RamenSea.Foundation3DTests.Components {
             Assert.That(variation.audioSource.volume, Is.GreaterThan(0.1f).And.LessThan(0.4f));
         }
         [UnityTest]
-        public IEnumerator VariationAudioSourceFindsItsAudioSource() {
+        public IEnumerator VariationAudioSourceFindsItsAudioSource()
+        {
             var gameObject = new GameObject("Audio");
             var source = gameObject.AddComponent<AudioSource>();
             var variation = gameObject.AddComponent<VariationAudioSource>();

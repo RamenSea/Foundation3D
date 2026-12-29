@@ -170,15 +170,15 @@ A recycler keeps objects that are not in use and gives them out again. Add one o
 | --- | --- | --- |
 | `SealedRecyclerBehavior` | one prefab, no code | `RecyclableObject` |
 | `RecyclerBehavior<T>` | one prefab, in a subclass for your type | `T`, an `IRecyclableObject` |
-| `KeyedRecyclerBehavior<K, T>` | several prefabs, one for each key | `T`, an `IKeyedRecyclableObject<K>` |
+| `KeyedRecyclerBehavior<TKey, T>` | several prefabs, one for each key | `T`, an `IKeyedRecyclableObject<TKey>` |
 | `TypedRecyclerBehavior<T>` | several prefabs, the key is the type of the component | `T`, such as a subclass of `TypedRecyclerObject` |
 | `AddressableRecyclerBehavior` | addressable prefabs, loaded on the first `Get` | the component that you ask for |
 
-Without a component, use `PrefabRecycler<T>`, `KeyedPrefabRecycler<K, T>` or `AddressableRecycler<T>`. These do not set
+Without a component, use `PrefabRecycler<T>`, `KeyedPrefabRecycler<TKey, T>` or `AddressableRecycler<T>`. These do not set
 `recycler` on an object, so give it back with `pool.Recycle(bullet)`, or with `pool.Recycle(key, bullet)` for a
 `KeyedPrefabRecycler`. `AddressableRecycler<T>` also does not call `OnGet` and `OnRecycle` of an `AddressableRecyclerObject`.
 
-A class that implements `IRecyclableObject` or `IKeyedRecyclableObject<K>` itself needs its own method:
+A class that implements `IRecyclableObject` or `IKeyedRecyclableObject<TKey>` itself needs its own method:
 `public void Recycle() => this.recycler.Recycle(this);`, or `this.recycler.Recycle(this.recyclerKey, this)` with a key.
 
 ```csharp

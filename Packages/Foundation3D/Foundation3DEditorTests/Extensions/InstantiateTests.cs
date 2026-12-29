@@ -3,12 +3,15 @@ using RamenSea.Foundation3D.Extensions;
 using UnityEditor;
 using UnityEngine;
 
-namespace RamenSea.Foundation3DEditorTests.Extensions {
-    public class InstantiateTests {
+namespace RamenSea.Foundation3DEditorTests.Extensions
+{
+    public class InstantiateTests
+    {
         private const string PREFAB_PATH = "Assets/Foundation3DInstantiateTest.prefab";
 
         [Test]
-        public void CopiesAnObjectThatIsNotAPrefab() {
+        public void CopiesAnObjectThatIsNotAPrefab()
+        {
             var original = new GameObject("Original");
             var copy = original.Instantiate();
             Assert.IsTrue(copy != null);
@@ -17,11 +20,13 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
             Object.DestroyImmediate(original);
         }
         [Test]
-        public void CopiesOnlyTheChildOfAPrefabAsset() {
+        public void CopiesOnlyTheChildOfAPrefabAsset()
+        {
             var original = new GameObject("Root");
             new GameObject("Child").transform.SetParent(original.transform);
             GameObject copy = null;
-            try {
+            try
+            {
                 var prefab = PrefabUtility.SaveAsPrefabAsset(original, PREFAB_PATH);
                 copy = prefab.transform.GetChild(0).gameObject.Instantiate();
                 StringAssert.StartsWith("Child", copy.name);
@@ -30,8 +35,11 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
                 copy = prefab.transform.GetChild(0).Instantiate().gameObject;
                 StringAssert.StartsWith("Child", copy.name);
                 Assert.IsNull(copy.transform.parent);
-            } finally {
-                if (copy != null) {
+            }
+            finally
+            {
+                if (copy != null)
+                {
                     Object.DestroyImmediate(copy.transform.root.gameObject);
                 }
                 Object.DestroyImmediate(original);
@@ -39,10 +47,12 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
             }
         }
         [Test]
-        public void KeepsTheLinkToAPrefabAsset() {
+        public void KeepsTheLinkToAPrefabAsset()
+        {
             var original = new GameObject("Original");
             GameObject instance = null;
-            try {
+            try
+            {
                 var prefab = PrefabUtility.SaveAsPrefabAsset(original, PREFAB_PATH);
                 instance = prefab.Instantiate();
                 Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
@@ -50,7 +60,9 @@ namespace RamenSea.Foundation3DEditorTests.Extensions {
                 instance = prefab.transform.Instantiate(original.transform).gameObject;
                 Assert.AreSame(prefab, PrefabUtility.GetCorrespondingObjectFromSource(instance));
                 Assert.AreSame(original.transform, instance.transform.parent);
-            } finally {
+            }
+            finally
+            {
                 Object.DestroyImmediate(instance);
                 Object.DestroyImmediate(original);
                 AssetDatabase.DeleteAsset(PREFAB_PATH);

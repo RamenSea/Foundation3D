@@ -12,71 +12,88 @@ using System.Threading.Tasks;
 
 public enum Kind { A, B }
 
-public struct Point {
-    private readonly int x;
-    public Point(int x) { this.x = x; }
-    public int X => this.x;
+public struct Point
+{
+    private readonly int _x;
+    public Point(int x) { _x = x; }
+    public int X => _x;
 }
 
 internal class NotSealed { }
 
-public class NoHashCode {
+public class NoHashCode
+{
     public override bool Equals(object other) => true;
 }
 
-public class NoEqualsOfObject : IEquatable<NoEqualsOfObject> {
+public class NoEqualsOfObject : IEquatable<NoEqualsOfObject>
+{
     public bool Equals(NoEqualsOfObject other) => true;
 }
 
-public class NotDisposable {
-    private readonly FileStream file = new("a", FileMode.Open);
-    public long Length => this.file.Length;
+public class NotDisposable
+{
+    private readonly FileStream _file = new("a", FileMode.Open);
+    public long Length => _file.Length;
 }
 
-public class NotDisposed : IDisposable {
-    private readonly FileStream file = new("a", FileMode.Open);
-    public long Length => this.file.Length;
+public class NotDisposed : IDisposable
+{
+    private readonly FileStream _file = new("a", FileMode.Open);
+    public long Length => _file.Length;
     public void Dispose() { }
 }
 
-public class GameFaults {
+public class GameFaults
+{
     public static int visible;
 
     public Task Work(CancellationToken token = default) => Task.Delay(1, token);
     public ValueTask<int> Value() => new(1);
-    public async Task Use(Stream file) {
+    public async Task Use(Stream file)
+    {
         await Task.Yield();
         file.WriteByte(1);
     }
 
-    public async void AsyncVoid() => await this.Work();
-    public void AsyncLambda() => new List<int>().ForEach(async _ => await this.Work());
-    public void Blocks() => this.Work().Wait();
-    public void NotObserved() { this.Work(); }
-    public async Task NotAwaited() {
-        this.Work();
-        await this.Work();
+    public async void AsyncVoid() => await Work();
+    public void AsyncLambda() => new List<int>().ForEach(async _ => await Work());
+    public void Blocks() => Work().Wait();
+    public void NotObserved() { Work(); }
+    public async Task NotAwaited()
+    {
+        Work();
+        await Work();
     }
-    public async Task TokenIsNotPassedOn(CancellationToken token) => await this.Work();
-    public async Task AwaitsTwice() {
-        var value = this.Value();
+    public async Task TokenIsNotPassedOn(CancellationToken token) => await Work();
+    public async Task AwaitsTwice()
+    {
+        var value = Value();
         await value;
         await value;
     }
-    public Task DisposesTooEarly() {
+    public Task DisposesTooEarly()
+    {
         using var file = new FileStream("a", FileMode.Open);
-        return this.Use(file);
+        return Use(file);
     }
 
-    public void CatchesAll() {
-        try {
-            this.Blocks();
-        } catch (Exception) { }
+    public void CatchesAll()
+    {
+        try
+        {
+            Blocks();
+        }
+        catch (Exception) { }
     }
-    public void LosesTheStack() {
-        try {
-            this.Blocks();
-        } catch (IOException e) {
+    public void LosesTheStack()
+    {
+        try
+        {
+            Blocks();
+        }
+        catch (IOException e)
+        {
             throw e;
         }
     }

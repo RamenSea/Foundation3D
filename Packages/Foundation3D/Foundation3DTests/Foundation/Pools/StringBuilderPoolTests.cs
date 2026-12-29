@@ -3,10 +3,13 @@ using System.Text;
 using NUnit.Framework;
 using RamenSea.Foundation.Pools;
 
-namespace RamenSea.Foundation3DTests.Pools {
-    public class StringBuilderPoolTests {
+namespace RamenSea.Foundation3DTests.Pools
+{
+    public class StringBuilderPoolTests
+    {
         [Test]
-        public void ReusesABuilderButNotAVeryLargeOne() {
+        public void ReusesABuilderButNotAVeryLargeOne()
+        {
             var pool = new StringBuilderPool();
             var small = pool.LocalGetRaw();
             small.Append("text");
@@ -20,7 +23,8 @@ namespace RamenSea.Foundation3DTests.Pools {
             Assert.AreNotSame(reused, pool.LocalGetRaw());
         }
         [Test]
-        public void SecondDisposeDoesNotTakeTheBuilderOfTheNextOwner() {
+        public void SecondDisposeDoesNotTakeTheBuilderOfTheNextOwner()
+        {
             var pool = new StringBuilderPool();
             var first = pool.LocalGet();
             var copy = first;
@@ -34,14 +38,16 @@ namespace RamenSea.Foundation3DTests.Pools {
             Assert.AreEqual("text", second.ToString());
         }
         [Test]
-        public void DisposeWithoutAPoolKeepsTheText() {
+        public void DisposeWithoutAPoolKeepsTheText()
+        {
             var scope = new StringBuilderScope(new StringBuilder("text"));
             scope.Dispose();
             Assert.AreEqual("text", scope.ToString());
             default(StringBuilderScope).Dispose();
         }
         [Test]
-        public void UseOfAWarmPoolMakesNoGarbage() {
+        public void UseOfAWarmPoolMakesNoGarbage()
+        {
             var pool = new StringBuilderPool();
             UseScopes(pool);
             var before = GC.GetAllocatedBytesForCurrentThread();
@@ -49,8 +55,10 @@ namespace RamenSea.Foundation3DTests.Pools {
             var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
             Assert.AreEqual(0, bytes);
         }
-        private static void UseScopes(StringBuilderPool pool) {
-            for (var i = 0; i < 1000; i++) {
+        private static void UseScopes(StringBuilderPool pool)
+        {
+            for (var i = 0; i < 1000; i++)
+            {
                 using var outer = pool.LocalGet();
                 using var inner = pool.LocalGet();
                 outer.Append('a');
@@ -61,7 +69,8 @@ namespace RamenSea.Foundation3DTests.Pools {
             }
         }
         [Test]
-        public void SecondRecycleDoesNotGiveOneBuilderToTwoOwners() {
+        public void SecondRecycleDoesNotGiveOneBuilderToTwoOwners()
+        {
             var pool = new StringBuilderPool();
             var builder = pool.LocalGetRaw();
             pool.Recycle(builder);
@@ -69,7 +78,8 @@ namespace RamenSea.Foundation3DTests.Pools {
             Assert.AreNotSame(pool.LocalGetRaw(), pool.LocalGetRaw());
         }
         [Test]
-        public void ScopeWritesCharsAndNumbersAsStringBuilderDoes() {
+        public void ScopeWritesCharsAndNumbersAsStringBuilderDoes()
+        {
             using var scope = new StringBuilderPool().LocalGet();
             scope.Append(new[] { 'a', 'b' });
             scope.Append('c');

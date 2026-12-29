@@ -7,101 +7,129 @@ using System.Threading.Tasks;
 using NUnit.Framework;
 using RamenSea.Foundation.Contexts;
 
-namespace RamenSea.Foundation3DTests.Contexts {
-    public class BaseContextTests {
-        private interface IHasLog {
-            public List<string> log { get; }
+namespace RamenSea.Foundation3DTests.Contexts
+{
+    public class BaseContextTests
+    {
+        private interface IHasLog
+        {
+            List<string> log { get; }
         }
-        private class Service: ITickable, IFixedTickable, ILateTickable, IDisposable {
-            private readonly string name;
-            private readonly List<string> log;
-            public Service(string name, List<string> log) {
-                this.name = name;
-                this.log = log;
+        private class Service : ITickable, IFixedTickable, ILateTickable, IDisposable
+        {
+            private readonly string _name;
+            private readonly List<string> _log;
+            public Service(string name, List<string> log)
+            {
+                _name = name;
+                _log = log;
             }
-            public void Tick(float deltaTime) => this.log.Add($"tick {this.name}");
-            public void FixedTick(float deltaTime) => this.log.Add($"fixed {this.name}");
-            public void LateTick(float deltaTime) => this.log.Add($"late {this.name}");
-            public void Dispose() => this.log.Add($"dispose {this.name}");
+            public void Tick(float deltaTime) => _log.Add($"tick {_name}");
+            public void FixedTick(float deltaTime) => _log.Add($"fixed {_name}");
+            public void LateTick(float deltaTime) => _log.Add($"late {_name}");
+            public void Dispose() => _log.Add($"dispose {_name}");
         }
-        private class GameContext: BaseContext, IHasLog {
+        private class GameContext : BaseContext, IHasLog
+        {
             public List<string> log { get; } = new();
-            public GameContext() {
-                this.Own(new Service("a", this.log));
-                this.Own(new Service("b", this.log));
+            public GameContext()
+            {
+                Own(new Service("a", log));
+                Own(new Service("b", log));
             }
         }
-        private class MatchContext: BaseContext {
+        private class MatchContext : BaseContext
+        {
             public GameContext game { get; }
-            public MatchContext(GameContext game, string name = "match"): base(game) {
+            public MatchContext(GameContext game, string name = "match") : base(game)
+            {
                 this.game = game;
-                this.Own(new Service(name, game.log));
+                Own(new Service(name, game.log));
             }
         }
         // The pattern in the package README for a constructor that can throw.
-        private class FailingContext: BaseContext {
-            public FailingContext(GameContext game): base(game) {
-                try {
-                    this.Own(new Service("failing", game.log));
+        private class FailingContext : BaseContext
+        {
+            public FailingContext(GameContext game) : base(game)
+            {
+                try
+                {
+                    Own(new Service("failing", game.log));
                     throw new InvalidOperationException("bad");
-                } catch {
-                    this.Dispose();
+                }
+                catch
+                {
+                    Dispose();
                     throw;
                 }
             }
         }
-        private class ActionContext: BaseContext {
-            private class OnDispose: IDisposable {
-                private readonly Action action;
-                public OnDispose(Action action) {
-                    this.action = action;
+        private class ActionContext : BaseContext
+        {
+            private class OnDispose : IDisposable
+            {
+                private readonly Action _action;
+                public OnDispose(Action action)
+                {
+                    _action = action;
                 }
-                public void Dispose() => this.action();
+                public void Dispose() => _action();
             }
-            public ActionContext(BaseContext? parent = null, params Action[] actions): base(parent) {
-                foreach (var action in actions) {
-                    this.Own(new OnDispose(action));
+            public ActionContext(BaseContext? parent = null, params Action[] actions) : base(parent)
+            {
+                foreach (var action in actions)
+                {
+                    Own(new OnDispose(action));
                 }
             }
-            public void OwnLate(object service) => this.Own(service);
+            public void OwnLate(object service) => Own(service);
         }
-        private class Target<T>: IInject<T> where T: class {
+        private class Target<T> : IInject<T> where T : class
+        {
             public T? context;
             public int count;
-            public void Inject(T context) {
+            public void Inject(T context)
+            {
                 this.context = context;
-                this.count++;
+                count++;
             }
         }
-        private class TwoContexts: IInject<MatchContext>, IInject<GameContext> {
+        private class TwoContexts : IInject<MatchContext>, IInject<GameContext>
+        {
             public MatchContext? match;
             public GameContext? game;
-            public void Inject(MatchContext context) => this.match = context;
-            public void Inject(GameContext context) => this.game = context;
+            public void Inject(MatchContext context) => match = context;
+            public void Inject(GameContext context) => game = context;
         }
-        private class NoContext: IInjectable { }
-        private class GroupContext: BaseContext {
-            public GroupContext(BaseContext parent, List<string> log): base(parent) {
-                this.Own(new Service("group", log));
+        private class NoContext : IInjectable { }
+        private class GroupContext : BaseContext
+        {
+            public GroupContext(BaseContext parent, List<string> log) : base(parent)
+            {
+                Own(new Service("group", log));
             }
         }
-        private class OtherGroupContext: GroupContext {
-            public OtherGroupContext(BaseContext parent, List<string> log): base(parent, log) { }
+        private class OtherGroupContext : GroupContext
+        {
+            public OtherGroupContext(BaseContext parent, List<string> log) : base(parent, log) { }
         }
-        private class GroupedContext: BaseContext {
+        private class GroupedContext : BaseContext
+        {
             public List<string> log { get; } = new();
             public GroupContext group { get; }
-            public GroupedContext(BaseContext? parent = null): base(parent) {
-                this.Own(new Service("before", this.log));
-                this.group = this.Own(new GroupContext(this, this.log));
-                this.Own(new Service("after", this.log));
+            public GroupedContext(BaseContext? parent = null) : base(parent)
+            {
+                Own(new Service("before", log));
+                group = Own(new GroupContext(this, log));
+                Own(new Service("after", log));
             }
-            public GroupContext AddGroup() => this.Own(new GroupContext(this, this.log));
-            public void AddOtherGroup() => this.Own(new OtherGroupContext(this, this.log));
+            public GroupContext AddGroup() => Own(new GroupContext(this, log));
+            public void AddOtherGroup() => Own(new OtherGroupContext(this, log));
         }
 
         [Test]
-        public void InjectsFromItself() {
+        public void InjectsFromItself()
+        {
             var match = new MatchContext(new GameContext());
             var target = new Target<MatchContext>();
             match.Inject(target);
@@ -109,21 +137,24 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.AreEqual(1, target.count);
         }
         [Test]
-        public void InjectsFromParent() {
+        public void InjectsFromParent()
+        {
             var game = new GameContext();
             var target = new Target<GameContext>();
             new MatchContext(game).Inject(target);
             Assert.AreSame(game, target.context);
         }
         [Test]
-        public void InjectsByInterface() {
+        public void InjectsByInterface()
+        {
             var game = new GameContext();
             var target = new Target<IHasLog>();
             new MatchContext(game).Inject(target);
             Assert.AreSame(game, target.context);
         }
         [Test]
-        public void InjectsEachContextOfOneTarget() {
+        public void InjectsEachContextOfOneTarget()
+        {
             var game = new GameContext();
             var match = new MatchContext(game);
             var target = new TwoContexts();
@@ -132,15 +163,18 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.AreSame(game, target.game);
         }
         [Test]
-        public void ThrowsWhenTargetHasNoContext() {
+        public void ThrowsWhenTargetHasNoContext()
+        {
             Assert.Throws<InvalidOperationException>(() => new GameContext().Inject(new NoContext()));
         }
         [Test]
-        public void ThrowsWhenNoContextFits() {
+        public void ThrowsWhenNoContextFits()
+        {
             Assert.Throws<InvalidOperationException>(() => new GameContext().Inject(new Target<MatchContext>()));
         }
         [Test]
-        public void TicksInOrder() {
+        public void TicksInOrder()
+        {
             var game = new GameContext();
             game.FixedTick(0.02f);
             game.Tick(0.1f);
@@ -149,14 +183,16 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 new[] { "fixed a", "fixed b", "tick a", "tick b", "late a", "late b" }, game.log);
         }
         [Test]
-        public void DisposesInReverseOrderOnce() {
+        public void DisposesInReverseOrderOnce()
+        {
             var game = new GameContext();
             game.Dispose();
             game.Dispose();
             CollectionAssert.AreEqual(new[] { "dispose b", "dispose a" }, game.log);
         }
         [Test]
-        public void DisposesChildrenFirst() {
+        public void DisposesChildrenFirst()
+        {
             var game = new GameContext();
             var match1 = new MatchContext(game, "match1");
             var match2 = new MatchContext(game, "match2");
@@ -166,7 +202,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "dispose match2", "dispose match1", "dispose b", "dispose a" }, game.log);
         }
         [Test]
-        public void ChildDisposeKeepsParent() {
+        public void ChildDisposeKeepsParent()
+        {
             var game = new GameContext();
             new MatchContext(game, "match1").Dispose();
             var match2 = new MatchContext(game, "match2");
@@ -175,10 +212,12 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.AreEqual("tick match2", game.log[^1]);
         }
         [Test]
-        public void ParentSpansChildContexts() {
+        public void ParentSpansChildContexts()
+        {
             var game = new GameContext();
             var match = new MatchContext(game);
-            for (var i = 0; i < 2; i++) {
+            for (var i = 0; i < 2; i++)
+            {
                 var level = new ActionContext(match);
                 var target = new TwoContexts();
                 level.Inject(target);
@@ -190,13 +229,15 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "dispose match", "dispose b", "dispose a" }, game.log);
         }
         [Test]
-        public void DisposedContextCannotBeParent() {
+        public void DisposedContextCannotBeParent()
+        {
             var game = new GameContext();
             game.Dispose();
             Assert.Throws<ObjectDisposedException>(() => new MatchContext(game));
         }
         [Test]
-        public void DisposeContinuesAfterErrors() {
+        public void DisposeContinuesAfterErrors()
+        {
             var game = new GameContext();
             new MatchContext(game, "match");
             var bad = new ActionContext(game, () => game.log.Add("dispose first"), () => throw new Exception("bad"));
@@ -207,7 +248,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             bad.Dispose();
         }
         [Test, Timeout(10000)]
-        public void ParentDisposesAfterChildError() {
+        public void ParentDisposesAfterChildError()
+        {
             var game = new GameContext();
             var bad = new ActionContext(game, () => throw new Exception("bad"));
             Assert.Throws<AggregateException>(() => bad.Dispose());
@@ -215,21 +257,24 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "dispose b", "dispose a" }, game.log);
         }
         [Test, Timeout(10000)]
-        public void ChildServiceCanDisposeParent() {
+        public void ChildServiceCanDisposeParent()
+        {
             var game = new GameContext();
             var child = new ActionContext(game, () => game.Dispose());
             child.Dispose();
             CollectionAssert.AreEqual(new[] { "dispose b", "dispose a" }, game.log);
         }
         [Test]
-        public void ThrowsAfterDispose() {
+        public void ThrowsAfterDispose()
+        {
             var context = new ActionContext();
             context.Dispose();
             Assert.Throws<ObjectDisposedException>(() => context.OwnLate(new object()));
             Assert.Throws<ObjectDisposedException>(() => context.Inject(new Target<ActionContext>()));
         }
         [Test]
-        public void ConstructorCanDisposeItsServicesAfterAnError() {
+        public void ConstructorCanDisposeItsServicesAfterAnError()
+        {
             var game = new GameContext();
             Assert.Throws<InvalidOperationException>(() => new FailingContext(game));
             CollectionAssert.AreEqual(new[] { "dispose failing" }, game.log);
@@ -237,7 +282,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "dispose failing", "dispose b", "dispose a" }, game.log);
         }
         [Test]
-        public void GroupTicksInOrder() {
+        public void GroupTicksInOrder()
+        {
             var match = new GroupedContext();
             match.FixedTick(0.02f);
             match.Tick(0.1f);
@@ -248,7 +294,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             }, match.log);
         }
         [Test]
-        public void GroupIsDisposedInOrderAndAfterOtherChildren() {
+        public void GroupIsDisposedInOrderAndAfterOtherChildren()
+        {
             var match = new GroupedContext();
             new ActionContext(match, () => match.log.Add("dispose level"));
             match.Dispose();
@@ -256,21 +303,24 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 new[] { "dispose level", "dispose after", "dispose group", "dispose before" }, match.log);
         }
         [Test]
-        public void InjectsFromGroup() {
+        public void InjectsFromGroup()
+        {
             var match = new GroupedContext();
             var target = new Target<GroupContext>();
             match.Inject(target);
             Assert.AreSame(match.group, target.context);
         }
         [Test]
-        public void InjectsFromGroupOfParent() {
+        public void InjectsFromGroupOfParent()
+        {
             var match = new GroupedContext();
             var target = new Target<GroupContext>();
             new ActionContext(match).Inject(target);
             Assert.AreSame(match.group, target.context);
         }
         [Test]
-        public void InjectsFromNestedGroup() {
+        public void InjectsFromNestedGroup()
+        {
             var root = new ActionContext();
             var match = new GroupedContext(root);
             root.OwnLate(match);
@@ -279,14 +329,16 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.AreSame(match.group, target.context);
         }
         [Test]
-        public void GroupInjectsFromItsParent() {
+        public void GroupInjectsFromItsParent()
+        {
             var match = new GroupedContext();
             var target = new Target<GroupedContext>();
             match.group.Inject(target);
             Assert.AreSame(match, target.context);
         }
         [Test]
-        public void NearestContextWinsOverGroupOfParent() {
+        public void NearestContextWinsOverGroupOfParent()
+        {
             var match = new GroupedContext();
             match.AddOtherGroup();
             var target = new Target<GroupContext>();
@@ -294,7 +346,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             Assert.AreSame(match.group, target.context);
         }
         [Test]
-        public void ThrowsWhenTwoGroupsFit() {
+        public void ThrowsWhenTwoGroupsFit()
+        {
             var match = new GroupedContext();
             match.AddOtherGroup();
             var error = Assert.Throws<InvalidOperationException>(() => match.Inject(new Target<GroupContext>()));
@@ -302,19 +355,22 @@ namespace RamenSea.Foundation3DTests.Contexts {
             match.Inject(new Target<OtherGroupContext>());
         }
         [Test]
-        public void OwnRejectsContextOfOtherParent() {
+        public void OwnRejectsContextOfOtherParent()
+        {
             var match = new GroupedContext();
             var other = new ActionContext(match);
             Assert.Throws<InvalidOperationException>(() => other.OwnLate(new ActionContext(match)));
         }
         [Test]
-        public void DoesNotInjectChildThatIsNotOwned() {
+        public void DoesNotInjectChildThatIsNotOwned()
+        {
             var game = new GameContext();
             new MatchContext(game);
             Assert.Throws<InvalidOperationException>(() => game.Inject(new Target<MatchContext>()));
         }
         [Test]
-        public void NewGroupReplacesDisposedGroup() {
+        public void NewGroupReplacesDisposedGroup()
+        {
             var match = new GroupedContext();
             match.group.Dispose();
             Assert.Throws<InvalidOperationException>(() => match.Inject(new Target<GroupContext>()));
@@ -323,15 +379,18 @@ namespace RamenSea.Foundation3DTests.Contexts {
             match.Inject(target);
             Assert.AreSame(group, target.context);
         }
-        private class GroupTick: ITickable {
-            private readonly Action action;
-            public GroupTick(Action action) {
-                this.action = action;
+        private class GroupTick : ITickable
+        {
+            private readonly Action _action;
+            public GroupTick(Action action)
+            {
+                _action = action;
             }
-            public void Tick(float deltaTime) => this.action();
+            public void Tick(float deltaTime) => _action();
         }
         [Test]
-        public void ServiceThatDisposesAGroupInTickSkipsNoOther() {
+        public void ServiceThatDisposesAGroupInTickSkipsNoOther()
+        {
             var context = new ActionContext();
             var log = new List<string>();
             var group = new GroupContext(context, log);
@@ -342,12 +401,14 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "tick group", "dispose group", "tick last" }, log);
         }
         [Test]
-        public void GroupDisposedAfterANestedTickSkipsNoOther() {
+        public void GroupDisposedAfterANestedTickSkipsNoOther()
+        {
             var context = new ActionContext();
             var log = new List<string>();
             var group = new GroupContext(context, log);
             context.OwnLate(group);
-            context.OwnLate(new GroupTick(() => {
+            context.OwnLate(new GroupTick(() =>
+            {
                 context.LateTick(0.1f);
                 group.Dispose();
             }));
@@ -357,7 +418,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 new[] { "tick group", "late group", "late last", "dispose group", "tick last" }, log);
         }
         [Test]
-        public void ServiceThatIsAddedInATickAlsoTicks() {
+        public void ServiceThatIsAddedInATickAlsoTicks()
+        {
             var context = new ActionContext();
             var log = new List<string>();
             context.OwnLate(new GroupTick(() => context.OwnLate(new Service("new", log))));
@@ -365,7 +427,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "tick new" }, log);
         }
         [Test]
-        public void ServiceThatDisposesAnEarlierGroupIsDisposedOnce() {
+        public void ServiceThatDisposesAnEarlierGroupIsDisposedOnce()
+        {
             var log = new List<string>();
             var context = new ActionContext();
             var group = new GroupContext(context, log);
@@ -376,7 +439,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { "dispose last", "dispose group", "dispose middle" }, log);
         }
         [Test]
-        public void ContextReleasesADisposedGroupAndChild() {
+        public void ContextReleasesADisposedGroupAndChild()
+        {
             var context = new ActionContext();
             var references = AddAndDispose(context);
             GC.Collect();
@@ -386,9 +450,11 @@ namespace RamenSea.Foundation3DTests.Contexts {
             GC.KeepAlive(context);
         }
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static List<WeakReference> AddAndDispose(ActionContext context) {
+        private static List<WeakReference> AddAndDispose(ActionContext context)
+        {
             var references = new List<WeakReference>();
-            for (var i = 0; i < 100; i++) {
+            for (var i = 0; i < 100; i++)
+            {
                 var group = new ActionContext(context);
                 context.OwnLate(group);
                 group.Dispose();
@@ -404,7 +470,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             return references;
         }
         [Test]
-        public void ContextReleasesAGroupThatIsDisposedInAFailedTick() {
+        public void ContextReleasesAGroupThatIsDisposedInAFailedTick()
+        {
             var context = new ActionContext();
             var reference = DisposeAGroupInAFailedTick(context);
             GC.Collect();
@@ -412,25 +479,29 @@ namespace RamenSea.Foundation3DTests.Contexts {
             GC.KeepAlive(context);
         }
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static WeakReference DisposeAGroupInAFailedTick(ActionContext context) {
+        private static WeakReference DisposeAGroupInAFailedTick(ActionContext context)
+        {
             var group = new ActionContext(context);
             var reference = new WeakReference(group);
             context.OwnLate(group);
-            context.OwnLate(new GroupTick(() => {
+            context.OwnLate(new GroupTick(() =>
+            {
                 (reference.Target as ActionContext)?.Dispose();
                 throw new InvalidOperationException();
             }));
             Assert.Throws<InvalidOperationException>(() => context.Tick(0.1f));
             return reference;
         }
-        private class DeltaTimes: ITickable, IFixedTickable, ILateTickable {
+        private class DeltaTimes : ITickable, IFixedTickable, ILateTickable
+        {
             public readonly List<float> values = new();
-            public void Tick(float deltaTime) => this.values.Add(deltaTime);
-            public void FixedTick(float deltaTime) => this.values.Add(deltaTime);
-            public void LateTick(float deltaTime) => this.values.Add(deltaTime);
+            public void Tick(float deltaTime) => values.Add(deltaTime);
+            public void FixedTick(float deltaTime) => values.Add(deltaTime);
+            public void LateTick(float deltaTime) => values.Add(deltaTime);
         }
         [Test]
-        public void ServicesGetTheDeltaTimeOfTheCall() {
+        public void ServicesGetTheDeltaTimeOfTheCall()
+        {
             var context = new ActionContext();
             var service = new DeltaTimes();
             context.OwnLate(service);
@@ -440,13 +511,16 @@ namespace RamenSea.Foundation3DTests.Contexts {
             CollectionAssert.AreEqual(new[] { 0.25f, 0.5f, 0.75f }, service.values);
         }
         [Test]
-        public void OwnRejectsNull() {
+        public void OwnRejectsNull()
+        {
             Assert.Throws<ArgumentNullException>(() => new ActionContext().OwnLate(null!));
         }
         [Test, Timeout(30000)]
-        public void ChildrenCanRunOnManyThreads() {
+        public void ChildrenCanRunOnManyThreads()
+        {
             var root = new ActionContext();
-            Parallel.For(0, 20000, i => {
+            Parallel.For(0, 20000, i =>
+            {
                 var child = new ActionContext(root);
                 child.Inject(new Target<ActionContext>());
                 child.Dispose();
@@ -454,23 +528,30 @@ namespace RamenSea.Foundation3DTests.Contexts {
             root.Dispose();
         }
         [Test, Timeout(30000)]
-        public void ChildFindsAGroupWhileItsParentReleasesOthers() {
-            for (var round = 0; round < 100; round++) {
+        public void ChildFindsAGroupWhileItsParentReleasesOthers()
+        {
+            for (var round = 0; round < 100; round++)
+            {
                 InjectWhileGroupsAreDisposed(groupCount: 100, servicesInEach: 0);
             }
         }
         [Test, Timeout(30000)]
-        public void ChildFindsAGroupWhileAnotherOneIsDisposed() {
-            for (var round = 0; round < 3000; round++) {
+        public void ChildFindsAGroupWhileAnotherOneIsDisposed()
+        {
+            for (var round = 0; round < 3000; round++)
+            {
                 InjectWhileGroupsAreDisposed(groupCount: 1, servicesInEach: 200);
             }
         }
-        private static void InjectWhileGroupsAreDisposed(int groupCount, int servicesInEach) {
+        private static void InjectWhileGroupsAreDisposed(int groupCount, int servicesInEach)
+        {
             var root = new ActionContext();
             var groups = new List<ActionContext>();
-            for (var i = 0; i < groupCount; i++) {
+            for (var i = 0; i < groupCount; i++)
+            {
                 var group = new ActionContext(root);
-                for (var j = 0; j < servicesInEach; j++) {
+                for (var j = 0; j < servicesInEach; j++)
+                {
                     group.OwnLate(new object());
                 }
                 groups.Add(group);
@@ -480,18 +561,25 @@ namespace RamenSea.Foundation3DTests.Contexts {
             var child = new ActionContext(root);
             using var isInjecting = new ManualResetEventSlim();
             var isDone = 0;
-            Parallel.Invoke(() => {
-                try {
-                    while (Volatile.Read(ref isDone) == 0) {
+            Parallel.Invoke(() =>
+            {
+                try
+                {
+                    while (Volatile.Read(ref isDone) == 0)
+                    {
                         child.Inject(new Target<GroupContext>());
                         isInjecting.Set();
                     }
-                } finally {
+                }
+                finally
+                {
                     isInjecting.Set();
                 }
-            }, () => {
+            }, () =>
+            {
                 isInjecting.Wait();
-                foreach (var group in groups) {
+                foreach (var group in groups)
+                {
                     group.Dispose();
                 }
                 Volatile.Write(ref isDone, 1);

@@ -2,10 +2,13 @@ using System;
 using NUnit.Framework;
 using RamenSea.Foundation.General;
 
-namespace RamenSea.Foundation3DTests.General {
-    public class LockPredictableRandomTest {
+namespace RamenSea.Foundation3DTests.General
+{
+    public class LockPredictableRandomTest
+    {
         [Test]
-        public void LockedToValues() {
+        public void LockedToValues()
+        {
             var seedToTest = 1;
             var r = new PredictableRandom(seedToTest);
             var predictedValues = new int[] {
@@ -27,14 +30,16 @@ namespace RamenSea.Foundation3DTests.General {
                 1406361028,
                 607156385,
             };
-            foreach (var predictedValue in predictedValues) {
+            foreach (var predictedValue in predictedValues)
+            {
                 Assert.AreEqual(predictedValue, r.Next());
             }
             r.Reseed(seedToTest);
-            foreach (var predictedValue in predictedValues) {
+            foreach (var predictedValue in predictedValues)
+            {
                 Assert.AreEqual(predictedValue, r.Next());
             }
-            
+
 
             seedToTest = 9542134;
             r = new PredictableRandom(seedToTest);
@@ -140,16 +145,19 @@ namespace RamenSea.Foundation3DTests.General {
                 730118314,
                 408018473,
             };
-            foreach (var predictedValue in predictedValues) {
+            foreach (var predictedValue in predictedValues)
+            {
                 Assert.AreEqual(predictedValue, r.Next());
             }
             r.Reseed(seedToTest);
-            foreach (var predictedValue in predictedValues) {
+            foreach (var predictedValue in predictedValues)
+            {
                 Assert.AreEqual(predictedValue, r.Next());
             }
         }
         [Test]
-        public void NextRejectsAnImpossibleRange() {
+        public void NextRejectsAnImpossibleRange()
+        {
             var r = new PredictableRandom(1);
             Assert.Throws<ArgumentOutOfRangeException>(() => r.Next(-5));
             Assert.Throws<ArgumentOutOfRangeException>(() => r.Next(10, 0));
@@ -158,9 +166,11 @@ namespace RamenSea.Foundation3DTests.General {
         }
         // The values are from System.Random(1) on .NET 10.
         [Test]
-        public void OtherMethodsAreLockedToValues() {
+        public void OtherMethodsAreLockedToValues()
+        {
             var r = new PredictableRandom(1);
-            int[] Draw(Func<int> next) {
+            int[] Draw(Func<int> next)
+            {
                 r.Reseed(1);
                 return new[] { next(), next(), next(), next() };
             }

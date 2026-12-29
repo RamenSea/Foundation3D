@@ -3,27 +3,33 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 
-namespace RamenSea.Foundation.Contexts {
+namespace RamenSea.Foundation.Contexts
+{
     /// <summary>
     /// Calls one IInject&lt;TContext&gt; of a target.
     /// </summary>
-    internal abstract class Injector {
-        private static readonly ConcurrentDictionary<Type, Injector[]> Cache = new();
+    internal abstract class Injector
+    {
+        private static readonly ConcurrentDictionary<Type, Injector[]> s_cache = new();
 
         public abstract Type contextType { get; }
         public abstract void Inject(IInjectable target, BaseContext context);
 
-        public static Injector[] For(Type targetType) => Cache.GetOrAdd(targetType, Create);
+        public static Injector[] For(Type targetType) => s_cache.GetOrAdd(targetType, Create);
 
-        private static Injector[] Create(Type targetType) {
+        private static Injector[] Create(Type targetType)
+        {
             var injectors = new List<Injector>();
-            foreach (var type in targetType.GetInterfaces()) {
-                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IInject<>)) {
+            foreach (var type in targetType.GetInterfaces())
+            {
+                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IInject<>))
+                {
                     var injectorType = typeof(Injector<>).MakeGenericType(type.GetGenericArguments());
-                    injectors.Add((Injector) Activator.CreateInstance(injectorType)!);
+                    injectors.Add((Injector)Activator.CreateInstance(injectorType)!);
                 }
             }
-            if (injectors.Count == 0) {
+            if (injectors.Count == 0)
+            {
                 throw new InvalidOperationException(
                     $"{targetType.Name} must implement IInject<TContext>, not IInjectable.");
             }
@@ -31,11 +37,13 @@ namespace RamenSea.Foundation.Contexts {
         }
     }
 
-    internal sealed class Injector<TContext>: Injector where TContext: class {
+    internal sealed class Injector<TContext> : Injector where TContext : class
+    {
         public override Type contextType => typeof(TContext);
 
-        public override void Inject(IInjectable target, BaseContext context) {
-            ((IInject<TContext>) target).Inject((TContext) (object) context);
+        public override void Inject(IInjectable target, BaseContext context)
+        {
+            ((IInject<TContext>)target).Inject((TContext)(object)context);
         }
     }
 }

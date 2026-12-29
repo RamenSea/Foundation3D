@@ -13,9 +13,11 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
-namespace Tests {
+namespace Tests
+{
     // These tests use the addressable prefabs of this project.
-    public class AddressableRecyclerTests {
+    public class AddressableRecyclerTests
+    {
         // It has an AddressableRecyclerObject on its root.
         private static AssetReference Good() => new("78899a696d2d446adacf539b38c142cb");
         // It has none.
@@ -23,91 +25,107 @@ namespace Tests {
         // It has a HookObject.
         private static AssetReference Hooks() => new("5e3c1f0a9b7d4c62a8f4d1e6b2093c75");
 
-        public class CountingRecycler: AddressableRecyclerBehavior {
+        public class CountingRecycler : AddressableRecyclerBehavior
+        {
             public int hooks;
             public Action<AddressableRecyclerObject> onRecycle;
-            protected override void OnRecycle(AddressableRecyclerObject t) {
-                this.hooks++;
-                this.onRecycle?.Invoke(t);
+            protected override void OnRecycle(AddressableRecyclerObject t)
+            {
+                hooks++;
+                onRecycle?.Invoke(t);
             }
         }
         // No prefab has it.
-        public class Missing: MonoBehaviour { }
-        public class SpawnerContext: BaseContext { }
-        public class Owner: MonoBehaviour {
+        public class Missing : MonoBehaviour { }
+        public class SpawnerContext : BaseContext { }
+        public class Owner : MonoBehaviour
+        {
             public Action onDestroy;
-            private void OnDestroy() => this.onDestroy();
+            private void OnDestroy() => onDestroy();
         }
 
-        private GameObject root;
-        private CountingRecycler recycler;
+        private GameObject _root;
+        private CountingRecycler _recycler;
 
         [SetUp]
-        public void SetUp() {
-            this.root = new GameObject("Root");
-            this.recycler = new GameObject("Recycler").AddComponent<CountingRecycler>();
-            foreach (var key in new[] { Good(), NoComponent(), Hooks() }) {
-                this.recycler.SetParent<AddressableRecyclerObject>(key, this.root.transform);
+        public void SetUp()
+        {
+            _root = new GameObject("Root");
+            _recycler = new GameObject("Recycler").AddComponent<CountingRecycler>();
+            foreach (var key in new[] { Good(), NoComponent(), Hooks() })
+            {
+                _recycler.SetParent<AddressableRecyclerObject>(key, _root.transform);
             }
         }
         // Without it, each early load gets its own operation, and the watch handles of these tests prove nothing.
         [UnitySetUp]
-        public IEnumerator InitializeAddressables() {
+        public IEnumerator InitializeAddressables()
+        {
             yield return Addressables.InitializeAsync();
         }
         [UnityTearDown]
-        public IEnumerator TearDown() {
-            if (this.recycler != null) {
-                Object.Destroy(this.recycler.gameObject);
+        public IEnumerator TearDown()
+        {
+            if (_recycler != null)
+            {
+                Object.Destroy(_recycler.gameObject);
             }
-            Object.Destroy(this.root);
+            Object.Destroy(_root);
             yield return null;
         }
-        private int Children() => this.root.transform.childCount;
+        private int Children() => _root.transform.childCount;
 
-        private static async UniTask AssertCanceled(UniTask<AddressableRecyclerObject> task) {
-            try {
+        private static async UniTask AssertCanceled(UniTask<AddressableRecyclerObject> task)
+        {
+            try
+            {
                 await task;
-            } catch (OperationCanceledException) {
+            }
+            catch (OperationCanceledException)
+            {
                 return;
             }
             Assert.Fail("The task was not canceled");
         }
 
         [UnityTest]
-        public IEnumerator ReusesObjectsAndIgnoresADoubleRecycle() => UniTask.ToCoroutine(async () => {
-            var (a, b) = await UniTask.WhenAll(this.recycler.Get<AddressableRecyclerObject>(Good()),
-                this.recycler.Get<AddressableRecyclerObject>(Good()));
+        public IEnumerator ReusesObjectsAndIgnoresADoubleRecycle() => UniTask.ToCoroutine(async () =>
+        {
+            var (a, b) = await UniTask.WhenAll(_recycler.Get<AddressableRecyclerObject>(Good()),
+                _recycler.Get<AddressableRecyclerObject>(Good()));
             Assert.AreNotSame(a, b);
             a.Recycle();
             a.Recycle();
-            Assert.AreEqual(1, this.recycler.hooks);
-            Assert.AreSame(a, await this.recycler.Get<AddressableRecyclerObject>(Good()));
-            Assert.AreNotSame(a, await this.recycler.Get<AddressableRecyclerObject>(Good()));
+            Assert.AreEqual(1, _recycler.hooks);
+            Assert.AreSame(a, await _recycler.Get<AddressableRecyclerObject>(Good()));
+            Assert.AreNotSame(a, await _recycler.Get<AddressableRecyclerObject>(Good()));
         });
         [UnityTest]
-        public IEnumerator DestroyDuringALoadCancelsGet() => UniTask.ToCoroutine(async () => {
-            var get = this.recycler.Get<AddressableRecyclerObject>(Good());
-            Object.DestroyImmediate(this.recycler.gameObject);
+        public IEnumerator DestroyDuringALoadCancelsGet() => UniTask.ToCoroutine(async () =>
+        {
+            var get = _recycler.Get<AddressableRecyclerObject>(Good());
+            Object.DestroyImmediate(_recycler.gameObject);
             await AssertCanceled(get);
-            await AssertCanceled(this.recycler.Get<AddressableRecyclerObject>(Good()));
+            await AssertCanceled(_recycler.Get<AddressableRecyclerObject>(Good()));
             await UniTask.DelayFrame(5);
-            Assert.AreEqual(0, this.Children());
+            Assert.AreEqual(0, Children());
         });
         // Unity does not call OnDestroy on it.
-        private CountingRecycler NeverActiveRecycler() {
+        private CountingRecycler NeverActiveRecycler()
+        {
             var inactive = new GameObject("Inactive");
             inactive.SetActive(false);
             var neverActive = inactive.AddComponent<CountingRecycler>();
-            neverActive.SetParent<AddressableRecyclerObject>(Good(), this.root.transform);
+            neverActive.SetParent<AddressableRecyclerObject>(Good(), _root.transform);
             return neverActive;
         }
         [UnityTest]
-        public IEnumerator DestroyOfARecyclerThatWasNeverActiveCancelsGetAndUnloadsTheAsset() => UniTask.ToCoroutine(async () => {
-            var neverActive = this.NeverActiveRecycler();
+        public IEnumerator DestroyOfARecyclerThatWasNeverActiveCancelsGetAndUnloadsTheAsset() => UniTask.ToCoroutine(async () =>
+        {
+            var neverActive = NeverActiveRecycler();
             var first = neverActive.Get<AddressableRecyclerObject>(Good());
             var second = neverActive.Get<AddressableRecyclerObject>(Good());
-            var preload = neverActive.Preload<AddressableRecyclerObject>(Good()).ContinueWith(() => (AddressableRecyclerObject) null);
+            var preload = neverActive.Preload<AddressableRecyclerObject>(Good()).ContinueWith(() => (AddressableRecyclerObject)null);
             Assert.AreEqual(UniTaskStatus.Pending, first.Status);
             Object.DestroyImmediate(neverActive.gameObject);
             var watch = Addressables.LoadAssetAsync<GameObject>(Good());
@@ -115,7 +133,7 @@ namespace Tests {
             await AssertCanceled(second);
             await AssertCanceled(preload);
             await AssertCanceled(neverActive.Get<AddressableRecyclerObject>(Good()));
-            Assert.AreEqual(0, this.Children());
+            Assert.AreEqual(0, Children());
 
             // Nothing else holds the asset, so this release unloads it.
             await watch.Task;
@@ -124,11 +142,13 @@ namespace Tests {
             Assert.IsFalse(watch.IsValid());
         });
         [UnityTest]
-        public IEnumerator DestroyOfARecyclerThatWasNeverActiveCancelsALoadThatEnds() => UniTask.ToCoroutine(async () => {
-            var neverActive = this.NeverActiveRecycler();
+        public IEnumerator DestroyOfARecyclerThatWasNeverActiveCancelsALoadThatEnds() => UniTask.ToCoroutine(async () =>
+        {
+            var neverActive = NeverActiveRecycler();
             var watch = Addressables.LoadAssetAsync<GameObject>(NoComponent());
             // It waits for the load before Get does, so the recycler is gone just before its load ends.
-            async UniTask DestroyWhenLoaded() {
+            async UniTask DestroyWhenLoaded()
+            {
                 await watch.Task;
                 Object.DestroyImmediate(neverActive.gameObject);
             }
@@ -139,8 +159,9 @@ namespace Tests {
             Addressables.Release(watch);
         });
         [UnityTest]
-        public IEnumerator DestroyOfARecyclerThatWasNeverActiveUnloadsAPreloadedAsset() => UniTask.ToCoroutine(async () => {
-            var neverActive = this.NeverActiveRecycler();
+        public IEnumerator DestroyOfARecyclerThatWasNeverActiveUnloadsAPreloadedAsset() => UniTask.ToCoroutine(async () =>
+        {
+            var neverActive = NeverActiveRecycler();
             await neverActive.Preload<AddressableRecyclerObject>(Good());
             var watch = Addressables.LoadAssetAsync<GameObject>(Good());
             await watch.Task;
@@ -153,13 +174,14 @@ namespace Tests {
             Assert.IsFalse(watch.IsValid(), "The recycler still holds the asset");
         });
         [UnityTest]
-        public IEnumerator DestroyOfAnObjectThatWasNeverActiveUnloadsTheAsset() => UniTask.ToCoroutine(async () => {
-            this.root.SetActive(false);
-            var used = await this.recycler.Get<AddressableRecyclerObject>(Good());
+        public IEnumerator DestroyOfAnObjectThatWasNeverActiveUnloadsTheAsset() => UniTask.ToCoroutine(async () =>
+        {
+            _root.SetActive(false);
+            var used = await _recycler.Get<AddressableRecyclerObject>(Good());
             Assert.IsFalse(used.gameObject.activeInHierarchy);
             var watch = Addressables.LoadAssetAsync<GameObject>(Good());
             await watch.Task;
-            Object.Destroy(this.recycler.gameObject);
+            Object.Destroy(_recycler.gameObject);
             Object.Destroy(used.gameObject);
             await UniTask.DelayFrame(2);
 
@@ -168,13 +190,14 @@ namespace Tests {
             Assert.IsFalse(watch.IsValid(), "The object still holds the asset");
         });
         [UnityTest]
-        public IEnumerator DestroyOfAnObjectThatBecameActiveReleasesTheAssetOnce() => UniTask.ToCoroutine(async () => {
-            this.root.SetActive(false);
-            var used = await this.recycler.Get<AddressableRecyclerObject>(Good());
-            this.root.SetActive(true);
+        public IEnumerator DestroyOfAnObjectThatBecameActiveReleasesTheAssetOnce() => UniTask.ToCoroutine(async () =>
+        {
+            _root.SetActive(false);
+            var used = await _recycler.Get<AddressableRecyclerObject>(Good());
+            _root.SetActive(true);
             var watch = Addressables.LoadAssetAsync<GameObject>(Good());
             await watch.Task;
-            Object.Destroy(this.recycler.gameObject);
+            Object.Destroy(_recycler.gameObject);
             Object.Destroy(used.gameObject);
             await UniTask.DelayFrame(2);
 
@@ -184,8 +207,9 @@ namespace Tests {
             Assert.IsFalse(watch.IsValid(), "The object still holds the asset");
         });
         [UnityTest]
-        public IEnumerator RecycleDestroysTheObjectOfADestroyedRecyclerThatWasNeverActive() => UniTask.ToCoroutine(async () => {
-            var neverActive = this.NeverActiveRecycler();
+        public IEnumerator RecycleDestroysTheObjectOfADestroyedRecyclerThatWasNeverActive() => UniTask.ToCoroutine(async () =>
+        {
+            var neverActive = NeverActiveRecycler();
             var used = await neverActive.Get<AddressableRecyclerObject>(Good());
             Object.DestroyImmediate(neverActive.gameObject);
             Assert.IsTrue(used != null);
@@ -195,19 +219,21 @@ namespace Tests {
             Assert.IsTrue(used == null);
         });
         [UnityTest]
-        public IEnumerator TokenCancelsOneGetOnly() => UniTask.ToCoroutine(async () => {
+        public IEnumerator TokenCancelsOneGetOnly() => UniTask.ToCoroutine(async () =>
+        {
             using var source = new CancellationTokenSource();
-            var canceled = this.recycler.Get<AddressableRecyclerObject>(Good(), source.Token);
-            var other = this.recycler.Get<AddressableRecyclerObject>(Good());
+            var canceled = _recycler.Get<AddressableRecyclerObject>(Good(), source.Token);
+            var other = _recycler.Get<AddressableRecyclerObject>(Good());
             source.Cancel();
             Assert.AreEqual(UniTaskStatus.Canceled, canceled.Status);
             Assert.AreEqual(UniTaskStatus.Pending, other.Status);
             await AssertCanceled(canceled);
             Assert.IsTrue(await other != null);
-            Assert.AreEqual(1, this.Children());
+            Assert.AreEqual(1, Children());
         });
         [UnityTest]
-        public IEnumerator TokenCancelsAGetWithALoadThatFails() => UniTask.ToCoroutine(async () => {
+        public IEnumerator TokenCancelsAGetWithALoadThatFails() => UniTask.ToCoroutine(async () =>
+        {
             using var source = new CancellationTokenSource();
             var pool = new AddressableRecycler<AddressableRecyclerObject>(NoComponent());
             var canceled = pool.Get(source.Token);
@@ -215,45 +241,53 @@ namespace Tests {
             await AssertCanceled(canceled);
             pool.Release();
         });
-        private static async UniTask<int> ThreadAfterCancel(UniTask<AddressableRecyclerObject> canceled) {
+        private static async UniTask<int> ThreadAfterCancel(UniTask<AddressableRecyclerObject> canceled)
+        {
             await AssertCanceled(canceled);
             return Thread.CurrentThread.ManagedThreadId;
         }
         [UnityTest]
-        public IEnumerator ACancelOnADifferentThreadContinuesOnTheMainThread() => UniTask.ToCoroutine(async () => {
+        public IEnumerator ACancelOnADifferentThreadContinuesOnTheMainThread() => UniTask.ToCoroutine(async () =>
+        {
             using var source = new CancellationTokenSource();
             var main = Thread.CurrentThread.ManagedThreadId;
-            var canceled = this.recycler.Get<AddressableRecyclerObject>(Good(), source.Token);
+            var canceled = _recycler.Get<AddressableRecyclerObject>(Good(), source.Token);
             var thread = ThreadAfterCancel(canceled);
             Task.Run(source.Cancel).Wait();
             Assert.AreEqual(main, await thread);
         });
         [Test]
-        public void RecycleOfAnObjectWithoutARecyclerThrows() {
+        public void RecycleOfAnObjectWithoutARecyclerThrows()
+        {
             var placed = new GameObject("Placed").AddComponent<AddressableRecyclerObject>();
-            placed.transform.SetParent(this.root.transform, false);
-            var error = Assert.Throws<BaseFoundationException>(() => this.recycler.Recycle(placed));
+            placed.transform.SetParent(_root.transform, false);
+            var error = Assert.Throws<BaseFoundationException>(() => _recycler.Recycle(placed));
             StringAssert.Contains("Placed has no recycler", error.Message);
         }
         [UnityTest]
-        public IEnumerator AWrongTypeDoesNotBreakTheKey() => UniTask.ToCoroutine(async () => {
+        public IEnumerator AWrongTypeDoesNotBreakTheKey() => UniTask.ToCoroutine(async () =>
+        {
             var go = new GameObject("New");
-            go.transform.SetParent(this.root.transform, false);
+            go.transform.SetParent(_root.transform, false);
             var unused = go.AddComponent<CountingRecycler>();
             unused.SetParent<Missing>(Hooks(), go.transform);
             await unused.Preload<Missing>(Hooks());
-            try {
+            try
+            {
                 await unused.Get<Missing>(Hooks());
                 Assert.Fail("Get did not throw");
-            } catch (BaseFoundationException e) {
+            }
+            catch (BaseFoundationException e)
+            {
                 StringAssert.Contains("has no Missing", e.Message);
             }
             Assert.IsTrue(await unused.Get<HookObject>(Hooks()) != null);
             Assert.AreEqual(1, go.transform.childCount, "The object of the failed Get is not in the pool");
         });
         [UnityTest]
-        public IEnumerator GetAndRecycleRunTheHooksOfTheObject() => UniTask.ToCoroutine(async () => {
-            var item = await this.recycler.Get<HookObject>(Hooks());
+        public IEnumerator GetAndRecycleRunTheHooksOfTheObject() => UniTask.ToCoroutine(async () =>
+        {
+            var item = await _recycler.Get<HookObject>(Hooks());
             Assert.AreEqual(1, item.gets);
             Assert.AreEqual(0, item.recycles);
             item.Recycle();
@@ -261,79 +295,94 @@ namespace Tests {
             Assert.AreEqual(1, item.recycles);
         });
         [UnityTest]
-        public IEnumerator RecycleInOnGetDoesNothing() => UniTask.ToCoroutine(async () => {
-            var item = await this.recycler.Get<HookObject>(Hooks());
+        public IEnumerator RecycleInOnGetDoesNothing() => UniTask.ToCoroutine(async () =>
+        {
+            var item = await _recycler.Get<HookObject>(Hooks());
             item.Recycle();
             item.onGet = item.Recycle;
-            Assert.AreSame(item, await this.recycler.Get<HookObject>(Hooks()));
+            Assert.AreSame(item, await _recycler.Get<HookObject>(Hooks()));
             Assert.IsTrue(item.gameObject.activeSelf);
-            Assert.AreNotSame(item, await this.recycler.Get<HookObject>(Hooks()));
+            Assert.AreNotSame(item, await _recycler.Get<HookObject>(Hooks()));
         });
         [UnityTest]
-        public IEnumerator ReusesAnObjectWithoutAnAddressableRecyclerObject() => UniTask.ToCoroutine(async () => {
-            var component = await this.recycler.Get<MonoBehaviour>(NoComponent());
+        public IEnumerator ReusesAnObjectWithoutAnAddressableRecyclerObject() => UniTask.ToCoroutine(async () =>
+        {
+            var component = await _recycler.Get<MonoBehaviour>(NoComponent());
             Assert.IsNotInstanceOf<AddressableRecyclerObject>(component);
-            this.recycler.Recycle(component);
+            _recycler.Recycle(component);
             Assert.IsFalse(component.gameObject.activeSelf);
-            Assert.AreSame(component, await this.recycler.Get<MonoBehaviour>(NoComponent()));
+            Assert.AreSame(component, await _recycler.Get<MonoBehaviour>(NoComponent()));
         });
         [UnityTest]
-        public IEnumerator RecycleInTheHookDoesNothing() => UniTask.ToCoroutine(async () => {
-            this.recycler.onRecycle = t => t.Recycle();
-            var item = await this.recycler.Get<AddressableRecyclerObject>(Good());
+        public IEnumerator RecycleInTheHookDoesNothing() => UniTask.ToCoroutine(async () =>
+        {
+            _recycler.onRecycle = t => t.Recycle();
+            var item = await _recycler.Get<AddressableRecyclerObject>(Good());
             item.Recycle();
-            Assert.AreEqual(1, this.recycler.hooks);
+            Assert.AreEqual(1, _recycler.hooks);
             Assert.IsFalse(item.gameObject.activeSelf);
-            Assert.AreSame(item, await this.recycler.Get<AddressableRecyclerObject>(Good()));
-            Assert.AreNotSame(item, await this.recycler.Get<AddressableRecyclerObject>(Good()));
+            Assert.AreSame(item, await _recycler.Get<AddressableRecyclerObject>(Good()));
+            Assert.AreNotSame(item, await _recycler.Get<AddressableRecyclerObject>(Good()));
         });
         [UnityTest]
-        public IEnumerator RecycleOfAnObjectOfADifferentRecyclerThrows() => UniTask.ToCoroutine(async () => {
-            var item = await this.recycler.Get<AddressableRecyclerObject>(Good());
+        public IEnumerator RecycleOfAnObjectOfADifferentRecyclerThrows() => UniTask.ToCoroutine(async () =>
+        {
+            var item = await _recycler.Get<AddressableRecyclerObject>(Good());
             var other = new GameObject("Other").AddComponent<CountingRecycler>();
             Assert.Throws<BaseFoundationException>(() => other.Recycle(item));
             Object.Destroy(other.gameObject);
             Assert.IsTrue(item.gameObject.activeSelf);
             item.Recycle();
-            Assert.AreSame(item, await this.recycler.Get<AddressableRecyclerObject>(Good()));
+            Assert.AreSame(item, await _recycler.Get<AddressableRecyclerObject>(Good()));
         });
         [UnityTest]
-        public IEnumerator SpawnerMakesTheObjects() => UniTask.ToCoroutine(async () => {
+        public IEnumerator SpawnerMakesTheObjects() => UniTask.ToCoroutine(async () =>
+        {
             using var context = new SpawnerContext();
             // Spawn throws after the owner is destroyed, so an error proves that the recycler uses the spawner.
             var owner = new GameObject("Owner");
             var spawner = new Spawner(context, owner.transform);
             Object.DestroyImmediate(owner);
-            await this.recycler.Get<AddressableRecyclerObject>(Good());
-            this.recycler.spawner = spawner;
-            var early = this.recycler.gameObject.AddComponent<CountingRecycler>();
+            await _recycler.Get<AddressableRecyclerObject>(Good());
+            _recycler.spawner = spawner;
+            var early = _recycler.gameObject.AddComponent<CountingRecycler>();
             early.spawner = spawner;
-            foreach (var user in new[] { this.recycler, early }) {
+            foreach (var user in new[] { _recycler, early })
+            {
                 var isUsed = false;
-                try {
+                try
+                {
                     await user.Get<AddressableRecyclerObject>(Good());
-                } catch (InvalidOperationException) {
+                }
+                catch (InvalidOperationException)
+                {
                     isUsed = true;
                 }
                 Assert.IsTrue(isUsed);
             }
         });
         [UnityTest]
-        public IEnumerator RecycleInTheOnDestroyOfTheOwnerDestroysTheObject() => UniTask.ToCoroutine(async () => {
-            var used = await this.recycler.Get<AddressableRecyclerObject>(Good());
-            this.recycler.gameObject.AddComponent<Owner>().onDestroy = () => used.Recycle();
-            Object.Destroy(this.recycler.gameObject);
+        public IEnumerator RecycleInTheOnDestroyOfTheOwnerDestroysTheObject() => UniTask.ToCoroutine(async () =>
+        {
+            var used = await _recycler.Get<AddressableRecyclerObject>(Good());
+            _recycler.gameObject.AddComponent<Owner>().onDestroy = () => used.Recycle();
+            Object.Destroy(_recycler.gameObject);
             await UniTask.DelayFrame(3);
             Assert.IsTrue(used == null);
         });
         [UnityTest]
-        public IEnumerator FailedLoadThrowsForEachCallerAndTriesAgain() => UniTask.ToCoroutine(async () => {
+        public IEnumerator FailedLoadThrowsForEachCallerAndTriesAgain() => UniTask.ToCoroutine(async () =>
+        {
             var pool = new AddressableRecycler<AddressableRecyclerObject>(NoComponent());
             var errors = new BaseFoundationException[2];
-            for (var i = 0; i < errors.Length; i++) {
-                try {
+            for (var i = 0; i < errors.Length; i++)
+            {
+                try
+                {
                     await pool.Get();
-                } catch (BaseFoundationException e) {
+                }
+                catch (BaseFoundationException e)
+                {
                     errors[i] = e;
                 }
                 StringAssert.Contains("has no AddressableRecyclerObject", errors[i]?.Message);
@@ -347,8 +396,9 @@ namespace Tests {
             Assert.IsFalse(watch.IsValid(), "The failed load still holds the asset");
         });
         [UnityTest]
-        public IEnumerator ReleaseKeepsTheAssetOfObjectsInUse() => UniTask.ToCoroutine(async () => {
-            var pool = new AddressableRecycler<AddressableRecyclerObject>(Good(), this.root.transform);
+        public IEnumerator ReleaseKeepsTheAssetOfObjectsInUse() => UniTask.ToCoroutine(async () =>
+        {
+            var pool = new AddressableRecycler<AddressableRecyclerObject>(Good(), _root.transform);
             var used = await pool.Get();
             var pooled = await pool.Get();
             pool.Recycle(pooled);
@@ -371,9 +421,10 @@ namespace Tests {
             pool.Release();
         });
         [UnityTest]
-        public IEnumerator DestroyedRecyclerKeepsObjectsInUse() => UniTask.ToCoroutine(async () => {
-            var used = await this.recycler.Get<AddressableRecyclerObject>(Good());
-            Object.Destroy(this.recycler.gameObject);
+        public IEnumerator DestroyedRecyclerKeepsObjectsInUse() => UniTask.ToCoroutine(async () =>
+        {
+            var used = await _recycler.Get<AddressableRecyclerObject>(Good());
+            Object.Destroy(_recycler.gameObject);
             await UniTask.DelayFrame(2);
             Assert.IsTrue(used != null);
             used.Recycle();

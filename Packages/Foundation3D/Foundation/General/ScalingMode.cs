@@ -1,5 +1,7 @@
-namespace RamenSea.Foundation.General {
-    public enum ScalingMode {
+namespace RamenSea.Foundation.General
+{
+    public enum ScalingMode
+    {
         None, AspectFill, AspectFit, Fill
     }
 }
