@@ -12,15 +12,15 @@ namespace RamenSea.Foundation.Pools
     public readonly struct StringBuilderScope : IDisposable
     {
         public readonly StringBuilder builder;
-        private readonly StringBuilderPool? pool;
-        private readonly StrongBox<int>? lease;
-        private readonly int leaseVersion;
+        private readonly StringBuilderPool? _pool;
+        private readonly StrongBox<int>? _lease;
+        private readonly int _leaseVersion;
         public StringBuilderScope(StringBuilder builder, StringBuilderPool? pool = null)
         {
             this.builder = builder;
-            this.pool = pool;
-            this.lease = pool?.StartLease();
-            this.leaseVersion = this.lease?.Value ?? 0;
+            this._pool = pool;
+            this._lease = pool?.StartLease();
+            this._leaseVersion = this._lease?.Value ?? 0;
         }
 
         public int Length => this.builder.Length;
@@ -55,9 +55,9 @@ namespace RamenSea.Foundation.Pools
         /// </summary>
         public void Dispose()
         {
-            if (this.pool != null && this.lease != null && this.pool.TryEndLease(this.lease, this.leaseVersion))
+            if (this._pool != null && this._lease != null && this._pool.TryEndLease(this._lease, this._leaseVersion))
             {
-                this.pool.Recycle(this.builder);
+                this._pool.Recycle(this.builder);
             }
         }
         public override bool Equals(object? obj)
@@ -77,16 +77,16 @@ namespace RamenSea.Foundation.Pools
     public class StringBuilderPool
     {
         private const int MAX_POOLED_CHARS = 1024 * 1024;
-        private readonly Stack<StringBuilder> pool = new();
-        private readonly Stack<StrongBox<int>> leases = new();
+        private readonly Stack<StringBuilder> _pool = new();
+        private readonly Stack<StrongBox<int>> _leases = new();
         public StringBuilderScope LocalGet() => new StringBuilderScope(this.LocalGetRaw(), this);
         public StringBuilder LocalGetRaw()
         {
-            lock (this.pool)
+            lock (this._pool)
             {
-                if (this.pool.Count > 0)
+                if (this._pool.Count > 0)
                 {
-                    return this.pool.Pop();
+                    return this._pool.Pop();
                 }
             }
             return new StringBuilder();
@@ -98,11 +98,11 @@ namespace RamenSea.Foundation.Pools
                 return;
             }
             b.Clear();
-            lock (this.pool)
+            lock (this._pool)
             {
-                if (!this.pool.Contains(b))
+                if (!this._pool.Contains(b))
                 {
-                    this.pool.Push(b);
+                    this._pool.Push(b);
                 }
             }
         }
@@ -111,9 +111,9 @@ namespace RamenSea.Foundation.Pools
         /// </summary>
         internal StrongBox<int> StartLease()
         {
-            lock (this.leases)
+            lock (this._leases)
             {
-                return this.leases.Count > 0 ? this.leases.Pop() : new StrongBox<int>();
+                return this._leases.Count > 0 ? this._leases.Pop() : new StrongBox<int>();
             }
         }
         /// <summary>
@@ -121,28 +121,28 @@ namespace RamenSea.Foundation.Pools
         /// </summary>
         internal bool TryEndLease(StrongBox<int> lease, int version)
         {
-            lock (this.leases)
+            lock (this._leases)
             {
                 if (lease.Value != version)
                 {
                     return false;
                 }
                 lease.Value++;
-                this.leases.Push(lease);
+                this._leases.Push(lease);
                 return true;
             }
         }
 
-        private static readonly StringBuilderPool GlobalPool = new StringBuilderPool();
+        private static readonly StringBuilderPool s_globalPool = new StringBuilderPool();
 
-        public static StringBuilderScope Get() => GlobalPool.LocalGet();
+        public static StringBuilderScope Get() => s_globalPool.LocalGet();
         public static void GlobalRecycle(StringBuilderScope s)
         {
             s.Dispose();
         }
         public static void GlobalRecycle(StringBuilder s)
         {
-            GlobalPool.Recycle(s);
+            s_globalPool.Recycle(s);
         }
     }
 }

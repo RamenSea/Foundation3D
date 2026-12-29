@@ -24,7 +24,7 @@ namespace RamenSea.Foundation3D.Components
         public Color color = new Color(1.0f, 0f, 0f, 0.3f);
 
 #if UNITY_EDITOR
-        private static Mesh pyramidMesh1;
+        private static Mesh s_pyramidMesh1;
 #endif
 
         /// <summary>
@@ -33,10 +33,10 @@ namespace RamenSea.Foundation3D.Components
         protected Mesh GetDirectionMesh()
         {
 #if UNITY_EDITOR
-            if (pyramidMesh1 == null) {
-                pyramidMesh1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>("Packages/com.ramensea.foundation3d/Foundation3DEditor/Meshes/Pyramid.fbx");
+            if (s_pyramidMesh1 == null) {
+                s_pyramidMesh1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>("Packages/com.ramensea.foundation3d/Foundation3DEditor/Meshes/Pyramid.fbx");
             }
-            return pyramidMesh1;
+            return s_pyramidMesh1;
 #else
             throw new NotSupportedException("The gizmo mesh exists only in the Editor.");
 #endif

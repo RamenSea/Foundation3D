@@ -17,12 +17,12 @@ namespace RamenSea.Foundation3DEditor.AgentGuide
         private const string PACKAGE_FOLDER = "Foundation3D";
         private const string SETTINGS_FILE = "Tests.props";
 
-        private readonly string template;
+        private readonly string _template;
         public readonly string folder;
 
         public TestProject(string packagePath, string projectPath)
         {
-            this.template = Path.Combine(packagePath, TEMPLATE_PATH);
+            this._template = Path.Combine(packagePath, TEMPLATE_PATH);
             this.folder = Path.Combine(projectPath, "DotNet");
         }
 
@@ -39,9 +39,9 @@ namespace RamenSea.Foundation3DEditor.AgentGuide
             {
                 throw new InvalidOperationException($"{this.folder} is not empty.");
             }
-            foreach (var path in FilesIn(this.template))
+            foreach (var path in FilesIn(this._template))
             {
-                var text = File.ReadAllText(Path.Combine(this.template, path));
+                var text = File.ReadAllText(Path.Combine(this._template, path));
                 // Unity removes a .gitignore from a package, so it has another name there.
                 Write(Path.Combine(temporaryFolder, path == "gitignore.txt" ? ".gitignore" : path),
                     path == PROJECT_FILE ? WithCompileItems(text, compileItems) : text);
@@ -56,7 +56,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide
         // Makes DotNet/Foundation3D the same as in the package. Returns false if it was already.
         public bool Update()
         {
-            var source = Path.Combine(this.template, PACKAGE_FOLDER);
+            var source = Path.Combine(this._template, PACKAGE_FOLDER);
             var paths = FilesIn(source).ToList();
             var isChanged = false;
             // First, because on macOS and Windows a new name can differ from the old name only in its case.

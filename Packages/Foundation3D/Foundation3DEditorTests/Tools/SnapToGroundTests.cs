@@ -11,24 +11,24 @@ namespace RamenSea.Foundation3DEditorTests.Tools
     {
         // Far from the objects of an open scene.
         private const float GROUND = 5000f;
-        private GameObject root;
+        private GameObject _root;
 
         [SetUp]
         public void SetUp()
         {
-            this.root = new GameObject("Root");
+            this._root = new GameObject("Root");
             this.Make(PrimitiveType.Cube, new Vector3(0, GROUND - 0.5f, 0)).localScale = new Vector3(20, 1, 20);
         }
         [TearDown]
         public void TearDown()
         {
             Selection.objects = new Object[0];
-            Object.DestroyImmediate(this.root);
+            Object.DestroyImmediate(this._root);
         }
         private Transform Make(PrimitiveType type, Vector3 position)
         {
             var t = GameObject.CreatePrimitive(type).transform;
-            t.SetParent(this.root.transform);
+            t.SetParent(this._root.transform);
             t.position = position;
             return t;
         }
@@ -50,7 +50,7 @@ namespace RamenSea.Foundation3DEditorTests.Tools
         public void PutsACharacterControllerOnTheGround()
         {
             var character = new GameObject("Character").transform;
-            character.SetParent(this.root.transform);
+            character.SetParent(this._root.transform);
             character.position = new Vector3(0, GROUND + 3f, 0);
             character.gameObject.AddComponent<CharacterController>().height = 2f;
             Snap(character);
@@ -60,7 +60,7 @@ namespace RamenSea.Foundation3DEditorTests.Tools
         public void PivotCanBeAboveTheCollider()
         {
             var parent = new GameObject("Parent").transform;
-            parent.SetParent(this.root.transform);
+            parent.SetParent(this._root.transform);
             parent.position = new Vector3(0, GROUND + 6f, 0);
             var child = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 4f, 0));
             child.SetParent(parent, true);
@@ -71,7 +71,7 @@ namespace RamenSea.Foundation3DEditorTests.Tools
         public void PutsTheLegsOfATableOnTheGround()
         {
             var table = new GameObject("Table").transform;
-            table.SetParent(this.root.transform);
+            table.SetParent(this._root.transform);
             table.position = new Vector3(0, GROUND + 5f, 0);
             var top = this.Make(PrimitiveType.Cube, table.position);
             top.localScale = new Vector3(4, 0.2f, 4);
@@ -236,7 +236,7 @@ namespace RamenSea.Foundation3DEditorTests.Tools
         {
             var table = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 3f, 0));
             var pivot = new GameObject("Table").transform;
-            pivot.SetParent(this.root.transform);
+            pivot.SetParent(this._root.transform);
             pivot.position = new Vector3(0, GROUND + 9f, 0);
             table.SetParent(pivot, true);
             var cup = this.Make(PrimitiveType.Cube, new Vector3(0, GROUND + 6f, 0));

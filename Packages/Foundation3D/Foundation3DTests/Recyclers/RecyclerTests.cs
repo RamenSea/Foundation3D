@@ -108,33 +108,33 @@ namespace RamenSea.Foundation3DTests.Recyclers
             public void SetUp(params TypedRecyclerObject[] prefabs) => this.prefabs = prefabs;
         }
 
-        private GameObject root;
-        private Item prefab;
+        private GameObject _root;
+        private Item _prefab;
 
         [SetUp]
         public void SetUp()
         {
-            this.root = new GameObject("Root");
-            this.prefab = this.Make<Item>("Prefab");
+            this._root = new GameObject("Root");
+            this._prefab = this.Make<Item>("Prefab");
         }
         [UnityTearDown]
         public IEnumerator TearDown()
         {
             AwakeItem.onAwake = null;
-            Object.Destroy(this.root);
+            Object.Destroy(this._root);
             yield return null;
         }
         private Transform MakeTransform(string name)
         {
             var t = new GameObject(name).transform;
-            t.SetParent(this.root.transform, false);
+            t.SetParent(this._root.transform, false);
             return t;
         }
         private T Make<T>(string name) where T : Component => this.MakeTransform(name).gameObject.AddComponent<T>();
         private ItemRecycler MakeRecycler(Transform parent = null)
         {
             var recycler = this.Make<ItemRecycler>("Recycler");
-            recycler.SetUp(this.prefab, parent != null ? parent : this.root.transform);
+            recycler.SetUp(this._prefab, parent != null ? parent : this._root.transform);
             return recycler;
         }
 
@@ -162,7 +162,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
         [Test]
         public void RecycleInOnDisablePoolsOnce()
         {
-            var pool = new PrefabRecycler<Item>(this.prefab, this.root.transform);
+            var pool = new PrefabRecycler<Item>(this._prefab, this._root.transform);
             var item = pool.Get();
             item.recycler = pool;
             item.recycleOnDisable = true;
@@ -257,7 +257,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
         [UnityTest]
         public IEnumerator RecycleThrowsWhenUnityHasDestroyedTheObject()
         {
-            var recycler = new PrefabRecycler<Item>(this.prefab, this.root.transform);
+            var recycler = new PrefabRecycler<Item>(this._prefab, this._root.transform);
             var item = recycler.Get();
             recycler.Recycle(item);
             recycler.Clear();
@@ -368,21 +368,21 @@ namespace RamenSea.Foundation3DTests.Recyclers
             var unused = this.MakeRecycler();
             var keyed = this.Make<KeyedItemRecycler>("Keyed");
             keyed.SetUp(this.Make<KeyedItem>("One"));
-            keyed.SetParent(this.root.transform);
+            keyed.SetParent(this._root.transform);
             Object.DestroyImmediate(used.gameObject);
             Object.DestroyImmediate(unused.gameObject);
             Object.DestroyImmediate(keyed.gameObject);
-            var children = this.root.transform.childCount;
+            var children = this._root.transform.childCount;
             Assert.Throws<BaseFoundationException>(() => used.Get());
             Assert.Throws<BaseFoundationException>(() => unused.Get());
             Assert.Throws<BaseFoundationException>(() => keyed.Get(0));
-            Assert.AreEqual(children, this.root.transform.childCount);
+            Assert.AreEqual(children, this._root.transform.childCount);
         }
         [Test]
         public void SpawnerInjectsAlsoIfItIsSetAfterTheFirstGet()
         {
             using var context = new SpawnerContext();
-            var spawner = new Spawner(context, this.root.transform);
+            var spawner = new Spawner(context, this._root.transform);
             var recycler = this.Make<InjectedItemRecycler>("Recycler");
             recycler.SetUp(this.Make<InjectedItem>("Prefab"));
             Assert.IsFalse(recycler.Get().isInjected);
@@ -412,13 +412,13 @@ namespace RamenSea.Foundation3DTests.Recyclers
             Assert.AreSame(recycler.transform, recycler.Get(0).transform.parent);
             var withParent = this.Make<KeyedItemRecycler>("Recycler");
             withParent.SetUp(one);
-            withParent.SetParent(this.root.transform);
-            Assert.AreSame(this.root.transform, withParent.Get(0).transform.parent);
+            withParent.SetParent(this._root.transform);
+            Assert.AreSame(this._root.transform, withParent.Get(0).transform.parent);
         }
         [Test]
         public void AUiListThatIsFilledAgainKeepsItsOrder()
         {
-            this.prefab.gameObject.AddComponent<RectTransform>();
+            this._prefab.gameObject.AddComponent<RectTransform>();
             var list = this.MakeTransform("List");
             var recycler = this.MakeRecycler(list);
             var rows = new[] { recycler.Get(), recycler.Get(), recycler.Get() };
@@ -452,9 +452,9 @@ namespace RamenSea.Foundation3DTests.Recyclers
         [Test]
         public void GetRestoresTheParentAndTheLocalTransform()
         {
-            this.prefab.transform.localPosition = new Vector3(1, 2, 3);
-            this.prefab.transform.localRotation = Quaternion.Euler(0, 0, 90);
-            this.prefab.transform.localScale = new Vector3(1, 2, 3);
+            this._prefab.transform.localPosition = new Vector3(1, 2, 3);
+            this._prefab.transform.localRotation = Quaternion.Euler(0, 0, 90);
+            this._prefab.transform.localScale = new Vector3(1, 2, 3);
             var recycler = this.MakeRecycler();
             var item = recycler.Get();
             var enemy = this.MakeTransform("Enemy");
@@ -466,10 +466,10 @@ namespace RamenSea.Foundation3DTests.Recyclers
             item.Recycle();
 
             Assert.AreSame(item, recycler.Get());
-            Assert.AreSame(this.root.transform, item.transform.parent);
+            Assert.AreSame(this._root.transform, item.transform.parent);
             Assert.IsTrue(item.gameObject.activeInHierarchy);
             Assert.AreEqual(new Vector3(1, 2, 3), item.transform.localPosition);
-            var angle = Quaternion.Angle(this.prefab.transform.localRotation, item.transform.localRotation);
+            var angle = Quaternion.Angle(this._prefab.transform.localRotation, item.transform.localRotation);
             Assert.AreEqual(0, angle, 0.01f);
             Assert.AreEqual(new Vector3(1, 2, 3), item.transform.localScale);
         }
@@ -477,7 +477,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
         public void GetRestoresARectTransform()
         {
             var go = new GameObject("Ui", typeof(RectTransform));
-            go.transform.SetParent(this.root.transform, false);
+            go.transform.SetParent(this._root.transform, false);
             var uiPrefab = go.AddComponent<Item>();
             var prefabRect = (RectTransform)go.transform;
             prefabRect.anchorMin = Vector2.zero;
@@ -487,7 +487,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
             prefabRect.anchoredPosition3D = new Vector3(3, 4, 5);
             prefabRect.localRotation = Quaternion.Euler(0, 0, 90);
             prefabRect.localScale = new Vector3(1, 2, 3);
-            var pool = new PrefabRecycler<Item>(uiPrefab, this.root.transform);
+            var pool = new PrefabRecycler<Item>(uiPrefab, this._root.transform);
             var item = pool.Get();
             var rect = (RectTransform)item.transform;
             rect.anchorMin = rect.anchorMax = Vector2.one / 2;
@@ -510,7 +510,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
         [Test]
         public void GetActivatesACopyOfAnInactivePrefab()
         {
-            this.prefab.gameObject.SetActive(false);
+            this._prefab.gameObject.SetActive(false);
             var item = this.MakeRecycler().Get();
             Assert.IsTrue(item.gameObject.activeSelf);
             Assert.AreEqual(1, item.enables);
@@ -521,7 +521,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
             var inactive = this.MakeTransform("Inactive");
             inactive.gameObject.SetActive(false);
             var recycler = inactive.gameObject.AddComponent<ItemRecycler>();
-            recycler.SetUp(this.prefab, this.root.transform);
+            recycler.SetUp(this._prefab, this._root.transform);
             var item = recycler.Get();
             item.Recycle();
             inactive.gameObject.SetActive(true);
@@ -530,9 +530,9 @@ namespace RamenSea.Foundation3DTests.Recyclers
         [Test]
         public void RecycleWithoutARecyclerThrowsAClearError()
         {
-            var error = Assert.Throws<BaseFoundationException>(() => this.prefab.Recycle());
+            var error = Assert.Throws<BaseFoundationException>(() => this._prefab.Recycle());
             StringAssert.Contains("Item has no recycler", error.Message);
-            Assert.Throws<BaseFoundationException>(() => ((IRecyclableObject)this.prefab).Recycle());
+            Assert.Throws<BaseFoundationException>(() => ((IRecyclableObject)this._prefab).Recycle());
         }
         [UnityTest]
         public IEnumerator DestroyedRecyclerRemovesItsPoolAndKeepsObjectsInUse()
@@ -557,12 +557,12 @@ namespace RamenSea.Foundation3DTests.Recyclers
             var inactive = this.MakeTransform("Inactive");
             inactive.gameObject.SetActive(false);
             var recycler = inactive.gameObject.AddComponent<ItemRecycler>();
-            recycler.SetUp(this.prefab, this.root.transform);
+            recycler.SetUp(this._prefab, this._root.transform);
             var item = recycler.Get();
             item.Recycle();
             var keyed = inactive.gameObject.AddComponent<KeyedItemRecycler>();
             keyed.SetUp(this.Make<KeyedItem>("One"));
-            keyed.SetParent(this.root.transform);
+            keyed.SetParent(this._root.transform);
             var keyedItem = keyed.Get(0);
             keyed.Recycle(0, keyedItem);
             Object.Destroy(inactive.gameObject);
@@ -580,7 +580,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
             var used = recycler.Get();
             var keyed = recycler.gameObject.AddComponent<KeyedItemRecycler>();
             keyed.SetUp(this.Make<KeyedItem>("One"));
-            keyed.SetParent(this.root.transform);
+            keyed.SetParent(this._root.transform);
             var keyedUsed = keyed.Get(0);
             // Unity destroys the components in their order, so the recyclers are first.
             recycler.gameObject.AddComponent<Owner>().onDestroy = () =>
@@ -629,7 +629,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
             Assert.AreSame(item, recycler.Get(1));
 
             var prefabs = new Dictionary<int, KeyedItem> { [1] = one, [2] = two };
-            var pool = new KeyedPrefabRecycler<int, KeyedItem>(prefabs, this.root.transform);
+            var pool = new KeyedPrefabRecycler<int, KeyedItem>(prefabs, this._root.transform);
             var plain = pool.Get(1);
             pool.Recycle(1, plain);
             pool.Recycle(2, plain);
@@ -660,7 +660,7 @@ namespace RamenSea.Foundation3DTests.Recyclers
         public void KeyedParentAppliesToPooledObjects()
         {
             var prefabs = new Dictionary<int, KeyedItem> { [0] = this.Make<KeyedItem>("One") };
-            var pool = new KeyedPrefabRecycler<int, KeyedItem>(prefabs, this.root.transform);
+            var pool = new KeyedPrefabRecycler<int, KeyedItem>(prefabs, this._root.transform);
             var item = pool.Get(0);
             pool.Recycle(0, item);
             var other = this.MakeTransform("Other");

@@ -11,8 +11,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers
     /// </summary>
     public abstract class RecyclerComponent : MonoBehaviour
     {
-        private bool isDestroyed;
-        private protected bool isGone => this.isDestroyed || this == null;
+        private bool _isDestroyed;
+        private protected bool isGone => this._isDestroyed || this == null;
         /// <summary>
         /// Creates and injects the prefabs. Without it, the recycler does not inject them.
         /// Set it in the Inject of a subclass, or of a component that uses this recycler.
@@ -38,7 +38,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         private protected void EndWithOwner() => NeverActive.OnDestroy(this, this.End);
         private void End()
         {
-            this.isDestroyed = true;
+            this._isDestroyed = true;
             this.ClearPool();
         }
         private protected void ThrowIfGone()

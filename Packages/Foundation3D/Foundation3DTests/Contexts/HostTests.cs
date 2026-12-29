@@ -119,11 +119,11 @@ namespace RamenSea.Foundation3DTests.Contexts
         public class KeyedView : MonoBehaviour, IInject<SceneContext>, IKeyedRecyclableObject<int>
         {
             public bool wasInjectedBeforeAwake;
-            private SceneContext context;
+            private SceneContext _context;
             public int recyclerKey => 1;
             public IKeyedRecycler<int> recycler { get; set; }
-            public void Inject(SceneContext context) => this.context = context;
-            private void Awake() => this.wasInjectedBeforeAwake = this.context != null;
+            public void Inject(SceneContext context) => this._context = context;
+            private void Awake() => this.wasInjectedBeforeAwake = this._context != null;
         }
         public class View : RecyclableObject, IInject<SceneContext>
         {
@@ -143,21 +143,21 @@ namespace RamenSea.Foundation3DTests.Contexts
             }
         }
 
-        private GameObject sceneRoot;
-        private View prefab;
+        private GameObject _sceneRoot;
+        private View _prefab;
 
         [SetUp]
         public void SetUp()
         {
-            this.prefab = new GameObject("Prefab").AddComponent<View>();
+            this._prefab = new GameObject("Prefab").AddComponent<View>();
             // The prefab stays out of the scene that a host injects.
-            Object.DontDestroyOnLoad(this.prefab.gameObject);
+            Object.DontDestroyOnLoad(this._prefab.gameObject);
         }
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            Object.Destroy(this.sceneRoot);
-            Object.Destroy(this.prefab.gameObject);
+            Object.Destroy(this._sceneRoot);
+            Object.Destroy(this._prefab.gameObject);
             foreach (var host in Object.FindObjectsByType<AppHost>())
             {
                 Object.Destroy(host.gameObject);
@@ -167,15 +167,15 @@ namespace RamenSea.Foundation3DTests.Contexts
         // The objects are inactive until the scene is complete, as in a scene load.
         private SceneHost CreateScene(out View view, bool spawnInCreate = false)
         {
-            this.sceneRoot = new GameObject("Scene");
-            this.sceneRoot.SetActive(false);
-            var host = this.sceneRoot.AddComponent<SceneHost>();
+            this._sceneRoot = new GameObject("Scene");
+            this._sceneRoot.SetActive(false);
+            var host = this._sceneRoot.AddComponent<SceneHost>();
             var viewObject = new GameObject("View");
             viewObject.SetActive(false);
-            viewObject.transform.SetParent(this.sceneRoot.transform);
+            viewObject.transform.SetParent(this._sceneRoot.transform);
             view = viewObject.AddComponent<View>();
-            host.prefabToSpawn = spawnInCreate ? this.prefab : null;
-            this.sceneRoot.SetActive(true);
+            host.prefabToSpawn = spawnInCreate ? this._prefab : null;
+            this._sceneRoot.SetActive(true);
             return host;
         }
 
@@ -205,7 +205,7 @@ namespace RamenSea.Foundation3DTests.Contexts
                 Assert.Greater(counter.lateTicks, 0);
             }
 
-            Object.Destroy(this.sceneRoot);
+            Object.Destroy(this._sceneRoot);
             yield return null;
             Assert.AreEqual(1, scene.counter.disposes);
             Assert.AreEqual(0, app.counter.disposes);
@@ -315,12 +315,12 @@ namespace RamenSea.Foundation3DTests.Contexts
         [UnityTest]
         public IEnumerator SceneHostRunsWithNoAppHost()
         {
-            this.sceneRoot = new GameObject("Scene");
-            this.sceneRoot.SetActive(false);
-            var host = this.sceneRoot.AddComponent<LoneHost>();
-            var view = this.sceneRoot.AddComponent<LoneView>();
+            this._sceneRoot = new GameObject("Scene");
+            this._sceneRoot.SetActive(false);
+            var host = this._sceneRoot.AddComponent<LoneHost>();
+            var view = this._sceneRoot.AddComponent<LoneView>();
             Assert.IsNull(host.context);
-            this.sceneRoot.SetActive(true);
+            this._sceneRoot.SetActive(true);
             var context = host.context;
             Assert.AreSame(context, view.context);
             Assert.IsTrue(view.wasInjectedBeforeAwake);
@@ -328,7 +328,7 @@ namespace RamenSea.Foundation3DTests.Contexts
             yield return null;
             Assert.Greater(context.counter.ticks, 0);
 
-            Object.Destroy(this.sceneRoot);
+            Object.Destroy(this._sceneRoot);
             yield return null;
             Assert.AreEqual(1, context.counter.disposes);
         }
@@ -347,14 +347,14 @@ namespace RamenSea.Foundation3DTests.Contexts
             AppHost.Boot();
             var scene = this.CreateScene(out _).context;
 
-            var child = scene.spawner.Spawn(this.prefab, this.sceneRoot.transform);
+            var child = scene.spawner.Spawn(this._prefab, this._sceneRoot.transform);
             Assert.IsTrue(child.wasInjectedBeforeAwake);
-            Assert.AreSame(this.sceneRoot.transform, child.transform.parent);
+            Assert.AreSame(this._sceneRoot.transform, child.transform.parent);
 
-            var root = scene.spawner.Spawn(this.prefab, new Vector3(1, 2, 3), Quaternion.identity);
+            var root = scene.spawner.Spawn(this._prefab, new Vector3(1, 2, 3), Quaternion.identity);
             Assert.IsTrue(root.wasInjectedBeforeAwake);
             Assert.IsNull(root.transform.parent);
-            Assert.AreEqual(this.sceneRoot.scene, root.gameObject.scene);
+            Assert.AreEqual(this._sceneRoot.scene, root.gameObject.scene);
             Object.Destroy(root.gameObject);
             yield return null;
         }
@@ -363,15 +363,15 @@ namespace RamenSea.Foundation3DTests.Contexts
         {
             AppHost.Boot();
             var spawner = this.CreateScene(out _).context.spawner;
-            var owner = this.sceneRoot.transform;
+            var owner = this._sceneRoot.transform;
             owner.SetPositionAndRotation(new Vector3(5, 6, 7), Quaternion.Euler(10, 20, 30));
             owner.localScale = new Vector3(2, 3, 4);
             var position = new Vector3(1, 2, 3);
             var rotation = Quaternion.Euler(40, 50, 60);
             var scale = new Vector3(1, 2, 0.5f);
-            this.prefab.transform.localScale = scale;
+            this._prefab.transform.localScale = scale;
 
-            var view = spawner.Spawn(this.prefab, position, rotation);
+            var view = spawner.Spawn(this._prefab, position, rotation);
             var spawned = view.transform;
             Object.Destroy(view.gameObject);
             Assert.AreEqual(0, Vector3.Distance(position, view.positionInAwake), 0.001f);
@@ -385,10 +385,10 @@ namespace RamenSea.Foundation3DTests.Contexts
         {
             AppHost.Boot();
             var scene = this.CreateScene(out _).context;
-            var recycler = new PrefabRecycler<View>(this.prefab, this.sceneRoot.transform, scene.spawner);
+            var recycler = new PrefabRecycler<View>(this._prefab, this._sceneRoot.transform, scene.spawner);
             Assert.IsTrue(recycler.Get().wasInjectedBeforeAwake);
 
-            var plain = new PrefabRecycler<View>(this.prefab, this.sceneRoot.transform);
+            var plain = new PrefabRecycler<View>(this._prefab, this._sceneRoot.transform);
             Assert.IsFalse(plain.Get().wasInjectedBeforeAwake);
             yield return null;
         }
@@ -398,9 +398,9 @@ namespace RamenSea.Foundation3DTests.Contexts
             AppHost.Boot();
             var scene = this.CreateScene(out _).context;
             var keyedPrefab = new GameObject("KeyedPrefab").AddComponent<KeyedView>();
-            keyedPrefab.transform.SetParent(this.sceneRoot.transform);
+            keyedPrefab.transform.SetParent(this._sceneRoot.transform);
             var prefabs = new Dictionary<int, KeyedView> { [1] = keyedPrefab };
-            var recycler = new KeyedPrefabRecycler<int, KeyedView>(prefabs, this.sceneRoot.transform);
+            var recycler = new KeyedPrefabRecycler<int, KeyedView>(prefabs, this._sceneRoot.transform);
             Assert.IsFalse(recycler.Get(1).wasInjectedBeforeAwake);
 
             recycler.spawner = scene.spawner;
@@ -421,9 +421,9 @@ namespace RamenSea.Foundation3DTests.Contexts
         {
             AppHost.Boot();
             var spawner = this.CreateScene(out _).context.spawner;
-            Object.Destroy(this.sceneRoot);
+            Object.Destroy(this._sceneRoot);
             yield return null;
-            Assert.Throws<InvalidOperationException>(() => spawner.Spawn(this.prefab));
+            Assert.Throws<InvalidOperationException>(() => spawner.Spawn(this._prefab));
         }
         [UnityTest]
         public IEnumerator SpawnerNamesTheObjectAndRemovesItAfterAnError()
@@ -431,7 +431,7 @@ namespace RamenSea.Foundation3DTests.Contexts
             AppHost.Boot();
             var spawner = this.CreateScene(out _).context.spawner;
             var badPrefab = new GameObject("Bad").AddComponent<BadView>();
-            badPrefab.transform.SetParent(this.sceneRoot.transform);
+            badPrefab.transform.SetParent(this._sceneRoot.transform);
             var error = Assert.Throws<InvalidOperationException>(() => spawner.Spawn(badPrefab));
             StringAssert.Contains("BadView on Bad", error.Message);
             yield return null;
@@ -443,7 +443,7 @@ namespace RamenSea.Foundation3DTests.Contexts
             AppHost.Boot();
             this.CreateScene(out _);
             LogAssert.Expect(LogType.Exception, new Regex("more than one BaseSceneHost"));
-            this.sceneRoot.AddComponent<OtherSceneHost>();
+            this._sceneRoot.AddComponent<OtherSceneHost>();
             yield return null;
         }
         [UnityTest]

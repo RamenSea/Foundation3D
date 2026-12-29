@@ -10,14 +10,14 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
     public class AgentsFileTests
     {
         private const string GUIDE = "Version: {{version}}";
-        private string root = "";
-        private string game = "";
+        private string _root = "";
+        private string _game = "";
 
-        private AgentsFile file => new(this.game);
+        private AgentsFile file => new(this._game);
 
         private string Make(string path, string text)
         {
-            var fullPath = Path.GetFullPath(Path.Combine(this.root, path));
+            var fullPath = Path.GetFullPath(Path.Combine(this._root, path));
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
             File.WriteAllText(fullPath, text);
             return fullPath;
@@ -26,12 +26,12 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
         [SetUp]
         public void SetUp()
         {
-            this.root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-            this.game = Path.Combine(this.root, "repo", "Game");
-            Directory.CreateDirectory(this.game);
+            this._root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            this._game = Path.Combine(this._root, "repo", "Game");
+            Directory.CreateDirectory(this._game);
         }
         [TearDown]
-        public void TearDown() => Directory.Delete(this.root, true);
+        public void TearDown() => Directory.Delete(this._root, true);
 
         [Test]
         public void WritesTheGuideOnce()
@@ -50,13 +50,13 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
             Assert.IsFalse(this.file.Update(GUIDE, "1.0.0"));
             Assert.AreEqual("# Game", File.ReadAllText(this.file.path));
         }
-        private static readonly TestCaseData[] Encodings = {
+        private static readonly TestCaseData[] s_encodings = {
             new TestCaseData(new UTF8Encoding(false)).SetName("KeepsUtf8"),
             new TestCaseData(new UTF8Encoding(true)).SetName("KeepsUtf8WithAByteOrderMark"),
             new TestCaseData(new UnicodeEncoding(false, true)).SetName("KeepsUtf16LittleEndian"),
             new TestCaseData(new UnicodeEncoding(true, true)).SetName("KeepsUtf16BigEndian"),
         };
-        [TestCaseSource(nameof(Encodings))]
+        [TestCaseSource(nameof(s_encodings))]
         public void KeepsTheEncoding(Encoding encoding)
         {
             File.WriteAllText(this.file.path, "# Mein Spiel für Zoë\n", encoding);
@@ -85,28 +85,28 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
         public void FindsAClaudeFileWithoutAnImport(string path)
         {
             var claudePath = this.Make(path, "# Rules");
-            Assert.AreEqual(claudePath, this.file.FindClaudeFileThatHidesIt(this.root));
+            Assert.AreEqual(claudePath, this.file.FindClaudeFileThatHidesIt(this._root));
         }
         [Test]
         public void FindsTheNearestClaudeFile()
         {
             this.Make("repo/CLAUDE.md", "# Rules");
             var nearest = this.Make("repo/Game/CLAUDE.md", "# Rules");
-            Assert.AreEqual(nearest, this.file.FindClaudeFileThatHidesIt(this.root));
+            Assert.AreEqual(nearest, this.file.FindClaudeFileThatHidesIt(this._root));
         }
         [Test]
         public void OneImportIsEnough()
         {
             this.Make("repo/Game/CLAUDE.md", "# Rules");
             this.Make("repo/CLAUDE.md", "@Game/AGENTS.md");
-            Assert.IsNull(this.file.FindClaudeFileThatHidesIt(this.root));
+            Assert.IsNull(this.file.FindClaudeFileThatHidesIt(this._root));
         }
         [Test]
         public void TheClaudeFileOfTheUserDoesNotCount()
         {
-            var realFile = this.file.FindClaudeFileThatHidesIt(this.root);
+            var realFile = this.file.FindClaudeFileThatHidesIt(this._root);
             this.Make(".claude/CLAUDE.md", "# My rules");
-            Assert.AreEqual(realFile, this.file.FindClaudeFileThatHidesIt(this.root));
+            Assert.AreEqual(realFile, this.file.FindClaudeFileThatHidesIt(this._root));
         }
     }
 }

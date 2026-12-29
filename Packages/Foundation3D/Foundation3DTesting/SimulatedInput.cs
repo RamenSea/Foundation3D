@@ -19,21 +19,21 @@ namespace RamenSea.Foundation3D.Testing {
     public sealed partial class SimulatedInput: IDisposable {
         [AutoStaticsCleanup] internal static SimulatedInput current { get; private set; }
 
-        private readonly InputSettings settings;
-        private readonly InputSettings.BackgroundBehavior backgroundBefore;
-        private readonly InputSettings.EditorInputBehaviorInPlayMode editorBefore;
-        private readonly HashSet<InputDevice> realDevices = new();
-        private readonly List<InputDevice> devices = new();
-        private bool isAdding;
+        private readonly InputSettings _settings;
+        private readonly InputSettings.BackgroundBehavior _backgroundBefore;
+        private readonly InputSettings.EditorInputBehaviorInPlayMode _editorBefore;
+        private readonly HashSet<InputDevice> _realDevices = new();
+        private readonly List<InputDevice> _devices = new();
+        private bool _isAdding;
 
         public SimulatedInput() {
             PlayTest.NeedNone(current);
             current = this;
-            this.settings = InputSystem.settings;
-            this.backgroundBefore = this.settings.backgroundBehavior;
-            this.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            this.editorBefore = this.settings.editorInputBehaviorInPlayMode;
-            this.settings.editorInputBehaviorInPlayMode =
+            this._settings = InputSystem.settings;
+            this._backgroundBefore = this._settings.backgroundBehavior;
+            this._settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            this._editorBefore = this._settings.editorInputBehaviorInPlayMode;
+            this._settings.editorInputBehaviorInPlayMode =
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             foreach (var device in InputSystem.devices.ToArray()) {
                 this.TurnOff(device);
@@ -52,7 +52,7 @@ namespace RamenSea.Foundation3D.Testing {
         /// Removes a simulated device, as if a person unplugs it.
         /// </summary>
         public void Unplug(InputDevice device) {
-            if (!this.devices.Remove(device)) {
+            if (!this._devices.Remove(device)) {
                 throw new ArgumentException($"{device} is not a device of this SimulatedInput.", nameof(device));
             }
             InputSystem.RemoveDevice(device);
@@ -64,37 +64,37 @@ namespace RamenSea.Foundation3D.Testing {
             }
             current = null;
             InputSystem.onDeviceChange -= this.TurnOffRealDevice;
-            this.devices.ForEach(InputSystem.RemoveDevice);
-            this.devices.Clear();
-            foreach (var device in this.realDevices.Where(device => device.added)) {
+            this._devices.ForEach(InputSystem.RemoveDevice);
+            this._devices.Clear();
+            foreach (var device in this._realDevices.Where(device => device.added)) {
                 InputSystem.EnableDevice(device);
             }
-            this.settings.backgroundBehavior = this.backgroundBefore;
-            this.settings.editorInputBehaviorInPlayMode = this.editorBefore;
+            this._settings.backgroundBehavior = this._backgroundBefore;
+            this._settings.editorInputBehaviorInPlayMode = this._editorBefore;
         }
 
         private T Add<T>() where T: InputDevice {
             if (current != this) {
                 throw new ObjectDisposedException(nameof(SimulatedInput));
             }
-            this.isAdding = true;
+            this._isAdding = true;
             try {
                 var device = InputSystem.AddDevice<T>();
-                this.devices.Add(device);
+                this._devices.Add(device);
                 return device;
             } finally {
-                this.isAdding = false;
+                this._isAdding = false;
             }
         }
         private void TurnOffRealDevice(InputDevice device, InputDeviceChange change) {
-            if (change is InputDeviceChange.Added or InputDeviceChange.Enabled && !this.isAdding &&
-                !this.devices.Contains(device)) {
+            if (change is InputDeviceChange.Added or InputDeviceChange.Enabled && !this._isAdding &&
+                !this._devices.Contains(device)) {
                 this.TurnOff(device);
             }
         }
         private void TurnOff(InputDevice device) {
             if (device.enabled) {
-                this.realDevices.Add(device);
+                this._realDevices.Add(device);
                 InputSystem.DisableDevice(device);
             }
         }
@@ -102,7 +102,7 @@ namespace RamenSea.Foundation3D.Testing {
 
     public sealed class SimulatedKeyboard {
         public Keyboard device { get; }
-        private KeyboardState state;
+        private KeyboardState _state;
 
         internal SimulatedKeyboard(Keyboard device) {
             this.device = device;
@@ -111,14 +111,14 @@ namespace RamenSea.Foundation3D.Testing {
         public void Release(Key key) => this.Set(key, false);
 
         private void Set(Key key, bool isPressed) {
-            this.state.Set(key, isPressed);
-            InputSystem.QueueStateEvent(this.device, this.state);
+            this._state.Set(key, isPressed);
+            InputSystem.QueueStateEvent(this.device, this._state);
         }
     }
 
     public sealed class SimulatedMouse {
         public Mouse device { get; }
-        private MouseState state;
+        private MouseState _state;
 
         internal SimulatedMouse(Mouse device) {
             this.device = device;
@@ -127,21 +127,21 @@ namespace RamenSea.Foundation3D.Testing {
         public void Release(MouseButton button) => this.Set(button, false);
         /// <param name="delta">In pixels, from the place where it is now</param>
         public void Move(Vector2 delta) {
-            this.state.position += delta;
-            this.state.delta = delta;
-            InputSystem.QueueStateEvent(this.device, this.state);
-            this.state.delta = Vector2.zero;
+            this._state.position += delta;
+            this._state.delta = delta;
+            InputSystem.QueueStateEvent(this.device, this._state);
+            this._state.delta = Vector2.zero;
         }
 
         private void Set(MouseButton button, bool isPressed) {
-            this.state = this.state.WithButton(button, isPressed);
-            InputSystem.QueueStateEvent(this.device, this.state);
+            this._state = this._state.WithButton(button, isPressed);
+            InputSystem.QueueStateEvent(this.device, this._state);
         }
     }
 
     public sealed class SimulatedGamepad {
         public Gamepad device { get; }
-        private GamepadState state;
+        private GamepadState _state;
 
         internal SimulatedGamepad(Gamepad device) {
             this.device = device;
@@ -150,30 +150,30 @@ namespace RamenSea.Foundation3D.Testing {
         public void Release(GamepadButton button) => this.Set(button, false);
         /// <param name="value">The length is 1 or less. Up is y = 1.</param>
         public void LeftStick(Vector2 value) {
-            this.state.leftStick = value;
+            this._state.leftStick = value;
             this.Send();
         }
         /// <param name="value">The length is 1 or less. Up is y = 1.</param>
         public void RightStick(Vector2 value) {
-            this.state.rightStick = value;
+            this._state.rightStick = value;
             this.Send();
         }
 
         private void Set(GamepadButton button, bool isPressed) {
             switch (button) {
                 case GamepadButton.LeftTrigger:
-                    this.state.leftTrigger = isPressed ? 1 : 0;
+                    this._state.leftTrigger = isPressed ? 1 : 0;
                     break;
                 case GamepadButton.RightTrigger:
-                    this.state.rightTrigger = isPressed ? 1 : 0;
+                    this._state.rightTrigger = isPressed ? 1 : 0;
                     break;
                 default:
-                    this.state = this.state.WithButton(button, isPressed);
+                    this._state = this._state.WithButton(button, isPressed);
                     break;
             }
             this.Send();
         }
-        private void Send() => InputSystem.QueueStateEvent(this.device, this.state);
+        private void Send() => InputSystem.QueueStateEvent(this.device, this._state);
     }
 }
 #endif

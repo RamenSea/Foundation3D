@@ -12,7 +12,7 @@ namespace RamenSea.Foundation3D.Testing
     {
         [AutoStaticsCleanup] internal static FixedFrameTime current { get; private set; }
 
-        private readonly float before;
+        private readonly float _before;
 
         public FixedFrameTime(float secondsPerFrame)
         {
@@ -22,7 +22,7 @@ namespace RamenSea.Foundation3D.Testing
             }
             PlayTest.NeedNone(current);
             current = this;
-            this.before = Time.captureDeltaTime;
+            this._before = Time.captureDeltaTime;
             Time.captureDeltaTime = secondsPerFrame;
         }
         public void Dispose()
@@ -32,7 +32,7 @@ namespace RamenSea.Foundation3D.Testing
                 return;
             }
             current = null;
-            Time.captureDeltaTime = this.before;
+            Time.captureDeltaTime = this._before;
         }
     }
 }

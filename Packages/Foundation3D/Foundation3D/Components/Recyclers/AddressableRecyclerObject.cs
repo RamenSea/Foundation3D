@@ -15,9 +15,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// is 0 while the game is paused. It is also 0 if the prefab was loaded already.
         /// </summary>
         public float spawnedDelay { internal set; get; }
-        internal Component? script;
+        internal Component? _script;
         // Keeps the asset loaded while this object exists, because the object can outlive its recycler.
-        internal AsyncOperationHandle<GameObject> asset;
+        internal AsyncOperationHandle<GameObject> _asset;
 
         internal static AddressableRecyclerObject Of(object o)
         {
@@ -53,7 +53,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// Releases the asset. A subclass that overrides it must call base.
         /// </summary>
         protected virtual void OnDestroy() => this.ReleaseAsset();
-        internal void ReleaseAsset() => ReleaseOnce(ref this.asset);
+        internal void ReleaseAsset() => ReleaseOnce(ref this._asset);
         internal static void ReleaseOnce(ref AsyncOperationHandle<GameObject> handle)
         {
             // Clear the field first. A second release could take the reference of another owner of the asset.

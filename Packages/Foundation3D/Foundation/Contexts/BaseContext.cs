@@ -11,24 +11,24 @@ namespace RamenSea.Foundation.Contexts
     /// </summary>
     public abstract class BaseContext : ITickable, IFixedTickable, ILateTickable, IDisposable
     {
-        private readonly BaseContext? parent;
-        private volatile object[] owned = Array.Empty<object>();
-        private readonly List<BaseContext> children = new();
-        private BaseContext? owner;
-        private int runningTicks;
-        private bool isDisposed = false;
+        private readonly BaseContext? _parent;
+        private volatile object[] _owned = Array.Empty<object>();
+        private readonly List<BaseContext> _children = new();
+        private BaseContext? _owner;
+        private int _runningTicks;
+        private bool _isDisposed = false;
 
         protected BaseContext(BaseContext? parent = null)
         {
-            this.parent = parent;
+            this._parent = parent;
             if (parent == null)
             {
                 return;
             }
-            lock (parent.children)
+            lock (parent._children)
             {
                 parent.ThrowIfDisposed();
-                parent.children.Add(this);
+                parent._children.Add(this);
             }
         }
 
@@ -42,18 +42,18 @@ namespace RamenSea.Foundation.Contexts
         {
             this.ThrowIfDisposed();
             var group = service as BaseContext;
-            if (group?.parent != null && group.parent != this)
+            if (group?._parent != null && group._parent != this)
             {
                 throw new InvalidOperationException($"{this.GetType().Name} can not own {group.GetType().Name}, " +
-                    $"because its parent is a {group.parent.GetType().Name}. Give it this context as its parent.");
+                    $"because its parent is a {group._parent.GetType().Name}. Give it this context as its parent.");
             }
-            this.owned = [.. this.owned, service ?? throw new ArgumentNullException(nameof(service))];
+            this._owned = [.. this._owned, service ?? throw new ArgumentNullException(nameof(service))];
             if (group != null)
             {
-                group.owner = this;
-                lock (this.children)
+                group._owner = this;
+                lock (this._children)
                 {
-                    this.children.Remove(group);
+                    this._children.Remove(group);
                 }
             }
             return service;
@@ -73,7 +73,7 @@ namespace RamenSea.Foundation.Contexts
         }
         private BaseContext Find(Type contextType, IInjectable target)
         {
-            for (var context = this; context != null; context = context.parent)
+            for (var context = this; context != null; context = context._parent)
             {
                 var found = contextType.IsInstanceOfType(context) ? context : context.FindInGroups(contextType, target);
                 if (found != null)
@@ -87,9 +87,9 @@ namespace RamenSea.Foundation.Contexts
         private BaseContext? FindInGroups(Type contextType, IInjectable target)
         {
             BaseContext? found = null;
-            foreach (var service in this.owned)
+            foreach (var service in this._owned)
             {
-                if (service is not BaseContext { isDisposed: false } group)
+                if (service is not BaseContext { _isDisposed: false } group)
                 {
                     continue;
                 }
@@ -133,28 +133,28 @@ namespace RamenSea.Foundation.Contexts
         }
         private void TickOwned(float deltaTime, Action<object, float> tick)
         {
-            this.runningTicks++;
+            this._runningTicks++;
             try
             {
-                for (var i = 0; i < this.owned.Length; i++)
+                for (var i = 0; i < this._owned.Length; i++)
                 {
-                    tick(this.owned[i], deltaTime);
+                    tick(this._owned[i], deltaTime);
                 }
             }
             finally
             {
-                this.runningTicks--;
+                this._runningTicks--;
                 this.ReleaseDisposedGroups();
             }
         }
         private void ReleaseDisposedGroups()
         {
-            if (this.runningTicks == 0 && !this.isDisposed && Array.Exists(this.owned, IsDisposedGroup))
+            if (this._runningTicks == 0 && !this._isDisposed && Array.Exists(this._owned, IsDisposedGroup))
             {
-                this.owned = Array.FindAll(this.owned, static service => !IsDisposedGroup(service));
+                this._owned = Array.FindAll(this._owned, static service => !IsDisposedGroup(service));
             }
         }
-        private static bool IsDisposedGroup(object service) => service is BaseContext { isDisposed: true };
+        private static bool IsDisposedGroup(object service) => service is BaseContext { _isDisposed: true };
 
         /// <summary>
         /// Disposes the child contexts that it does not own, then the owned services and groups, in reverse order.
@@ -163,35 +163,35 @@ namespace RamenSea.Foundation.Contexts
         public void Dispose()
         {
             BaseContext[] openChildren;
-            lock (this.children)
+            lock (this._children)
             {
-                if (this.isDisposed)
+                if (this._isDisposed)
                 {
                     return;
                 }
-                this.isDisposed = true;
-                openChildren = this.children.ToArray();
-                this.children.Clear();
+                this._isDisposed = true;
+                openChildren = this._children.ToArray();
+                this._children.Clear();
             }
-            if (this.parent != null)
+            if (this._parent != null)
             {
-                lock (this.parent.children)
+                lock (this._parent._children)
                 {
-                    this.parent.children.Remove(this);
+                    this._parent._children.Remove(this);
                 }
             }
-            this.owner?.ReleaseDisposedGroups();
+            this._owner?.ReleaseDisposedGroups();
 
             var errors = new List<Exception>();
             for (var i = openChildren.Length - 1; i >= 0; i--)
             {
                 TryDispose(openChildren[i], errors);
             }
-            for (var i = this.owned.Length - 1; i >= 0; i--)
+            for (var i = this._owned.Length - 1; i >= 0; i--)
             {
-                TryDispose(this.owned[i], errors);
+                TryDispose(this._owned[i], errors);
             }
-            this.owned = Array.Empty<object>();
+            this._owned = Array.Empty<object>();
             if (errors.Count > 0)
             {
                 throw new AggregateException($"{this.GetType().Name} could not dispose all its services.", errors);
@@ -210,7 +210,7 @@ namespace RamenSea.Foundation.Contexts
         }
         private void ThrowIfDisposed()
         {
-            if (this.isDisposed)
+            if (this._isDisposed)
             {
                 throw new ObjectDisposedException(this.GetType().Name);
             }

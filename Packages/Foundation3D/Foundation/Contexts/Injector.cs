@@ -10,12 +10,12 @@ namespace RamenSea.Foundation.Contexts
     /// </summary>
     internal abstract class Injector
     {
-        private static readonly ConcurrentDictionary<Type, Injector[]> Cache = new();
+        private static readonly ConcurrentDictionary<Type, Injector[]> s_cache = new();
 
         public abstract Type contextType { get; }
         public abstract void Inject(IInjectable target, BaseContext context);
 
-        public static Injector[] For(Type targetType) => Cache.GetOrAdd(targetType, Create);
+        public static Injector[] For(Type targetType) => s_cache.GetOrAdd(targetType, Create);
 
         private static Injector[] Create(Type targetType)
         {

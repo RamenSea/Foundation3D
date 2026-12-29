@@ -12,38 +12,38 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
     {
         private const string ITEM = "<Compile Include=\"../Assets/Code/**/*.cs\" LinkBase=\"Source\" />";
 
-        private string game = null!;
-        private TestProject project = null!;
+        private string _game = null!;
+        private TestProject _project = null!;
 
         private static string PackagePath([CallerFilePath] string path = "") =>
             Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "../.."));
 
-        private string PathOf(string file) => Path.Combine(this.game, "DotNet", file);
-        private void Install(params string[] items) => this.project.Install(items, Path.Combine(this.game, "Temp", "New"));
+        private string PathOf(string file) => Path.Combine(this._game, "DotNet", file);
+        private void Install(params string[] items) => this._project.Install(items, Path.Combine(this._game, "Temp", "New"));
 
         [SetUp]
         public void SetUp()
         {
-            this.game = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-            Directory.CreateDirectory(Path.Combine(this.game, "Temp"));
-            this.project = new TestProject(PackagePath(), this.game);
+            this._game = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            Directory.CreateDirectory(Path.Combine(this._game, "Temp"));
+            this._project = new TestProject(PackagePath(), this._game);
         }
         [TearDown]
-        public void TearDown() => Directory.Delete(this.game, true);
+        public void TearDown() => Directory.Delete(this._game, true);
 
         [Test]
         public void InstallWritesTheTemplateWithTheFoundCode()
         {
-            Assert.IsTrue(this.project.canInstall);
+            Assert.IsTrue(this._project.canInstall);
             this.Install(ITEM);
-            Assert.IsTrue(this.project.isInstalled);
-            Assert.IsFalse(this.project.canInstall);
+            Assert.IsTrue(this._project.isInstalled);
+            Assert.IsFalse(this._project.canInstall);
             Assert.IsTrue(File.Exists(this.PathOf(".gitignore")));
             Assert.IsFalse(File.Exists(this.PathOf("gitignore.txt")));
             var text = File.ReadAllText(this.PathOf(TestProject.PROJECT_FILE));
             StringAssert.Contains(ITEM, text);
             StringAssert.DoesNotContain("../Assets/Scripts", text);
-            Assert.IsFalse(this.project.Update());
+            Assert.IsFalse(this._project.Update());
         }
         [Test]
         public void InstallWithoutSharedCodeKeepsTheExamples()
@@ -56,24 +56,24 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
         {
             Directory.CreateDirectory(this.PathOf(""));
             this.Install(ITEM);
-            Assert.IsTrue(this.project.isInstalled);
+            Assert.IsTrue(this._project.isInstalled);
         }
         [Test]
         public void AFailedInstallChangesNothing()
         {
             Directory.CreateDirectory(this.PathOf(""));
-            File.WriteAllText(Path.Combine(this.game, "Temp", "New"), "");
+            File.WriteAllText(Path.Combine(this._game, "Temp", "New"), "");
             Assert.Catch<IOException>(() => this.Install(ITEM));
             Assert.IsTrue(Directory.Exists(this.PathOf("")));
-            Assert.IsTrue(this.project.canInstall);
+            Assert.IsTrue(this._project.canInstall);
         }
         [Test]
         public void AnotherDotNetFolderStays()
         {
             Directory.CreateDirectory(this.PathOf(""));
             File.WriteAllText(this.PathOf("Server.csproj"), "mine");
-            Assert.IsFalse(this.project.canInstall);
-            Assert.IsFalse(this.project.isInstalled);
+            Assert.IsFalse(this._project.canInstall);
+            Assert.IsFalse(this._project.isInstalled);
             Assert.Throws<InvalidOperationException>(() => this.Install(ITEM));
             Assert.AreEqual(1, Directory.GetFileSystemEntries(this.PathOf("")).Length);
         }
@@ -86,18 +86,18 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
             var text = File.ReadAllText(settings);
             File.WriteAllText(settings, "old");
             File.WriteAllText(this.PathOf("Foundation3D/Old.cs"), "old");
-            Assert.IsTrue(this.project.Update());
+            Assert.IsTrue(this._project.Update());
             Assert.AreEqual(text, File.ReadAllText(settings));
             Assert.IsFalse(File.Exists(this.PathOf("Foundation3D/Old.cs")));
             Assert.AreEqual("mine", File.ReadAllText(this.PathOf(TestProject.PROJECT_FILE)));
-            Assert.IsFalse(this.project.Update());
+            Assert.IsFalse(this._project.Update());
         }
         [Test]
         public void UpdateKeepsAHiddenFile()
         {
             this.Install(ITEM);
             File.WriteAllText(this.PathOf("Foundation3D/.DS_Store"), "");
-            Assert.IsFalse(this.project.Update());
+            Assert.IsFalse(this._project.Update());
             Assert.IsTrue(File.Exists(this.PathOf("Foundation3D/.DS_Store")));
         }
         [Test]
@@ -105,7 +105,7 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
         {
             this.Install(ITEM);
             File.Delete(this.PathOf("Foundation3D/tests.runsettings"));
-            Assert.IsTrue(this.project.Update());
+            Assert.IsTrue(this._project.Update());
             Assert.IsTrue(File.Exists(this.PathOf("Foundation3D/tests.runsettings")));
         }
         [Test]
@@ -116,7 +116,7 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide
             {
                 File.WriteAllText(path, File.ReadAllText(path).Replace("\r\n", "\n").Replace("\n", "\r\n"));
             }
-            Assert.IsFalse(this.project.Update());
+            Assert.IsFalse(this._project.Update());
         }
     }
 }

@@ -10,7 +10,7 @@ namespace RamenSea.Foundation3D.Testing
     /// </summary>
     public static class PlaySteps
     {
-        private static readonly WaitForFixedUpdate fixedStep = new();
+        private static readonly WaitForFixedUpdate s_fixedStep = new();
 
         /// <summary>
         /// Waits for a number of frames.
@@ -41,7 +41,7 @@ namespace RamenSea.Foundation3D.Testing
             {
                 var endedPauses = PauseLimit.endedPauses;
                 PauseLimit.NeedStep();
-                yield return fixedStep;
+                yield return s_fixedStep;
                 if (PauseLimit.endedPauses != endedPauses)
                 {
                     throw new TimeoutException("Time.timeScale stayed 0, so there was no physics step.");

@@ -10,8 +10,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers
     /// <summary>
     /// Reuses the instances of several prefabs. The recyclerKey of a prefab selects it in Get.
     /// </summary>
-    public abstract class KeyedRecyclerBehavior<K, T> : RecyclerComponent, ITypedKeyedRecycler<K, T>
-        where K : notnull where T : MonoBehaviour, IKeyedRecyclableObject<K>
+    public abstract class KeyedRecyclerBehavior<TKey, T> : RecyclerComponent, ITypedKeyedRecycler<TKey, T>
+        where TKey : notnull where T : MonoBehaviour, IKeyedRecyclableObject<TKey>
     {
         [SerializeField] protected Transform? parentTransform;
         [SerializeField] protected T[] prefabs = null!;
@@ -19,15 +19,15 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         [SerializeField] private string prefabResourceFolder = "";
 #pragma warning restore CS0414
 
-        private KeyedPrefabRecycler<K, T>? _prefabRecycler;
+        private KeyedPrefabRecycler<TKey, T>? _prefabRecycler;
         // Made on first use, because another component can call Get before the Awake of this one.
-        protected KeyedPrefabRecycler<K, T> prefabRecycler
+        protected KeyedPrefabRecycler<TKey, T> prefabRecycler
         {
             get
             {
                 if (this._prefabRecycler == null)
                 {
-                    this._prefabRecycler = new KeyedPrefabRecycler<K, T>(this.GetIndexedPrefabs(),
+                    this._prefabRecycler = new KeyedPrefabRecycler<TKey, T>(this.GetIndexedPrefabs(),
                         this.parentTransform != null ? this.parentTransform : this.transform, this.spawner);
                     this.EndWithOwner();
                 }
@@ -37,9 +37,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// <summary>
         /// Runs on the first use of the recycler, which can be before Awake.
         /// </summary>
-        protected virtual Dictionary<K, T> GetIndexedPrefabs()
+        protected virtual Dictionary<TKey, T> GetIndexedPrefabs()
         {
-            var d = new Dictionary<K, T>();
+            var d = new Dictionary<TKey, T>();
             for (var i = 0; i < this.prefabs.Length; i++)
             {
                 var prefab = this.prefabs[i];
@@ -57,14 +57,14 @@ namespace RamenSea.Foundation3D.Components.Recyclers
             }
             return d;
         }
-        public T Get(K key)
+        public T Get(TKey key)
         {
             this.ThrowIfGone();
             var t = this.prefabRecycler.Get(key);
             t.recycler = this;
             return t;
         }
-        public void Recycle(K key, object o)
+        public void Recycle(TKey key, object o)
         {
             this.Recycle(key, (T)o);
         }
@@ -74,7 +74,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler. An
         /// object with no recycler then belongs to this one.
         /// </summary>
-        public void Recycle(K key, T t)
+        public void Recycle(TKey key, T t)
         {
             if (this.DestroyIfGone(t) || this.prefabRecycler.Holds(t))
             {
@@ -89,9 +89,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers
             {
                 this.NeedOwner(t, t.recycler);
             }
-            this.prefabRecycler.Recycle(key, t, this.onRecycle ??= this.OnRecycle);
+            this.prefabRecycler.Recycle(key, t, this._onRecycle ??= this.OnRecycle);
         }
-        private Action<T>? onRecycle;
+        private Action<T>? _onRecycle;
         /// <summary>
         /// Runs before the object is deactivated.
         /// </summary>

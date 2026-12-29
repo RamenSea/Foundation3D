@@ -17,17 +17,17 @@ namespace RamenSea.Foundation3DTests.Contexts
         }
         private class Service : ITickable, IFixedTickable, ILateTickable, IDisposable
         {
-            private readonly string name;
-            private readonly List<string> log;
+            private readonly string _name;
+            private readonly List<string> _log;
             public Service(string name, List<string> log)
             {
-                this.name = name;
-                this.log = log;
+                this._name = name;
+                this._log = log;
             }
-            public void Tick(float deltaTime) => this.log.Add($"tick {this.name}");
-            public void FixedTick(float deltaTime) => this.log.Add($"fixed {this.name}");
-            public void LateTick(float deltaTime) => this.log.Add($"late {this.name}");
-            public void Dispose() => this.log.Add($"dispose {this.name}");
+            public void Tick(float deltaTime) => this._log.Add($"tick {this._name}");
+            public void FixedTick(float deltaTime) => this._log.Add($"fixed {this._name}");
+            public void LateTick(float deltaTime) => this._log.Add($"late {this._name}");
+            public void Dispose() => this._log.Add($"dispose {this._name}");
         }
         private class GameContext : BaseContext, IHasLog
         {
@@ -68,12 +68,12 @@ namespace RamenSea.Foundation3DTests.Contexts
         {
             private class OnDispose : IDisposable
             {
-                private readonly Action action;
+                private readonly Action _action;
                 public OnDispose(Action action)
                 {
-                    this.action = action;
+                    this._action = action;
                 }
-                public void Dispose() => this.action();
+                public void Dispose() => this._action();
             }
             public ActionContext(BaseContext? parent = null, params Action[] actions) : base(parent)
             {
@@ -381,12 +381,12 @@ namespace RamenSea.Foundation3DTests.Contexts
         }
         private class GroupTick : ITickable
         {
-            private readonly Action action;
+            private readonly Action _action;
             public GroupTick(Action action)
             {
-                this.action = action;
+                this._action = action;
             }
-            public void Tick(float deltaTime) => this.action();
+            public void Tick(float deltaTime) => this._action();
         }
         [Test]
         public void ServiceThatDisposesAGroupInTickSkipsNoOther()

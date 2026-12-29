@@ -60,9 +60,9 @@ namespace RamenSea.Foundation3D.Components.Recyclers
             {
                 this.NeedOwner(t, t.recycler);
             }
-            this.prefabRecycler.Recycle(t, this.onRecycle ??= this.OnRecycle);
+            this.prefabRecycler.Recycle(t, this._onRecycle ??= this.OnRecycle);
         }
-        private Action<T>? onRecycle;
+        private Action<T>? _onRecycle;
         /// <summary>
         /// Runs before the object is deactivated.
         /// </summary>

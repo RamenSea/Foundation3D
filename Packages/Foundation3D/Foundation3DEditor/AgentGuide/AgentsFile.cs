@@ -10,12 +10,12 @@ namespace RamenSea.Foundation3DEditor.AgentGuide
     // The AGENTS.md of a game.
     internal sealed class AgentsFile
     {
-        private readonly string projectPath;
+        private readonly string _projectPath;
         public readonly string path;
 
         public AgentsFile(string projectPath)
         {
-            this.projectPath = projectPath;
+            this._projectPath = projectPath;
             this.path = Path.Combine(projectPath, "AGENTS.md");
         }
 
@@ -58,7 +58,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide
         {
             var userPath = Path.GetFullPath(Path.Combine(homePath, ".claude/CLAUDE.md"));
             var claudePaths = new List<string>();
-            for (var folder = new DirectoryInfo(this.projectPath); folder.Parent != null; folder = folder.Parent)
+            for (var folder = new DirectoryInfo(this._projectPath); folder.Parent != null; folder = folder.Parent)
             {
                 claudePaths.AddRange(new[] { "CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md" }
                     .Select(name => Path.GetFullPath(Path.Combine(folder.FullName, name)))

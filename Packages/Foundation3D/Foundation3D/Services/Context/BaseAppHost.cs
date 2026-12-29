@@ -16,7 +16,7 @@ namespace RamenSea.Foundation3D.Services.Context
     {
         internal static TContext? current { get; private set; }
 
-        private TContext? context;
+        private TContext? _context;
 
         /// <summary>
         /// The parent of the services that are components. It is inactive in Create, so that the host can inject the
@@ -63,34 +63,34 @@ namespace RamenSea.Foundation3D.Services.Context
             this.services.gameObject.SetActive(false);
             this.services.SetParent(this.transform, false);
 
-            this.context = this.Create();
-            this.context.InjectGameObject(this.services.gameObject);
-            current = this.context;
+            this._context = this.Create();
+            this._context.InjectGameObject(this.services.gameObject);
+            current = this._context;
             this.services.gameObject.SetActive(true);
         }
         protected virtual void Update()
         {
-            this.context?.Tick(Time.deltaTime);
+            this._context?.Tick(Time.deltaTime);
         }
         protected virtual void FixedUpdate()
         {
-            this.context?.FixedTick(Time.fixedDeltaTime);
+            this._context?.FixedTick(Time.fixedDeltaTime);
         }
         protected virtual void LateUpdate()
         {
-            this.context?.LateTick(Time.deltaTime);
+            this._context?.LateTick(Time.deltaTime);
         }
         protected virtual void OnDestroy()
         {
-            if (this.context == null)
+            if (this._context == null)
             {
                 return;
             }
-            if (current == this.context)
+            if (current == this._context)
             {
                 current = null;
             }
-            this.context.Dispose();
+            this._context.Dispose();
         }
     }
 }
