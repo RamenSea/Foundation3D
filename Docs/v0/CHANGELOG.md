@@ -51,7 +51,8 @@ Unreleased
   It also checks C# rules, such as a `catch` of each exception, `async void` and `ToString` or `Parse` of a number without a culture, and bans random
   numbers without a seed and the time of the PC. In an old project, it fails only for new faults
 - The agent guide separates the fast tests, which run before each merge, from slow tests for work on the game. Slow tests are welcome,
-  have `[Explicit, Category("Slow")]` and never delay a merge
+  have `[Explicit, Category("Slow")]` and never delay a merge. An agent writes them without asking first, also if a rule of the game
+  outside the guide, such as one from AgentFoundation, asks for the agreement of a person
 - The agent guide is shorter and says which rules win when a game has other rules. The details of design values, prefabs and animations
   are in `DesignValues.md`, `Prefabs.md` and `Animations.md`, which an agent reads when it needs them
 - `UnityTraps.md` has the faults in Unity code that give no error, with six new ones, such as `Lerp` with `Time.deltaTime`
