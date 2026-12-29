@@ -6,7 +6,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
     public class AddressableRecyclerObject: MonoBehaviour {
-        public AssetReference assetReference { internal set; get; } = null!;
+        public AssetReference? assetReference { internal set; get; }
         public IRecycler? recycler { internal set; get; }
         /// <summary>
         /// The seconds of game time (Time.time) that Get waited for the prefab to load. It follows Time.timeScale, so it

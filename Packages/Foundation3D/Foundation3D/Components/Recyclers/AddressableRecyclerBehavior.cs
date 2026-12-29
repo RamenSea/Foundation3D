@@ -228,7 +228,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             }
             this.NeedAlive(t);
             this.NeedOwner(t, t.recycler);
-            this.indexedRecyclers[t.assetReference.AssetGUID].Recycle(t, this.onRecycle ??= this.RunHooks);
+            this.indexedRecyclers[t.assetReference!.AssetGUID].Recycle(t, this.onRecycle ??= this.RunHooks);
         }
         private Action<AddressableRecyclerObject>? onRecycle;
         private void RunHooks(AddressableRecyclerObject t) {
