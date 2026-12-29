@@ -16,7 +16,7 @@ find_dotnet() {
 }
 
 dotnet=$(find_dotnet)
-if ! (cd .. && "$dotnet" format whitespace . --folder --include $(git ls-files '*.cs') --verify-no-changes); then
+if ! (cd .. && git ls-files -z '*.cs' | xargs -0 "$dotnet" format whitespace . --folder --verify-no-changes --include); then
   echo "Correct the format: run the same command in the root of the repository without --verify-no-changes." >&2
   exit 1
 fi
