@@ -10,10 +10,11 @@ using UnityEngine.InputSystem.LowLevel;
 namespace RamenSea.Foundation3D.Testing {
     /// <summary>
     /// Simulated input for tests. Its devices look like real ones to a game that uses the Input System, but
-    /// UnityEngine.Input does not see them. The game sees a change in its next Update. While this exists, input also
-    /// arrives when the game has no focus, as in an Editor without a window, and the real devices are off, so nobody
-    /// can disturb a test. Dispose removes the simulated devices and sets all of this back. Only one can exist at a
-    /// time.
+    /// UnityEngine.Input does not see them. The game sees a change in the next update of the Input System, by default
+    /// before the next Update. The game can miss a button that is pressed and released before the same update. While
+    /// this exists, input also arrives when the game has no focus, as in an Editor without a window, and the real
+    /// devices are off, so nobody can disturb a test. Dispose removes the simulated devices and sets all of this back.
+    /// Only one can exist at a time.
     /// </summary>
     public sealed partial class SimulatedInput: IDisposable {
         [AutoStaticsCleanup] internal static SimulatedInput current { get; private set; }
@@ -37,7 +38,7 @@ namespace RamenSea.Foundation3D.Testing {
             foreach (var device in InputSystem.devices.ToArray()) {
                 this.TurnOff(device);
             }
-            InputSystem.onDeviceChange += this.OnDeviceChange;
+            InputSystem.onDeviceChange += this.TurnOffRealDevice;
         }
 
         public SimulatedKeyboard AddKeyboard() => new(this.Add<Keyboard>());
@@ -62,7 +63,7 @@ namespace RamenSea.Foundation3D.Testing {
                 return;
             }
             current = null;
-            InputSystem.onDeviceChange -= this.OnDeviceChange;
+            InputSystem.onDeviceChange -= this.TurnOffRealDevice;
             this.devices.ForEach(InputSystem.RemoveDevice);
             this.devices.Clear();
             foreach (var device in this.realDevices.Where(device => device.added)) {
@@ -85,10 +86,7 @@ namespace RamenSea.Foundation3D.Testing {
                 this.isAdding = false;
             }
         }
-        /// <summary>
-        /// A person can plug in a real device, and the game can turn one on.
-        /// </summary>
-        private void OnDeviceChange(InputDevice device, InputDeviceChange change) {
+        private void TurnOffRealDevice(InputDevice device, InputDeviceChange change) {
             if (change is InputDeviceChange.Added or InputDeviceChange.Enabled && !this.isAdding &&
                 !this.devices.Contains(device)) {
                 this.TurnOff(device);
@@ -101,8 +99,6 @@ namespace RamenSea.Foundation3D.Testing {
             }
         }
     }
-
-    // Each device keeps its whole state and sends all of it with each change. So two changes in one frame both count.
 
     public sealed class SimulatedKeyboard {
         public Keyboard device { get; }
@@ -129,15 +125,11 @@ namespace RamenSea.Foundation3D.Testing {
         }
         public void Press(MouseButton button) => this.Set(button, true);
         public void Release(MouseButton button) => this.Set(button, false);
-        /// <summary>
-        /// Moves the mouse.
-        /// </summary>
         /// <param name="delta">In pixels, from the place where it is now</param>
         public void Move(Vector2 delta) {
             this.state.position += delta;
             this.state.delta = delta;
             InputSystem.QueueStateEvent(this.device, this.state);
-            // The movement counts one time. The next change must not send it again.
             this.state.delta = Vector2.zero;
         }
 
@@ -168,7 +160,6 @@ namespace RamenSea.Foundation3D.Testing {
         }
 
         private void Set(GamepadButton button, bool isPressed) {
-            // The triggers are not in the bits of the buttons.
             switch (button) {
                 case GamepadButton.LeftTrigger:
                     this.state.leftTrigger = isPressed ? 1 : 0;

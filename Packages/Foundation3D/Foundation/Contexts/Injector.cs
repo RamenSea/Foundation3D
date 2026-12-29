@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace RamenSea.Foundation.Contexts {
     /// <summary>
-    /// Calls one IInject&lt;TContext&gt; of a target. Reflection runs once for each target type.
+    /// Calls one IInject&lt;TContext&gt; of a target.
     /// </summary>
     internal abstract class Injector {
         private static readonly ConcurrentDictionary<Type, Injector[]> Cache = new();
@@ -30,7 +30,6 @@ namespace RamenSea.Foundation.Contexts {
         }
     }
 
-    // The direct call to Inject keeps the method in an IL2CPP build, where unused code is removed.
     internal sealed class Injector<TContext>: Injector where TContext: class {
         public override Type contextType => typeof(TContext);
 

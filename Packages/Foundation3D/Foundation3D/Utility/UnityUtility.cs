@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RamenSea.Foundation3D.Utility {
     public static class UnityUtility {
         /// <summary>
-        /// Determines if the referenced object is truly null and not just a destroyed Unity Object (such as a MonoBehavior).
+        /// True for a null reference, and false for a destroyed object.
         /// In the Editor outside play mode, it also returns true for a destroyed object, because Unity can give an
         /// unassigned field a placeholder object that is not a true null.
         /// </summary>
@@ -17,7 +17,7 @@ namespace RamenSea.Foundation3D.Utility {
         }
 
         /// <summary>
-        /// Returns if you are in the editor but not in play mode
+        /// True in the Editor outside play mode. False in a build.
         /// </summary>
         public static bool IsEditor() {
 #if UNITY_EDITOR
@@ -28,7 +28,7 @@ namespace RamenSea.Foundation3D.Utility {
         }
 
         /// <summary>
-        /// Returns if you are in the editor and in play mode
+        /// True in the play mode of the Editor. False in a build.
         /// </summary>
         public static bool IsPlayMode() {
 #if UNITY_EDITOR

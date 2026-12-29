@@ -6,9 +6,12 @@ Unreleased
 - Breaking: removed `Copy` of `PredictableRandom.State`. `random.state.Copy(saved)` changed only a copy. Use
   `random.state = saved`. In place of `saved.Copy(random.state)`, use `saved = random.state`
 - Breaking: the parameter `percentChance` of `NextBool` is `probability`, because it is from 0 to 1
+- Breaking: removed the serialization constructor of `BaseFoundationException`. Remove the call of it from a subclass
+- `Third Party Notices.md` has the licenses of the code that `PredictableRandom` and `SerializableUuid` are based on
 - `PredictableRandom` throws for a saved state with indexes that no random has. It returned only 0 for some of them
   before
 - `Shuffle` also takes a `PredictableRandom`
+- More Unity tests: hosts, `Spawner`, `SerializableUuid`, `VariationAudioSource` and simulated input
 - `StringBuilderScope`: a second `Dispose` no longer gives the builder of the next owner to a third one
 - Contexts: a context no longer keeps a group in memory that was disposed before it
 - Breaking: `context` of `BaseSceneHost` is public to read, so a test needs no reflection. A test that finds it with
@@ -43,7 +46,7 @@ Unreleased
   It has a list of banned calls, now for random numbers without a seed, and fails only for new ones in an old project
 - Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update
   replaces only `DotNet/Foundation3D`. Another `DotNet` folder of the game does not change
-- The rules for agents in this repository follow version 3 of AgentFoundation. Nothing changes for games
+- The rules for agents in this repository follow version 3 of AgentFoundation, with a normal review, a required security review and squash merges. Nothing changes for games
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review

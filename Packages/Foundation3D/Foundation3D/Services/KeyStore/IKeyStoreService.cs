@@ -6,9 +6,6 @@ using RamenSea.Foundation.General;
 using UnityEngine;
 
 namespace RamenSea.Foundation3D.Services.KeyStore {
-    /// <summary>
-    /// JSON Serializer that can work with IKeyStoreService
-    /// </summary>
     public interface IKeyStoreJsonSerializer {
         public bool CanSerialize(Type t);
         public string Serialize(object obj, bool prettyPrint = false);
@@ -17,7 +14,7 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
     }
 
     /// <summary>
-    /// Implementation of IKeyStoreJsonSerializer that works on Unity's own JSON system
+    /// Uses JsonUtility.
     /// </summary>
     public struct UnityJsonSerializer: IKeyStoreJsonSerializer {
         /// <summary>
@@ -57,18 +54,7 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         }
     }
     /// <summary>
-    /// An interface for a key store service. Keeping this class generic will allow for different key store solutions
-    /// to be used at different stages of development or the life cycle of your product.
-    ///
-    /// Supported primitives for the KeyStoreService implementation is:
-    /// - bool - stored as an int
-    /// - int - stored as an int
-    /// - long - stored as a string
-    /// - float - stored as an float
-    /// - double - stored as a string
-    /// - Guid (UUID, int128) - stored as a string
-    /// - string - stored as a string
-    ///
+    /// Stores values by key. KeyStoreService stores them in PlayerPrefs.
     /// </summary>
     public interface IKeyStoreService {
         /// <summary>
@@ -76,38 +62,25 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         /// </summary>
         public bool defaultAutoSave { get; set; }
         /// <summary>
-        /// Used as a prefix for each key. This is useful if you want to support multi-users in your game.
-        /// For example User-A and User-B both play your game and each have their own accounts.
-        /// You can simple set the "keyPrefix" to be "user_a" and it will prepend each key used with "user_a".
+        /// The text before each key, for example the id of the user, so that each user has their own values.
         /// </summary>
         public string? keyPrefix { get; set; }
         public IKeyStoreJsonSerializer? jsonSerializer { get; set; }
         
-        /// <summary>
-        /// Returns a properly prefixed key
-        /// </summary>
-        /// <param name="key"></param>
-        /// <returns></returns>
         public string GetPrefixedKey(string key);
         
-        /// <summary>
-        /// Checks whether or not a key is present
-        /// </summary>
-        /// <param name="key"></param>
-        /// <returns></returns>
         public bool Contains(string key);
         /// <summary>
         /// Stores obj, or removes the key if obj is null.
         /// The type of obj selects the storage, so it must match the getter: use 1f for GetFloat and 5L for GetLong.
-        /// Accepts the primitives in the summary of IKeyStoreService, and the types that jsonSerializer accepts. Throws
-        /// for others, and keeps the old value. UnityJsonSerializer writes only what JsonUtility can write. Other
+        /// Accepts bool, int, long, float, double, string, Guid, and the types that jsonSerializer accepts. Throws for
+        /// others, and keeps the old value. UnityJsonSerializer writes only what JsonUtility can write. Other
         /// fields are lost with no error, also in nested objects. Set throws only if JsonUtility writes no field of an
         /// object that has some.
         /// </summary>
         public void Set(string key, object? obj, bool autoSave);
         public void Set(string key, object? obj);
         
-        // Primitives
         public bool GetBool(string key, bool defaultValue = false);
         
         public int GetInt(string key, int defaultValue = 0);
@@ -131,7 +104,8 @@ namespace RamenSea.Foundation3D.Services.KeyStore {
         public void Remove(string key);
         public void Save();
         /// <summary>
-        /// Deletes every PlayerPrefs entry, regardless of keyPrefix.
+        /// Deletes the values of all prefixes, and all that is in the same storage. KeyStoreService deletes every
+        /// PlayerPrefs entry.
         /// </summary>
         public void DeleteAll();
     }

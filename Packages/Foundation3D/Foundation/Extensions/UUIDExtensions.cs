@@ -1,15 +1,17 @@
 ﻿using System;
-using System.Linq;
+using System.Buffers.Binary;
 
 namespace RamenSea.Foundation.Extensions {
     public static class UUIDExtensions {
-        private static readonly int[] uuidByteOrder = { 15, 14, 13, 12, 11, 10, 9, 8, 6, 7, 4, 5, 0, 1, 2, 3 };
-
+        /// <summary>
+        /// Returns the next uuid in the order of the text. After the last one comes Guid.Empty.
+        /// </summary>
         public static Guid Increment(this Guid guid) {
-            var bytes = guid.ToByteArray();
-            var canIncrement = uuidByteOrder.Any(i => ++bytes[i] != 0);
-            if (canIncrement) return new Guid(bytes);
-            return Guid.Empty;
+            Span<byte> bytes = stackalloc byte[16];
+            guid.TryWriteBytes(bytes, bigEndian: true, out _);
+            var number = BinaryPrimitives.ReadUInt128BigEndian(bytes);
+            BinaryPrimitives.WriteUInt128BigEndian(bytes, unchecked(number + 1));
+            return new Guid(bytes, bigEndian: true);
         }
 
         public static bool IsEmpty(this Guid uuid) {
@@ -17,23 +19,16 @@ namespace RamenSea.Foundation.Extensions {
         }
         
         public static Guid CreateUuidFrom(ulong lowBytes, ulong highBytes) {
-            return new Guid(
-                (uint)((lowBytes   & 0x00000000ffffffff) >> 0),
-                (ushort)((lowBytes & 0x0000ffff00000000) >> 32),
-                (ushort)((lowBytes & 0xffff000000000000) >> 48),
-                (byte)((highBytes  & 0x00000000000000ff) >> 0),
-                (byte)((highBytes  & 0x000000000000ff00) >> 8),
-                (byte)((highBytes  & 0x0000000000ff0000) >> 16),
-                (byte)((highBytes  & 0x00000000ff000000) >> 24),
-                (byte)((highBytes  & 0x000000ff00000000) >> 32),
-                (byte)((highBytes  & 0x0000ff0000000000) >> 40),
-                (byte)((highBytes  & 0x00ff000000000000) >> 48),
-                (byte)((highBytes  & 0xff00000000000000) >> 56));
+            Span<byte> bytes = stackalloc byte[16];
+            BinaryPrimitives.WriteUInt64LittleEndian(bytes, lowBytes);
+            BinaryPrimitives.WriteUInt64LittleEndian(bytes[8..], highBytes);
+            return new Guid(bytes);
         }
         public static void GetULong(this Guid uuid, out ulong lowBytes, out ulong highBytes) {
-            var array = uuid.ToByteArray();
-            lowBytes = BitConverter.ToUInt64(array, 0);
-            highBytes = BitConverter.ToUInt64(array, 8);
+            Span<byte> bytes = stackalloc byte[16];
+            uuid.TryWriteBytes(bytes);
+            lowBytes = BinaryPrimitives.ReadUInt64LittleEndian(bytes);
+            highBytes = BinaryPrimitives.ReadUInt64LittleEndian(bytes[8..]);
         }
     }
 }

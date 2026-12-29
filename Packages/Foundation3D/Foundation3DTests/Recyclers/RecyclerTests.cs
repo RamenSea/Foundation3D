@@ -12,7 +12,6 @@ using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace RamenSea.Foundation3DTests.Recyclers {
-    // These tests need play mode, because Unity calls Awake and OnDisable only in play mode.
     public class RecyclerTests {
         public class Item: RecyclableObject {
             public bool recycleOnDisable;
