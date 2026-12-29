@@ -1,4 +1,4 @@
-Unreleased
+V 0.8.0
 
 - Breaking: `PredictableRandom` throws `ArgumentOutOfRangeException` in `Next(max)` for a maximum below 0, and in
   `Next(min, max)` for a maximum below the minimum, as `System.Random`. It returned a number outside the range before.
@@ -74,8 +74,8 @@ Unreleased
 - `DotNet/check.sh` of this repository runs the lint and type rules and the tests that need no Unity
 - `DotNet/check.sh` also runs the test project of `Documentation~/TestsWithoutUnity`, and finds missing
   and unused `.meta` files
-- The package and the agent guide assume C# 14 and .NET 10, as Unity 7 has. The package can stop compiling on a platform where
-  Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
+- Breaking: the package and the agent guide need C# 14 and .NET 10, as Unity 7 has. The package does not compile on a platform
+  where Unity still has C# 9, such as Universal Windows Platform or Embedded Linux
 - Breaking: recycler components: `Recycle` throws for an object of a different recycler. It went into the wrong pool
   before, or `AddressableRecyclerBehavior` logged a warning and deactivated it
 - Breaking: `AddressableRecyclerBehavior`: `Recycle` also throws for an object with no recycler, such as one placed by hand.
