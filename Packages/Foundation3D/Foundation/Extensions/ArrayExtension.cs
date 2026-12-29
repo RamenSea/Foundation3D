@@ -4,8 +4,6 @@ using RamenSea.Foundation.General;
 
 namespace RamenSea.Foundation.Extensions {
     public static class ArrayExtension {
-        // public static bool IsEmpty(this Array array) => array.Length == 0;
-        // public static bool IsNotEmpty(this Array array) => array.Length > 0;
         public static bool IsEmpty<T>(this T[] collection) {
             return collection.Length == 0;
         }

@@ -6,6 +6,8 @@ Unreleased
 - Breaking: removed `Copy` of `PredictableRandom.State`. `random.state.Copy(saved)` changed only a copy. Use
   `random.state = saved`. In place of `saved.Copy(random.state)`, use `saved = random.state`
 - Breaking: the parameter `percentChance` of `NextBool` is `probability`, because it is from 0 to 1
+- Breaking: removed the serialization constructor of `BaseFoundationException`. Remove the call of it from a subclass
+- `Third Party Notices.md` has the licenses of the code that `PredictableRandom` and `SerializableUuid` are based on
 - `PredictableRandom` throws for a saved state with indexes that no random has. It returned only 0 for some of them
   before
 - `Shuffle` also takes a `PredictableRandom`

@@ -12,7 +12,6 @@ using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace RamenSea.Foundation3DTests.Contexts {
-    // These tests need play mode, because Unity calls Awake only in play mode.
     public class HostTests {
         public class Counter: ITickable, IFixedTickable, ILateTickable, IDisposable {
             public int ticks;

@@ -2,7 +2,6 @@
 
 namespace RamenSea.Foundation.Extensions {
     public static class NumberExtensions {
-        //bytes
         public static short ToShort(this byte b) => b;
         public static int ToInt(this byte b) => b;
         public static long ToLong(this byte b) => b;
@@ -12,7 +11,6 @@ namespace RamenSea.Foundation.Extensions {
         public static uint ToUInt(this byte b) => b;
         public static ulong ToULong(this byte b) => b;
         
-        //Shorts
         public static short Abs(this short s) => Math.Abs(s);
         public static byte ToByte(this short s) => (byte) s;
         public static int ToInt(this short s) => s;
@@ -23,7 +21,6 @@ namespace RamenSea.Foundation.Extensions {
         public static uint ToUInt(this short s) => (uint) s;
         public static ulong ToULong(this short s) => (ulong) s;
         
-        //Unsigned Shorts
         public static byte ToByte(this ushort s) => (byte) s;
         public static short ToShort(this ushort s) => (short) s;
         public static int ToInt(this ushort s) => s;
@@ -33,7 +30,6 @@ namespace RamenSea.Foundation.Extensions {
         public static uint ToUInt(this ushort s) => (uint) s;
         public static ulong ToULong(this ushort s) => (ulong) s;
         
-        //Ints
         public static int Abs(this int i) => Math.Abs(i);
         public static byte ToByte(this int i) => (byte) i;
         public static short ToShort(this int i) => (short) i;
@@ -53,7 +49,6 @@ namespace RamenSea.Foundation.Extensions {
             return i & ~(1 << rightPosition);
         }
         
-        //Unsigned Ints
         public static byte ToByte(this uint i) => (byte) i;
         public static short ToShort(this uint i) => (short) i;
         public static int ToInt(this uint i) => (int) i;
@@ -63,7 +58,6 @@ namespace RamenSea.Foundation.Extensions {
         public static ushort ToUShort(this uint i) => (ushort) i;
         public static ulong ToULong(this uint i) => i;
         
-        //Longs
         public static long Abs(this long l) => Math.Abs(l);
         public static byte ToByte(this long l) => (byte) l;
         public static short ToShort(this long l) => (short) l;
@@ -74,7 +68,6 @@ namespace RamenSea.Foundation.Extensions {
         public static uint ToUInt(this long l) => (uint) l;
         public static ulong ToULong(this long l) => (ulong) l;
         
-        //Unsigned Longs
         public static byte ToByte(this ulong l) => (byte) l;
         public static short ToShort(this ulong l) => (short) l;
         public static int ToInt(this ulong l) => (int) l;
@@ -84,7 +77,6 @@ namespace RamenSea.Foundation.Extensions {
         public static ushort ToUShort(this ulong l) => (ushort) l;
         public static uint ToUInt(this ulong l) => (uint) l;
 
-        //Floats
         
         public static float Abs(this float f) => Math.Abs(f);
         public static byte ToByte(this float f) => (byte) f;
@@ -102,7 +94,6 @@ namespace RamenSea.Foundation.Extensions {
         public const float Deg2Rad = 0.017453292f;
         public const float Rad2Deg = 57.29578f;
         
-        //Doubles
         public static double Abs(this double d) => Math.Abs(d);
         public static byte ToByte(this double d) => (byte) d;
         public static short ToShort(this double d) => (short) d;

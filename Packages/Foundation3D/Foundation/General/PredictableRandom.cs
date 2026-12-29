@@ -1,24 +1,15 @@
 using System;
-using System.Runtime.InteropServices;
 
 namespace RamenSea.Foundation.General {
     /// <summary>
-    /// THIS IS A COPY AND PASTE OF C#'s BUILTIN RANDOM CLASS.
-    /// C# runtimes give no guarantee that randomness will stay consistent across platforms and version. This class
-    /// locks the random implementation down to a specific implementation to guarantee predictable randomness.
-    ///
-    /// !DO NOT USE THIS CLASS FOR ANYTHING REQUIRING "TRUE" RANDOMNESS!
-    ///
-    /// The class has been modified to allow for object reuse as well as easy serialization and state sharing
-    ///
-    /// No offense to Microsoft but the way they are naming their private variables leaves a lot to be desired...
+    /// Random numbers from a seed. The same seed gives the same numbers on all platforms and .NET versions.
+    /// A player can predict them, so do not use it for security.
+    /// Based on System.Random of the .NET Framework. The license is in Third Party Notices.md.
     /// </summary>
-    [ComVisible(true)]
     [Serializable]
     public class PredictableRandom {
          /// <summary>
-         /// State for the random class
-         /// Stores the array of scrambled ints and the index. There has to be a better way for this lol
+         /// What the next numbers depend on. Save it to continue with the same numbers later.
          /// </summary>
          [Serializable]
          public struct State {
@@ -26,9 +17,6 @@ namespace RamenSea.Foundation.General {
              public int iNextP;
              public int[] seedArray;
          }
-        //
-        // Private Constants 
-        //
         private const int MBIG = int.MaxValue;
         private const int MSEED = 161803398;
         private const int MZ = 0;
@@ -73,13 +61,11 @@ namespace RamenSea.Foundation.General {
             int ii;
             int mj, mk;
 
-            //Initialize our Seed array.
             var subtraction = seed == int.MinValue ? int.MaxValue : Math.Abs(seed);
             mj = MSEED - subtraction;
             this._state.seedArray[55] = mj;
             mk = 1;
             for (var i = 1; i < 55; i++) {
-                //Apparently the range [1..55] is special (Knuth) and so we're wasting the 0'th position.
                 ii = 21 * i % 55;
                 this._state.seedArray[ii] = mk;
                 mk = mj - mk;
@@ -96,19 +82,11 @@ namespace RamenSea.Foundation.General {
             this._state.iNext = 0;
             this._state.iNextP = 21;
         }
-        //
-        // Package Private Methods
-        //
 
-        /*====================================Sample====================================
-        **Action: Return a new random number [0..1) and reSeed the Seed array.
-        **Returns: A double [0..1)
-        **Arguments: None
-        **Exceptions: None
-        ==============================================================================*/
+        /// <summary>
+        /// Returns a number from 0 to below 1.
+        /// </summary>
         protected virtual double Sample() {
-            //Including this division at the end gives us significantly improved
-            //random number distribution.
             return this.InternalSample() * (1.0 / MBIG);
         }
 
@@ -133,43 +111,30 @@ namespace RamenSea.Foundation.General {
             return retVal;
         }
 
-        //
-        // Public Instance Methods
-        // 
-
-
-        /*=====================================Next=====================================
-        **Returns: An int [0..Int32.MaxValue)
-        **Arguments: None
-        **Exceptions: None.
-        ==============================================================================*/
+        /// <summary>
+        /// Returns a number from 0 to below int.MaxValue.
+        /// </summary>
         public virtual int Next() {
             return this.InternalSample();
         }
 
+        /// <summary>
+        /// Returns a number from 0 to below 1, with more possible values than Sample.
+        /// </summary>
         private double GetSampleForLargeRange() {
-            // The distribution of double value returned by Sample 
-            // is not distributed well enough for a large range.
-            // If we use Sample for a range [Int32.MinValue..Int32.MaxValue)
-            // We will end up getting even numbers only.
-
             var result = this.InternalSample();
-            // Note we can't use addition here. The distribution will be bad if we do that.
-            var negative = this.InternalSample() % 2 == 0 ? true : false; // decide the sign based on second sample
+            var negative = this.InternalSample() % 2 == 0;
             if (negative) result = -result;
             double d = result;
-            d += int.MaxValue - 1; // get a number in range [0 .. 2 * Int32MaxValue - 1)
+            d += int.MaxValue - 1;
             d /= 2 * (uint)int.MaxValue - 1;
             return d;
         }
 
-
-        /*=====================================Next=====================================
-        **Returns: An int [minvalue..maxvalue)
-        **Arguments: minValue -- the least legal value for the Random number.
-        **           maxValue -- One greater than the greatest legal return value.
-        **Exceptions: ArgumentOutOfRangeException if minValue is more than maxValue
-        ==============================================================================*/
+        /// <summary>
+        /// Returns a number from minValue to below maxValue, or minValue if they are equal. Throws if minValue is
+        /// above maxValue.
+        /// </summary>
         public virtual int Next(int minValue, int maxValue) {
             if (minValue > maxValue) {
                 throw new ArgumentOutOfRangeException(nameof(minValue), minValue,
@@ -182,12 +147,9 @@ namespace RamenSea.Foundation.General {
             return (int)((long)(this.GetSampleForLargeRange() * range) + minValue);
         }
 
-
-        /*=====================================Next=====================================
-        **Returns: An int [0..maxValue)
-        **Arguments: maxValue -- One more than the greatest legal return value.
-        **Exceptions: ArgumentOutOfRangeException if maxValue is less than 0
-        ==============================================================================*/
+        /// <summary>
+        /// Returns a number from 0 to below maxValue, or 0 if maxValue is 0. Throws if maxValue is below 0.
+        /// </summary>
         public virtual int Next(int maxValue) {
             if (maxValue < 0) {
                 throw new ArgumentOutOfRangeException(nameof(maxValue), maxValue, "It must be 0 or more.");
@@ -195,23 +157,16 @@ namespace RamenSea.Foundation.General {
             return (int)(this.Sample() * maxValue);
         }
 
-
-        /*=====================================Next=====================================
-        **Returns: A double [0..1)
-        **Arguments: None
-        **Exceptions: None
-        ==============================================================================*/
+        /// <summary>
+        /// Returns a number from 0 to below 1.
+        /// </summary>
         public virtual double NextDouble() {
             return this.Sample();
         }
 
-
-        /*==================================NextBytes===================================
-        **Action:  Fills the byte array with random bytes [0..0xff].  The entire array is filled.
-        **Returns:Void
-        **Arugments:  buffer -- the array to be filled.
-        **Exceptions: ArgumentNullException if buffer is null
-        ==============================================================================*/
+        /// <summary>
+        /// Fills the whole array with random bytes.
+        /// </summary>
         public virtual void NextBytes(byte[] buffer) {
             if (buffer == null) throw new ArgumentNullException(nameof(buffer));
             for (var i = 0; i < buffer.Length; i++) buffer[i] = (byte)(this.InternalSample() % (byte.MaxValue + 1));
