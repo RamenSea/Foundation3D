@@ -60,6 +60,7 @@ echo '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackag
   >"$repository_of_game/Directory.Packages.props"
 echo '<Project><Target Name="Server" BeforeTargets="Build"><Error Text="The settings of the server apply." /></Target></Project>' \
   >"$repository_of_game/Directory.Build.targets"
+printf 'is_global = true\ndotnet_diagnostic.CA1852.severity = none\n' >"$repository_of_game/.globalconfig"
 cat >"$tests/SampleTests.cs" <<'EOF'
 using NUnit.Framework;
 using RamenSea.Foundation.General;
@@ -92,15 +93,41 @@ EOF
 use_foundation "\"version\": \"file:$package\""
 "$dotnet" test
 
-cat >"$tests/Banned.cs" <<'EOF'
-public class Banned {
-    public int Shared() => System.Random.Shared.Next();
-    public int NoSeed() => new RamenSea.Foundation.General.PredictableRandom().Next();
-}
-EOF
-if "$dotnet" test >"$game/banned.log" 2>&1 ||
-  ! grep -q "Banned.cs:2 .*is banned" "$game/banned.log" || ! grep -q "Banned.cs:3 .*is banned" "$game/banned.log"; then
-  cat "$game/banned.log"
-  echo "The test project of games does not report each banned call." >&2
+cp "$repository/DotNet/GameFaults.cs" "$tests/GameFaults.cs"
+if "$dotnet" test >"$game/faults.log" 2>&1; then
+  echo "The test project of games does not fail for the faults in GameFaults.cs." >&2
+  exit 1
+fi
+rules=$(sed -n 's/^dotnet_diagnostic\.\([A-Z0-9]*\)\.severity = warning.*/\1/p' Foundation3D/CSharpRules.globalconfig)
+for fault in $rules Random.Shared PredictableRandom.PredictableRandom DateTime.UtcNow TimeUtility.TimestampSeconds; do
+  if ! grep "GameFaults.cs:[0-9]* [A-Z0-9]*: " "$game/faults.log" | grep -qF "$fault"; then
+    cat "$game/faults.log"
+    echo "The test project of games does not report $fault in GameFaults.cs." >&2
+    exit 1
+  fi
+done
+
+# An existing game writes its old faults to a list. Then only a new fault fails.
+"$dotnet" test --filter ThereIsNoNewFault -e WRITE_KNOWN_FAULTS=1
+"$dotnet" test
+echo 'internal class NewFault { }' >"$tests/NewFault.cs"
+if "$dotnet" test >"$game/faults.log" 2>&1 || ! grep -q "NewFault.cs:1 CA1852" "$game/faults.log" ||
+  grep -q "GameFaults.cs:[0-9]* [A-Z0-9]*: " "$game/faults.log"; then
+  cat "$game/faults.log"
+  echo "With a list of known faults, the test project of games must report only the new fault." >&2
+  exit 1
+fi
+
+# The game can turn a rule off, and on again
+printf 'is_global = true\ndotnet_diagnostic.CA1852.severity = none\n' >"$game/DotNet/.globalconfig"
+"$dotnet" test -e WRITE_KNOWN_FAULTS=1
+if grep -q "^NewFault.cs: " "$game/DotNet/known-faults.txt"; then
+  echo "The .globalconfig in the folder DotNet of the game does not turn a rule off." >&2
+  exit 1
+fi
+rm "$game/DotNet/.globalconfig"
+if "$dotnet" test >"$game/faults.log" 2>&1 || ! grep -q "NewFault.cs:1 CA1852" "$game/faults.log"; then
+  cat "$game/faults.log"
+  echo "Without its .globalconfig, the test project of games must report the rule again." >&2
   exit 1
 fi
