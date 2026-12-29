@@ -75,7 +75,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             }
             steps.Add($"Run in {tests.folder}: dotnet test. It needs the .NET 10 SDK. {UnitySdk()}");
             if (isNew && shared.assemblies.Count > 0) {
-                steps.Add("If ThereIsNoNewBannedCall fails for old code, read \"Banned calls\" in " +
+                steps.Add("If ThereIsNoNewFault fails for old code, read \"Known faults\" in " +
                           $"{TestProject.README_PATH} of the package.");
             }
             if (shared.assemblies.Count > 0) {

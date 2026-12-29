@@ -92,15 +92,27 @@ EOF
 use_foundation "\"version\": \"file:$package\""
 "$dotnet" test
 
-cat >"$tests/Banned.cs" <<'EOF'
-public class Banned {
-    public int Shared() => System.Random.Shared.Next();
-    public int NoSeed() => new RamenSea.Foundation.General.PredictableRandom().Next();
-}
-EOF
-if "$dotnet" test >"$game/banned.log" 2>&1 ||
-  ! grep -q "Banned.cs:2 .*is banned" "$game/banned.log" || ! grep -q "Banned.cs:3 .*is banned" "$game/banned.log"; then
-  cat "$game/banned.log"
-  echo "The test project of games does not report each banned call." >&2
+cp "$repository/DotNet/GameFaults.cs" "$tests/GameFaults.cs"
+if "$dotnet" test >"$game/faults.log" 2>&1; then
+  echo "The test project of games does not fail for the faults in GameFaults.cs." >&2
+  exit 1
+fi
+rules=$(sed -n 's/^dotnet_diagnostic\.\([A-Z0-9]*\)\.severity = warning.*/\1/p' Foundation3D/CSharpRules.globalconfig)
+for fault in $rules Random.Shared PredictableRandom.PredictableRandom DateTime.UtcNow; do
+  if ! grep "GameFaults.cs:[0-9]* [A-Z0-9]*: " "$game/faults.log" | grep -qF "$fault"; then
+    cat "$game/faults.log"
+    echo "The test project of games does not report $fault in GameFaults.cs." >&2
+    exit 1
+  fi
+done
+
+# An existing game writes its old faults to a list. Then only a new fault fails.
+"$dotnet" test --filter ThereIsNoNewFault -e WRITE_KNOWN_FAULTS=1
+"$dotnet" test
+echo 'internal class NewFault { }' >"$tests/NewFault.cs"
+if "$dotnet" test >"$game/faults.log" 2>&1 || ! grep -q "NewFault.cs:1 CA1852" "$game/faults.log" ||
+  grep -q "GameFaults.cs:[0-9]* [A-Z0-9]*: " "$game/faults.log"; then
+  cat "$game/faults.log"
+  echo "With a list of known faults, the test project of games must report only the new fault." >&2
   exit 1
 fi

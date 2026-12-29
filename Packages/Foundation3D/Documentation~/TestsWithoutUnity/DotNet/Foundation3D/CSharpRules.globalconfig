@@ -1,0 +1,31 @@
+is_global = true
+# The C# rules for shared code. ThereIsNoNewFault fails for each fault of a rule with the severity warning.
+# This file belongs to the package: an update replaces it. To change a rule for the game, set it in DotNet/.globalconfig.
+# Asynchronous code
+dotnet_diagnostic.CS4014.severity = warning       # a call is not awaited
+dotnet_diagnostic.VSTHRD110.severity = warning    # a returned Task is not observed (NuGet)
+dotnet_diagnostic.VSTHRD100.severity = warning    # async void method (NuGet)
+dotnet_diagnostic.VSTHRD101.severity = warning    # async lambda as a void delegate (NuGet)
+dotnet_diagnostic.VSTHRD002.severity = warning    # .Result, .Wait() (NuGet)
+dotnet_diagnostic.VSTHRD200.severity = none       # Async suffix (NuGet), a naming choice
+dotnet_diagnostic.CA2016.severity = warning       # forward the CancellationToken
+dotnet_diagnostic.CA2012.severity = warning       # ValueTask used more than one time
+dotnet_diagnostic.CA2025.severity = warning       # disposable used by a task that is not awaited
+# Errors and ownership
+dotnet_diagnostic.CA1031.severity = warning       # broad catch
+dotnet_diagnostic.CA2200.severity = warning       # throw e;
+dotnet_diagnostic.CA2201.severity = warning       # throw new Exception()
+dotnet_diagnostic.CA1001.severity = warning       # owns a disposable field, is not disposable
+dotnet_diagnostic.CA2213.severity = warning       # disposable field is not disposed
+# Values, text and time
+dotnet_diagnostic.CS8509.severity = warning       # switch expression without an enum member
+dotnet_diagnostic.CA1851.severity = warning       # multiple enumeration
+dotnet_diagnostic.IDE0250.severity = warning      # struct that can be readonly
+dotnet_diagnostic.CA1852.severity = warning       # internal class that can be sealed
+dotnet_diagnostic.CA2211.severity = warning       # visible static field that can change
+dotnet_diagnostic.CA1310.severity = warning       # StartsWith, EndsWith, Compare without StringComparison
+dotnet_diagnostic.CA1311.severity = warning       # ToLower, ToUpper without a culture
+dotnet_diagnostic.CA1305.severity = warning       # Parse, ToString without a culture
+dotnet_diagnostic.CS0659.severity = warning       # Equals without GetHashCode
+dotnet_diagnostic.CA1067.severity = warning       # IEquatable<T> without Equals(object)
+dotnet_diagnostic.RS0030.severity = warning       # a banned call, see BannedSymbols.Foundation3D.txt (NuGet)

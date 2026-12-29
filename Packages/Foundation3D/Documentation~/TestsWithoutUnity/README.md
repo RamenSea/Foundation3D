@@ -21,7 +21,7 @@ If the game already has another folder `DotNet`, or you have no Unity, do it by 
    `Packages/Foundation3D/Documentation~/TestsWithoutUnity`.
 2. In `DotNet/SharedTests.csproj`, set the paths of the shared code and of its tests. Add each package that they use.
    A path that finds no file gives no error, so change it here too when you move or rename a folder.
-3. If the game already has shared code, put its old faults in a list one time, as in "Banned calls" below.
+3. If the game already has shared code, put its old faults in a list one time, as in "Known faults" below.
 4. Run `dotnet test` in the folder `DotNet`. For some tests only: `dotnet test --filter MatchTests`.
    The test `TheTestsOfTheGameAreHere` fails until the game has its first test of shared code.
 5. Commit `DotNet` and `Packages/packages-lock.json`. Unity still runs the same tests in EditMode.
@@ -49,22 +49,40 @@ keep its paths, with a `;` between them:
 - Shared code and tests are in one assembly here. If a test uses an `internal` member, Unity also needs `InternalsVisibleTo`.
   Two assemblies cannot have the same type here.
 
-## Banned calls
+## C# rules
 
-The test `ThereIsNoNewBannedCall` fails if shared code or its tests make a random object without a seed, because a test then
-cannot repeat a match. The error names the file, the line and the fix.
-It does not find a class that inherits from `Random` and does not call `base(seed)`.
+The test `ThereIsNoNewFault` fails if shared code or its tests break a rule of `DotNet/Foundation3D/CSharpRules.globalconfig`, such as
+a `catch` of each exception, an `async void` method or a number in text that follows the region of the PC. It also fails for a banned call:
+a random object without a seed, or the time of the PC, because a test then cannot repeat a match. The error names the file, the line,
+the rule and the fault. The rules do not run in Unity, so they never stop its compile, and they do not check code that uses Unity.
 
-- For your own bans, make `DotNet/BannedSymbols.txt`. Each line has the
-  [id of the symbol](https://learn.microsoft.com/dotnet/csharp/language-reference/xmldoc/#id-strings), a semicolon and the
-  fix, such as `P:System.DateTime.Now;Use the clock of the match.`
-- If a banned call is right in one place, such as a random choice of a sound, turn the rule off there and write the reason:
+- The rules are warnings, so that the build does not stop before the test runs. Ignore a warning for a file of the package.
+- The test does not find a class that inherits from `Random` and does not call `base(seed)`.
+- If a rule is wrong in one place, such as a random choice of a sound, turn it off there and write the reason:
   ```csharp
   #pragma warning disable RS0030 // Only chooses a sound.
   private readonly Random random = new();
   #pragma warning restore RS0030
   ```
-- In a game with old faults, write them to `DotNet/known-faults.txt` one time and commit that file. Then only new faults fail:
-  `dotnet test --filter ThereIsNoNewBannedCall -e WRITE_KNOWN_FAULTS=1`
-- Do not write the list again to make the test pass. Delete a line when you fix its fault. If you change the text of a line that
-  has an old fault, or rename its file, the test reports it as new.
+- To turn a rule off for the full game, which only the user decides, make `DotNet/.globalconfig`:
+  ```ini
+  is_global = true
+  dotnet_diagnostic.CA1852.severity = none
+  ```
+- For your own bans, make `DotNet/BannedSymbols.txt`. Each line has the
+  [id of the symbol](https://learn.microsoft.com/dotnet/csharp/language-reference/xmldoc/#id-strings), a semicolon and the
+  fix, such as `M:System.Guid.NewGuid;Take the id as a parameter.`
+- If the game has these rules already, from the guide for C# of AgentFoundation, remove that copy: `SharedCode.editorconfig`, its line and
+  the package `Microsoft.VisualStudio.Threading.Analyzers` in `SharedTests.csproj`, and the bans in `DotNet/BannedSymbols.txt` that
+  `BannedSymbols.Foundation3D.txt` has too. As errors, these rules stop the build before the list of known faults can work.
+
+### Known faults
+
+In a game with old faults, write them to `DotNet/known-faults.txt` one time and commit that file. Then only new faults fail:
+
+    dotnet test --filter ThereIsNoNewFault -e WRITE_KNOWN_FAULTS=1
+
+- Write the list again only if an update of the package added a rule. Fix the new faults of your own change first, because the list
+  takes all faults. Look at the diff of the list. Never write it again only to make the test pass.
+- Delete a line when you fix its fault. If you change the text of a line that has an old fault, or rename its file, the test reports it
+  as new.

@@ -11,12 +11,18 @@
         <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
         <ImportDirectoryBuildTargets Condition="!Exists('$(MSBuildProjectDirectory)/Directory.Build.targets')">false</ImportDirectoryBuildTargets>
         <RunSettingsFilePath>$(MSBuildThisFileDirectory)tests.runsettings</RunSettingsFilePath>
-        <!-- KnownFaultsTests reads the calls that the analyzer reported from this file. -->
+        <!-- KnownFaultsTests reads the faults that the compiler and the analyzers reported from this file. -->
         <FaultLog>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(BaseIntermediateOutputPath)))faults.$(MSBuildProjectName).$(Configuration).json</FaultLog>
         <ErrorLog>$(FaultLog),version=2.1</ErrorLog>
-        <!-- KnownFaultsTests decides which banned calls fail. -->
-        <WarningsNotAsErrors>$(WarningsNotAsErrors);RS0030</WarningsNotAsErrors>
-        <!-- An .editorconfig in a folder of the game could turn the banned calls off there, with no error. -->
+        <!-- The names of the rules with the severity warning, with a ; after each one. -->
+        <CSharpRules>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)CSharpRules.globalconfig'))</CSharpRules>
+        <CSharpRules>$([System.Text.RegularExpressions.Regex]::Replace($(CSharpRules), `(?m)^(?:dotnet_diagnostic\.(\w+)\.severity = warning)?.*\n?`, `$1;`))</CSharpRules>
+        <CSharpRules>$([System.Text.RegularExpressions.Regex]::Replace($(CSharpRules), `;+`, `;`).Trim(';'))</CSharpRules>
+        <!-- KnownFaultsTests decides which faults fail. An error would stop the build before it runs. -->
+        <WarningsNotAsErrors>$(WarningsNotAsErrors);$(CSharpRules)</WarningsNotAsErrors>
+        <!-- Without this, the build skips the rules that start with IDE. -->
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <!-- An .editorconfig in a folder of the game could turn the rules off there, with no error. -->
         <DiscoverEditorConfigFiles>false</DiscoverEditorConfigFiles>
         <!-- The test SDK wants a newer Newtonsoft.Json than Unity has. The version of Unity must win. -->
         <NoWarn>$(NoWarn);NU1605</NoWarn>
@@ -27,6 +33,8 @@
         <PackageReference Include="NUnit" Version="3.14.0" />
         <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
         <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15" PrivateAssets="all" />
+        <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)CSharpRules.globalconfig" />
         <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Foundation3D.txt" />
         <!-- The bans of your game, if it has some. -->
         <AdditionalFiles Include="$(MSBuildProjectDirectory)/BannedSymbols.txt" Condition="Exists('$(MSBuildProjectDirectory)/BannedSymbols.txt')" />
@@ -34,6 +42,8 @@
         <CoreCompileCache Include="@(AdditionalFiles->'%(FullPath) %(ModifiedTime)')" />
         <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Foundation3D" />
         <AssemblyMetadata Include="FaultLog" Value="$(FaultLog)" />
+        <!-- %3B is a ; that does not split the item. -->
+        <AssemblyMetadata Include="CSharpRules" Value="$(CSharpRules.Replace(';', '%3B'))" />
         <AssemblyMetadata Include="KnownFaults" Value="$(MSBuildProjectDirectory)/known-faults.txt" />
         <AssemblyMetadata Include="Foundation" Value="$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(Foundation3DPath)))" />
     </ItemGroup>

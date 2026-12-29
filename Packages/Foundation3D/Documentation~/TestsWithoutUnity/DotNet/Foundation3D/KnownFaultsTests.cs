@@ -11,11 +11,11 @@ using NUnit.Framework.Interfaces;
 
 // Not RamenSea.Foundation3D, or a using of that Unity code would compile here.
 namespace RamenSea.TestsWithoutUnity {
-    // Fails for each banned call that is not in known-faults.txt, so an old project can use the bans from the first day.
+    // Fails for each fault of a C# rule that is not in known-faults.txt, so an old project can use the rules from the first day.
     public class KnownFaultsTests {
-        private const string RULE = "RS0030";
+        private const string BANNED_CALL = "RS0030";
 
-        // The log must have this call. If it does not, the rule is off.
+        // The log must have this call. If it does not, the rules are off.
         private static Random Probe() => new();
 
         // TreatNoTestsAsError does not see a wrong path in SharedTests.csproj, because this class always has a test.
@@ -29,38 +29,43 @@ namespace RamenSea.TestsWithoutUnity {
         }
 
         [Test]
-        public void ThereIsNoNewBannedCall() {
-            var listPath = PathOf("KnownFaults");
-            var calls = ReadCalls(PathOf("FaultLog"));
+        public void ThereIsNoNewFault() {
+            var listPath = ValueOf("KnownFaults");
+            var faults = ReadFaults(ValueOf("FaultLog"));
             if (Environment.GetEnvironmentVariable("WRITE_KNOWN_FAULTS") == "1") {
-                File.WriteAllLines(listPath, calls.Select(call => call.key).OrderBy(key => key, StringComparer.Ordinal));
+                File.WriteAllLines(listPath, faults.Select(fault => fault.key).OrderBy(key => key, StringComparer.Ordinal));
             }
 
             // Two equal lines in a file need two lines in the list.
             var unused = File.Exists(listPath)
                 ? File.ReadAllLines(listPath).Where(line => line.Length > 0).ToList()
                 : new List<string>();
-            var newCalls = calls.Where(call => !unused.Remove(call.key)).Select(call => call.place).ToList();
-            Assert.That(newCalls.Count, Is.Zero,
-                "New banned calls. Fix them. If one is right, put it between #pragma warning disable RS0030 and restore, " +
-                "with the reason in a comment. Do not add it to known-faults.txt.\n" + string.Join("\n", newCalls));
+            var newFaults = faults.Where(fault => !unused.Remove(fault.key)).Select(fault => fault.place).ToList();
+            Assert.That(newFaults.Count, Is.Zero,
+                "New faults. Fix them. If the rule is wrong for one line, put the line between #pragma warning disable <rule> " +
+                "and restore, with the reason in a comment. Do not add new faults to known-faults.txt. If an update of " +
+                "Foundation3D added a rule that old code breaks, read \"Known faults\" in TestsWithoutUnity/README.md.\n" +
+                string.Join("\n", newFaults));
             Assert.That(unused, Is.Empty, "These old faults are gone. Delete their lines in known-faults.txt.");
         }
 
-        private static string PathOf(string key) => typeof(KnownFaultsTests).Assembly
+        private static string ValueOf(string key) => typeof(KnownFaultsTests).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>().Single(data => data.Key == key).Value;
 
         // The compiler writes each warning to this file, in the SARIF format.
-        private static List<(string key, string place)> ReadCalls(string path) {
+        private static List<(string key, string place)> ReadFaults(string path) {
             using var log = JsonDocument.Parse(File.ReadAllText(path));
             var results = log.RootElement.GetProperty("runs")[0].GetProperty("results").EnumerateArray().ToList();
-            Assert.That(results.Any(result => result.GetProperty("ruleId").GetString() == RULE), Is.True,
-                $"The rule {RULE} is off, so no banned call is found. Look for it in NoWarn, RunAnalyzers and ErrorLog.");
-            var foundation = PathOf("Foundation");
-            var calls = new List<(string key, string place)>();
+            Assert.That(results.Any(result => result.GetProperty("ruleId").GetString() == BANNED_CALL), Is.True,
+                $"The rule {BANNED_CALL} is off, so no banned call is found. Look for it in NoWarn, RunAnalyzers and ErrorLog.");
+            var rules = ValueOf("CSharpRules").Split(';');
+            var foundation = ValueOf("Foundation");
+            var faults = new List<(string key, string place)>();
             foreach (var result in results) {
-                // A result with suppressions is inside a #pragma warning disable.
-                if (result.GetProperty("ruleId").GetString() != RULE || result.TryGetProperty("suppressions", out _)) {
+                var rule = result.GetProperty("ruleId").GetString();
+                // A result with suppressions is inside a #pragma warning disable. A note is a rule that the game made weaker.
+                if (!rules.Contains(rule) || result.TryGetProperty("suppressions", out _) ||
+                    result.TryGetProperty("level", out var level) && level.GetString() == "note") {
                     continue;
                 }
                 var location = result.GetProperty("locations")[0].GetProperty("physicalLocation");
@@ -71,10 +76,10 @@ namespace RamenSea.TestsWithoutUnity {
                 }
                 var line = location.GetProperty("region").GetProperty("startLine").GetInt32();
                 // Without the line number, because other changes in the file move the line.
-                calls.Add(($"{Path.GetFileName(file)}: {File.ReadLines(file).ElementAt(line - 1).Trim()}",
-                    $"{file}:{line} {result.GetProperty("message").GetProperty("text").GetString()}"));
+                faults.Add(($"{Path.GetFileName(file)}: {File.ReadLines(file).ElementAt(line - 1).Trim()}",
+                    $"{file}:{line} {rule}: {result.GetProperty("message").GetProperty("text").GetString()}"));
             }
-            return calls;
+            return faults;
         }
     }
 }

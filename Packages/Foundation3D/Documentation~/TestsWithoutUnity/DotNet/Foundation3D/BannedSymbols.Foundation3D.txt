@@ -1,3 +1,8 @@
 M:System.Random.#ctor;In a test, use a constant seed. In game rules, take a random object, such as PredictableRandom, as a parameter, so that a test can repeat a match. The code that starts the match chooses a new seed for each match, for example from the clock.
 P:System.Random.Shared;In a test, use a constant seed. In game rules, take a random object, such as PredictableRandom, as a parameter, so that a test can repeat a match. The code that starts the match chooses a new seed for each match, for example from the clock.
 M:RamenSea.Foundation.General.PredictableRandom.#ctor;In a test, use a constant seed. In game rules, take a random object, such as PredictableRandom, as a parameter, so that a test can repeat a match. The code that starts the match chooses a new seed for each match, for example from the clock.
+P:System.DateTime.Now;Take a TimeProvider or the clock of the match as a parameter, so that a test can set the time.
+P:System.DateTime.UtcNow;Take a TimeProvider or the clock of the match as a parameter, so that a test can set the time.
+P:System.DateTime.Today;Take a TimeProvider or the clock of the match as a parameter, so that a test can set the time.
+P:System.DateTimeOffset.Now;Take a TimeProvider or the clock of the match as a parameter, so that a test can set the time.
+P:System.DateTimeOffset.UtcNow;Take a TimeProvider or the clock of the match as a parameter, so that a test can set the time.

@@ -162,7 +162,7 @@ Tests
 - Name a test after the behavior that it protects. For a bug, add one test that fails without the fix.
 - To run the tests of shared code without Unity, use the project in the folder that has `SharedTests.csproj`, normally `DotNet`.
   If no folder has it, make it as `Documentation~/TestsWithoutUnity/README.md` of the package says. The project also fails for a
-  new banned call, such as new Random() without a seed. It needs the .NET 10 SDK. If `dotnet` does not find it, do not
+  new fault of its C# rules, such as a catch of each exception, async void, or new Random() without a seed. It needs the .NET 10 SDK. If `dotnet` does not find it, do not
   change `global.json`: the same README tells where to get it.
 - In PlayMode tests, use the assembly Foundation3DTesting: SimulatedInput, FixedFrameTime, PlaySteps and PlayScenes.
   "Tests in Play mode" in the README.md of the package has an example.
