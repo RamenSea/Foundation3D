@@ -21,5 +21,6 @@ These rules are for an AI agent that writes the design of a game: a mechanic, a 
 - Mark your guesses about fun, feel and difficulty as guesses.
   After people play, change the design from their comments. Do not change it again and again from your own score.
 - To balance numbers that depend on many matches, offer to write simple bots that play matches in plain C#, each match with its own PredictableRandom seed.
+  Run them as a slow test, as "Tests" in `AGENTS.md` says.
   Give the user the win rates and the values that you suggest. Bots compare options. They do not show how people play.
 - If the code and a design file differ, tell the user. Correct the one that the user says is wrong.

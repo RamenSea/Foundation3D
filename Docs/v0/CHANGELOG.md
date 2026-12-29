@@ -50,6 +50,11 @@ Unreleased
 - New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK.
   It also checks C# rules, such as a `catch` of each exception, `async void` and `ToString` or `Parse` of a number without a culture, and bans random
   numbers without a seed and the time of the PC. In an old project, it fails only for new faults
+- The agent guide separates the fast tests, which run before each merge, from slow tests for work on the game. Slow tests are welcome,
+  have `[Explicit, Category("Slow")]` and never delay a merge
+- The agent guide is shorter and says which rules win when a game has other rules. The details of design values, prefabs and animations
+  are in `DesignValues.md`, `Prefabs.md` and `Animations.md`, which an agent reads when it needs them
+- `UnityTraps.md` has the faults in Unity code that give no error, with six new ones, such as `Lerp` with `Time.deltaTime`
 - For a game that used the template before a release: the test `ThereIsNoNewBannedCall` is now `ThereIsNoNewFault` and has more
   rules. To accept the old faults one time, see "Known faults" in `Documentation~/TestsWithoutUnity/README.md`
 - Install Agent Guide also makes `DotNet` from this template, with the shared code and the tests that it finds. A package update

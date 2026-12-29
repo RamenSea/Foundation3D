@@ -44,8 +44,9 @@ When the package changes, Unity updates both. Commit them after an update.
 - To stop the updates, delete `DotNet`. The next run of the command makes it again.
 
 The text of the guide is in [AgentGuide.md](Packages/Foundation3D/Documentation~/AgentGuide.md).
-It sends an agent that works on game design to [GameDesign.md](Packages/Foundation3D/Documentation~/GameDesign.md), which stays in the
-package, so an agent loads it only when it needs it.
+It sends an agent to other files in the same folder, such as [GameDesign.md](Packages/Foundation3D/Documentation~/GameDesign.md) and
+[UnityTraps.md](Packages/Foundation3D/Documentation~/UnityTraps.md). They stay in the package, so an agent loads each one only when it
+needs it.
 
 ## Linter:
 
