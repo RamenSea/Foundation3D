@@ -24,11 +24,12 @@ If two rules in this file disagree:
 Some rules are in files of the package, in the folder `Documentation~` next to the README.md above. Open the path directly, and read
 the file before the work that it is about:
 - `GameDesign.md`: before you design a mechanic, a level or balance numbers, or write a design file.
-- `DesignValues.md`: before you add, rename or move a value that the user can tune.
-- `UnityTraps.md`: before you write or review code that uses input, physics, materials, async, text with numbers, or Update, and before you
-  write a .meta file.
+- `DesignValues.md`: before you add, rename or move a value that the user can tune, or use these values on a server.
+- `UnityTraps.md`: before you write or review code that uses input, physics, materials, async, text with numbers, Awake or
+  Update, and before you write a .meta file.
 - `Prefabs.md`: before you make or change a prefab, or use a pooled object.
 - `Animations.md`: before you write an animation in code.
+- `DOTweenSetup.md`: after an import or update of DOTween Pro, before the first batch run, and if a batch test run with it does not end.
 
 Your job
 - You write the code. When the user asks, you also write the game design.
@@ -140,7 +141,8 @@ Tests
     a level, or many bot matches for the balance. They do not need a reason or a request. Mark each one with [Explicit, Category("Slow")],
     so that a normal run skips it, and write the command that runs them in `AGENTS.md`, outside this section.
 - A merge does not wait for a slow test, and a review does not ask for one. Run the slow tests of the part that you work on. If one finds a
-  fault of your change, fix it before the merge, and add a fast test for it if you can. Never move a test to the slow set because it fails.
+  fault of your change, fix it before the merge, and add a fast test for it if you can. Move an old test
+  to the slow set only if the user agrees, and never because it fails.
 - If another rule of the game forbids slow tests, such as a limit of 10 seconds, it is about the fast set.
 - Test services in plain C#, with no scene and with new settings objects. Test hosts and components in PlayMode.
   For a rule with timing or movement, check the state at each tick, not only at the end.
@@ -168,7 +170,8 @@ Pull requests and review
   If you also fix what you find, keep the behavior, the saved data and the tuned values.
 
 Prefabs and animations
-- Make a prefab for each object that code creates or that is in more than one place. Put a change in the prefab, not in an instance.
+- Make a prefab for each object that code creates or that is in more than one place. Put a change in the prefab.
+  Override it on an instance only for a value of that one instance, such as level setup.
 - Game code must not write to a prefab. In the Editor, that changes the asset. Write to the instance.
 - Awake and Inject run one time for a pooled object. Reset its state in OnEnable, which runs in each Get.
 - For an animation in code, use the tween library that the game has, and do not write your own. If it has none, `Animations.md` says

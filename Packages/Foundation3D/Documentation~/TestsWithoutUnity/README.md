@@ -55,6 +55,10 @@ A slow test, such as many bot matches for the balance, has `[Explicit, Category(
 
     dotnet test --filter TestCategory=Slow
 
+Only those of one class:
+
+    dotnet test --filter "TestCategory=Slow&FullyQualifiedName~BotTests"
+
 A run with a name, such as `--filter BalanceTests`, also runs only the tests that are not slow, unless only slow ones have that name.
 
 ## C# rules
