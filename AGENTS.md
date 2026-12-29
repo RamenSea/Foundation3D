@@ -160,7 +160,7 @@ Release only when the user asks for it. Make one pull request for the release:
 After the merge of that pull request:
 1. Make sure that all pull requests for this version are in `v0` and that the tests pass.
 2. Ask the user before you tag, unless they already told you to release this version.
-3. Tag the merge commit on `v0`. The tag name is the version only, with no `v`, and it must be the same as in `package.json`:
+3. Tag the commit of the release pull request on `v0`. The tag name is the version only, with no `v`, and it must be the same as in `package.json`:
    ```
    git fetch origin v0
    git show origin/v0:Packages/Foundation3D/package.json | grep '"version"'
@@ -178,17 +178,18 @@ After the merge of that pull request:
 
 When the work on a pull request is done, first do the review policy, and then the merge policy. If the text below does not explain the value of a setting, ask the person, and do not merge without their approval. Only a person changes these settings:
 
-- review-policy: `deep-repeat`
-- security-review-policy: `deep-only`
+- review-policy: `normal`
+- security-review-policy: `required`
 - review-again-level: `medium`
 - max-reviews: `5`
 - merge-policy: `always-human-required`
+- merge-method: `squash`
 - agent-merge-exceptions: `default`
 
 ### Review policy
 
-- **`deep-repeat`:** the first round is a `review-deep`. Each later round repeats only the passes that are INCOMPLETE or had a fixed issue of the level in `review-again-level` or higher. If a commit does more than fix issues or merge the main branch without a conflict, repeat the full `review-deep`.
-- **`deep-only`:** a `review-deep` contains the `security` pass, and no other review does.
+- **`normal`:** the first round is a `review` of the full pull request. Each later round is a `review` of the changes since the last reviewed commit.
+- **`required`:** each round also reviews security. Run `review-deep --only security`, unless a `review-deep` in the same round already contains this pass. The first round looks at the full pull request, and each later round at the changes since the last reviewed commit. This applies to each `review-policy`, also to `none`.
 
 1. Run each round with separate agents that did not write the change. For `review-deep`, use one agent for each pass. For `review`, use the severity table of `review-deep`. Post the report on the pull request, with the commit that it reviewed.
    Tell each review agent, and each agent that judges the issues, to read `## Purpose` first.
@@ -212,6 +213,10 @@ Who approves the merge of a ready pull request:
 
 If a person must approve, or if a person or the agent that coordinates the work told you not to merge, tell the person that the pull request is ready. Wait for the label `ready-to-merge` or a message, not an approval on the Git host. An agent never adds this label. A yes to start the work is not this approval. After the approval, merge if the pull request is still ready. If a commit after the approval does more than merge the main branch without a conflict, remove the label and ask again.
 
+How to merge a pull request into the main branch:
+
+- **`squash`:** use a squash merge, so that each pull request becomes one commit on the main branch.
+
 ### Agent merge exceptions
 
 This list applies only if `merge-policy` lets agents merge. A person still approves the merge if the pull request:
@@ -229,5 +234,5 @@ This list applies only if `merge-policy` lets agents merge. A person still appro
 
 ## AgentFoundation
 
-This project uses version 3 of [AgentFoundation](https://github.com/RamenSea/AgentFoundation), commit `b3d27b8166d0002315cab010e80fe52f43763d19`. When a person asks for an update,
+This project uses version 3 of [AgentFoundation](https://github.com/RamenSea/AgentFoundation), commit `c81ff5c0d95b562e46ed373b1d9e41d31b33d668`. When a person asks for an update,
 follow `UPDATING.md` in that repository. When they ask for a full review, follow step 4 of its `GETTING_STARTED.md`.
