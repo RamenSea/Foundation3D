@@ -637,7 +637,8 @@ namespace RamenSea.Foundation3DTests.Recyclers
         }
 #if UNITY_EDITOR
         [Test]
-        public void FetchPrefabsKeepsTheListIfItFindsNothing() {
+        public void FetchPrefabsKeepsTheListIfItFindsNothing()
+        {
             var recycler = Make<KeyedItemRecycler>("Recycler");
             recycler.SetUp(Make<KeyedItem>("One"));
             LogAssert.Expect(LogType.Error, new Regex("Found no KeyedItem"));

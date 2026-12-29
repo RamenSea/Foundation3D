@@ -16,9 +16,9 @@ This repository is a shared library for Unity games, and part of the setup that 
 
 ## Commands
 
-- All checks for the code that needs no Unity: `./DotNet/check.sh`. It checks the format of all C# files, builds with the lint and
-  type rules, runs the tests, looks for missing and unused `.meta` files, and runs the test project of `Documentation~/` in a
-  temporary game.
+- All checks for the code that needs no Unity: `./DotNet/check.sh`. It checks the format of the C# files, but not inside `#if` parts for
+  Unity, builds with the lint and type rules, runs the tests, looks for missing and unused `.meta` files, and runs the test project
+  of `Documentation~/` in a temporary game.
   It uses the .NET 10 SDK, or on macOS the one inside an installed Unity 7.
 - It does not compile the code that uses Unity. For a change to such code, run the Edit mode and Play mode tests in Unity too.
   If you can not, say in the pull request that they did not run.

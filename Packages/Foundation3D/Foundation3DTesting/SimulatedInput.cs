@@ -7,7 +7,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-namespace RamenSea.Foundation3D.Testing {
+namespace RamenSea.Foundation3D.Testing
+{
     /// <summary>
     /// Simulated input for tests. Its devices look like real ones to a game that uses the Input System, but
     /// UnityEngine.Input does not see them. The game sees a change in the next update of the Input System, by default
@@ -16,7 +17,8 @@ namespace RamenSea.Foundation3D.Testing {
     /// devices are off, so nobody can disturb a test. Dispose removes the simulated devices and sets all of this back.
     /// Only one can exist at a time.
     /// </summary>
-    public sealed partial class SimulatedInput: IDisposable {
+    public sealed partial class SimulatedInput : IDisposable
+    {
         [AutoStaticsCleanup] internal static SimulatedInput current { get; private set; }
 
         private readonly InputSettings _settings;
@@ -26,7 +28,8 @@ namespace RamenSea.Foundation3D.Testing {
         private readonly List<InputDevice> _devices = new();
         private bool _isAdding;
 
-        public SimulatedInput() {
+        public SimulatedInput()
+        {
             PlayTest.NeedNone(current);
             current = this;
             _settings = InputSystem.settings;
@@ -35,7 +38,8 @@ namespace RamenSea.Foundation3D.Testing {
             _editorBefore = _settings.editorInputBehaviorInPlayMode;
             _settings.editorInputBehaviorInPlayMode =
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            foreach (var device in InputSystem.devices.ToArray()) {
+            foreach (var device in InputSystem.devices.ToArray())
+            {
                 TurnOff(device);
             }
             InputSystem.onDeviceChange += TurnOffRealDevice;
@@ -51,116 +55,143 @@ namespace RamenSea.Foundation3D.Testing {
         /// <summary>
         /// Removes a simulated device, as if a person unplugs it.
         /// </summary>
-        public void Unplug(InputDevice device) {
-            if (!_devices.Remove(device)) {
+        public void Unplug(InputDevice device)
+        {
+            if (!_devices.Remove(device))
+            {
                 throw new ArgumentException($"{device} is not a device of this SimulatedInput.", nameof(device));
             }
             InputSystem.RemoveDevice(device);
         }
 
-        public void Dispose() {
-            if (current != this) {
+        public void Dispose()
+        {
+            if (current != this)
+            {
                 return;
             }
             current = null;
             InputSystem.onDeviceChange -= TurnOffRealDevice;
             _devices.ForEach(InputSystem.RemoveDevice);
             _devices.Clear();
-            foreach (var device in _realDevices.Where(device => device.added)) {
+            foreach (var device in _realDevices.Where(device => device.added))
+            {
                 InputSystem.EnableDevice(device);
             }
             _settings.backgroundBehavior = _backgroundBefore;
             _settings.editorInputBehaviorInPlayMode = _editorBefore;
         }
 
-        private T Add<T>() where T: InputDevice {
-            if (current != this) {
+        private T Add<T>() where T : InputDevice
+        {
+            if (current != this)
+            {
                 throw new ObjectDisposedException(nameof(SimulatedInput));
             }
             _isAdding = true;
-            try {
+            try
+            {
                 var device = InputSystem.AddDevice<T>();
                 _devices.Add(device);
                 return device;
-            } finally {
+            }
+            finally
+            {
                 _isAdding = false;
             }
         }
-        private void TurnOffRealDevice(InputDevice device, InputDeviceChange change) {
+        private void TurnOffRealDevice(InputDevice device, InputDeviceChange change)
+        {
             if (change is InputDeviceChange.Added or InputDeviceChange.Enabled && !_isAdding &&
-                !_devices.Contains(device)) {
+                !_devices.Contains(device))
+            {
                 TurnOff(device);
             }
         }
-        private void TurnOff(InputDevice device) {
-            if (device.enabled) {
+        private void TurnOff(InputDevice device)
+        {
+            if (device.enabled)
+            {
                 _realDevices.Add(device);
                 InputSystem.DisableDevice(device);
             }
         }
     }
 
-    public sealed class SimulatedKeyboard {
+    public sealed class SimulatedKeyboard
+    {
         public Keyboard device { get; }
         private KeyboardState _state;
 
-        internal SimulatedKeyboard(Keyboard device) {
+        internal SimulatedKeyboard(Keyboard device)
+        {
             this.device = device;
         }
         public void Press(Key key) => Set(key, true);
         public void Release(Key key) => Set(key, false);
 
-        private void Set(Key key, bool isPressed) {
+        private void Set(Key key, bool isPressed)
+        {
             _state.Set(key, isPressed);
             InputSystem.QueueStateEvent(device, _state);
         }
     }
 
-    public sealed class SimulatedMouse {
+    public sealed class SimulatedMouse
+    {
         public Mouse device { get; }
         private MouseState _state;
 
-        internal SimulatedMouse(Mouse device) {
+        internal SimulatedMouse(Mouse device)
+        {
             this.device = device;
         }
         public void Press(MouseButton button) => Set(button, true);
         public void Release(MouseButton button) => Set(button, false);
         /// <param name="delta">In pixels, from the place where it is now</param>
-        public void Move(Vector2 delta) {
+        public void Move(Vector2 delta)
+        {
             _state.position += delta;
             _state.delta = delta;
             InputSystem.QueueStateEvent(device, _state);
             _state.delta = Vector2.zero;
         }
 
-        private void Set(MouseButton button, bool isPressed) {
+        private void Set(MouseButton button, bool isPressed)
+        {
             _state = _state.WithButton(button, isPressed);
             InputSystem.QueueStateEvent(device, _state);
         }
     }
 
-    public sealed class SimulatedGamepad {
+    public sealed class SimulatedGamepad
+    {
         public Gamepad device { get; }
         private GamepadState _state;
 
-        internal SimulatedGamepad(Gamepad device) {
+        internal SimulatedGamepad(Gamepad device)
+        {
             this.device = device;
         }
         public void Press(GamepadButton button) => Set(button, true);
         public void Release(GamepadButton button) => Set(button, false);
         /// <param name="value">The length is 1 or less. Up is y = 1.</param>
-        public void LeftStick(Vector2 value) {
+        public void LeftStick(Vector2 value)
+        {
             _state.leftStick = value;
             Send();
         }
         /// <param name="value">The length is 1 or less. Up is y = 1.</param>
-        public void RightStick(Vector2 value) {
+        public void RightStick(Vector2 value)
+        {
             _state.rightStick = value;
             Send();
         }
 
-        private void Set(GamepadButton button, bool isPressed) {
-            switch (button) {
+        private void Set(GamepadButton button, bool isPressed)
+        {
+            switch (button)
+            {
                 case GamepadButton.LeftTrigger:
                     _state.leftTrigger = isPressed ? 1 : 0;
                     break;

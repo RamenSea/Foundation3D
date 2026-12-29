@@ -33,7 +33,8 @@ namespace RamenSea.Foundation3D.Components
         protected Mesh GetDirectionMesh()
         {
 #if UNITY_EDITOR
-            if (s_pyramidMesh1 == null) {
+            if (s_pyramidMesh1 == null)
+            {
                 s_pyramidMesh1 = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>("Packages/com.ramensea.foundation3d/Foundation3DEditor/Meshes/Pyramid.fbx");
             }
             return s_pyramidMesh1;

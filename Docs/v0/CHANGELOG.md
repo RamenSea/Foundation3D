@@ -67,7 +67,7 @@ Unreleased
   that share the app host, and where the test template is without Unity
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
 - `.editorconfig` of this repository uses the common C# conventions. The code has its format, and `DotNet/check.sh` checks
-  that. Private fields and type parameters have its names. Nothing changes for games
+  that, but not inside `#if` parts for Unity. Private fields and type parameters have its names. Nothing changes for games
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Checks the format of all C# files. Builds the code that needs no Unity with the lint and type rules, and runs its tests.
+# Checks the format of the C# files, but not inside #if parts for Unity.
+# Builds the code that needs no Unity with the lint and type rules, and runs its tests.
 # Then looks for missing and unused .meta files, and runs the test project that games copy.
 set -e
 cd "$(dirname "$0")"
@@ -16,8 +17,9 @@ find_dotnet() {
 }
 
 dotnet=$(find_dotnet)
-if ! (cd .. && git ls-files -z '*.cs' | xargs -0 "$dotnet" format whitespace . --folder --verify-no-changes --include); then
-  echo "Correct the format: run the same command in the root of the repository without --verify-no-changes." >&2
+if ! (cd .. && git ls-files -z --cached --others --exclude-standard '*.cs' |
+  xargs -0 "$dotnet" format whitespace . --folder --verify-no-changes --include); then
+  echo "Correct each file. In the root of the repository: \"$dotnet\" format whitespace . --folder --include <file>" >&2
   exit 1
 fi
 

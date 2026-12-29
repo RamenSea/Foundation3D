@@ -108,9 +108,11 @@ namespace RamenSea.Foundation3D.Components.Recyclers
 
 #if UNITY_EDITOR
         [Button("Fetch Prefabs", EButtonEnableMode.Editor)]
-        public void EditorFetchPrefabsFromResources() {
+        public void EditorFetchPrefabsFromResources()
+        {
             var found = Resources.LoadAll<T>(prefabResourceFolder);
-            if (found.Length == 0) {
+            if (found.Length == 0)
+            {
                 Debug.LogError($"Found no {typeof(T).Name} in Resources/{prefabResourceFolder}. " +
                     "The list did not change.", this);
                 return;

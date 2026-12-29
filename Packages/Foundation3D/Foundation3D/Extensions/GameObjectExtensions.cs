@@ -23,13 +23,16 @@ namespace RamenSea.Foundation3D.Extensions
 #if UNITY_EDITOR
             // InstantiatePrefab returns null for an object that is not a prefab asset, and makes the whole prefab for a
             // child of one.
-            if (!Application.isPlaying && PrefabUtility.IsPartOfPrefabAsset(t)) {
-                var transform = t switch {
+            if (!Application.isPlaying && PrefabUtility.IsPartOfPrefabAsset(t))
+            {
+                var transform = t switch
+                {
                     GameObject go => go.transform,
                     Component component => component.transform,
                     _ => null,
                 };
-                if (transform != null && transform.parent == null) {
+                if (transform != null && transform.parent == null)
+                {
                     return (T)PrefabUtility.InstantiatePrefab(t, parent);
                 }
             }

@@ -13,7 +13,10 @@ namespace RamenSea.Foundation3D.Utility
         public static bool ObjectIsTrueNull(Object? unityObject)
         {
 #if UNITY_EDITOR
-            if (IsEditor() && unityObject == null) return true;
+            if (IsEditor() && unityObject == null)
+            {
+                return true;
+            }
 #endif
             if (ReferenceEquals(unityObject, null))
             {

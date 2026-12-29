@@ -9,21 +9,26 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
-namespace RamenSea.Foundation3DTests.Testing {
-    public class SimulatedInputTests {
+namespace RamenSea.Foundation3DTests.Testing
+{
+    public class SimulatedInputTests
+    {
         private Gamepad _real;
 
         [TearDown]
-        public void Clean() {
+        public void Clean()
+        {
             PlayTest.Reset();
-            if (_real != null) {
+            if (_real != null)
+            {
                 InputSystem.RemoveDevice(_real);
                 _real = null;
             }
         }
 
         [UnityTest]
-        public IEnumerator EachChangeCounts() {
+        public IEnumerator EachChangeCounts()
+        {
             using var input = new SimulatedInput();
             var keyboard = input.AddKeyboard();
             var gamepad = input.AddGamepad();
@@ -60,7 +65,8 @@ namespace RamenSea.Foundation3DTests.Testing {
             Assert.That(mouse.device.position.ReadValue(), Is.EqualTo(new Vector2(3, -2)));
         }
         [UnityTest]
-        public IEnumerator ControllersAreSeparate() {
+        public IEnumerator ControllersAreSeparate()
+        {
             using var input = new SimulatedInput();
             var first = input.AddGamepad();
             var second = input.AddGamepad();
@@ -77,7 +83,8 @@ namespace RamenSea.Foundation3DTests.Testing {
             Assert.Throws<ArgumentException>(() => input.Unplug(second.device));
         }
         [Test]
-        public void ResetEndsWhatATestLeft() {
+        public void ResetEndsWhatATestLeft()
+        {
             var settings = InputSystem.settings;
             var before = (settings.backgroundBehavior, InputSystem.devices.Count, Time.captureDeltaTime);
             new SimulatedInput().AddKeyboard();
@@ -89,7 +96,8 @@ namespace RamenSea.Foundation3DTests.Testing {
             Assert.That((settings.backgroundBehavior, InputSystem.devices.Count, Time.captureDeltaTime), Is.EqualTo(before));
         }
         [UnityTest]
-        public IEnumerator ARealDeviceThatAPersonPlugsInIsOff() {
+        public IEnumerator ARealDeviceThatAPersonPlugsInIsOff()
+        {
             var input = new SimulatedInput();
             _real = InputSystem.AddDevice<Gamepad>();
             yield return null;
@@ -100,7 +108,8 @@ namespace RamenSea.Foundation3DTests.Testing {
             Assert.That(_real.enabled, Is.True);
         }
         [UnityTest]
-        public IEnumerator DisposeSetsEverythingBack() {
+        public IEnumerator DisposeSetsEverythingBack()
+        {
             _real = InputSystem.AddDevice<Gamepad>();
             var settings = InputSystem.settings;
             var before = (settings.backgroundBehavior, settings.editorInputBehaviorInPlayMode, InputSystem.devices.Count);
