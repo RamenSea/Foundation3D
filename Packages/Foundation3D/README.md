@@ -175,8 +175,11 @@ A recycler keeps objects that are not in use and gives them out again. Add one o
 | `AddressableRecyclerBehavior` | addressable prefabs, loaded on the first `Get` | the component that you ask for |
 
 Without a component, use `PrefabRecycler<T>`, `KeyedPrefabRecycler<K, T>` or `AddressableRecycler<T>`. These do not set
-`recycler` on an object, so give it back with `pool.Recycle(bullet)`. `AddressableRecycler<T>` also does not call `OnGet`
-and `OnRecycle` of an `AddressableRecyclerObject`.
+`recycler` on an object, so give it back with `pool.Recycle(bullet)`, or with `pool.Recycle(key, bullet)` for a
+`KeyedPrefabRecycler`. `AddressableRecycler<T>` also does not call `OnGet` and `OnRecycle` of an `AddressableRecyclerObject`.
+
+A class that implements `IRecyclableObject` or `IKeyedRecyclableObject<K>` itself needs its own method:
+`public void Recycle() => this.recycler.Recycle(this);`, or `this.recycler.Recycle(this.recyclerKey, this)` with a key.
 
 ```csharp
 using RamenSea.Foundation3D.Components.Recyclers;
@@ -346,6 +349,10 @@ example does with `IMusicPlayer`.
 Add the Foundation3D repository as a git submodule and reference `DotNet/Foundation/Foundation.csproj`. Keep the full
 repository, because the project compiles the source in `Packages/`. The server needs .NET 10.
 
+- Put the submodule outside the folder of the server project, because .NET compiles each `.cs` file below that folder.
+- Compile the shared code of the game from its place in `Assets`, and do not copy it. For example, in the project file of
+  the server: `<Compile Include="../Client/Assets/Scripts/Shared/**/*.cs" />`.
+
 ```csharp
 using var game = new GameContext();
 using var match = new MatchContext(game);
@@ -415,6 +422,8 @@ public class WalkTests {
 - `PlaySteps.Frames` waits for frames, `FixedSteps` for physics steps, and `Until` for a condition. The first two can check
   the state in each step.
 - `PlayScenes.Load` loads a scene by its path. In the Editor, the scene list does not need to have it.
+- The app host and its `GameContext` stay for all tests of a run, and so do saved values. Set the state that a test needs at
+  its start.
 - Call `PlayTest.Reset` in `TearDown`. When a check fails inside `PlaySteps`, Unity does not run the `using` of the test.
 
 To run the tests of plain C# code without Unity, see `Documentation~/TestsWithoutUnity/README.md`.

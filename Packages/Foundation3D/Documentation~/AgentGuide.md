@@ -59,7 +59,8 @@ Game design
 Work in code
 - Write logic and service wiring in C# files. Do not use the Inspector to connect services.
 - Put game rules, contexts and settings classes in shared code: plain C# in an assembly definition that references Foundation
-  and has noEngineReferences: true. Do not turn that off. For vectors, use System.Numerics and convert in the component.
+  and has noEngineReferences: true. Do not turn that off. For vectors, use System.Numerics, and
+  convert in the component with ToUnity() and ToNumerics() of Foundation3D.
 - Put Unity code in an assembly definition too, because tests cannot reference Assembly-CSharp. Reference the shared assembly,
   Foundation, Foundation3D, and each package that it uses, such as NaughtyAttributes.Core. Editor scripts need their own
   assembly definition, for the Editor platform only.

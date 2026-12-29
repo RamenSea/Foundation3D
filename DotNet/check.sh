@@ -49,11 +49,17 @@ if [ -n "$unpaired" ]; then
 fi
 
 # The test project of a game, in a temporary game
-game=$(mktemp -d)
-trap 'rm -rf "$game"' EXIT
+repository_of_game=$(mktemp -d)
+trap 'rm -rf "$repository_of_game"' EXIT
+game=$repository_of_game/Client
 tests=$game/Assets/Scripts/Tests/Shared
 mkdir -p "$game/Packages" "$tests"
 cp -R "$package/Documentation~/TestsWithoutUnity/DotNet" "$game/DotNet"
+# Settings of a server in the same repository, which must not apply
+echo '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>' \
+  >"$repository_of_game/Directory.Packages.props"
+echo '<Project><ItemGroup><PackageReference Include="Not.A.Real.Package" Version="1.0.0" /></ItemGroup></Project>' \
+  >"$repository_of_game/Directory.Build.targets"
 cat >"$tests/SampleTests.cs" <<'EOF'
 using NUnit.Framework;
 using RamenSea.Foundation.General;
