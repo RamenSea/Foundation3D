@@ -1,4 +1,4 @@
-Unreleased
+V 0.8.0
 
 - Breaking: `PredictableRandom` throws `ArgumentOutOfRangeException` in `Next(max)` for a maximum below 0, and in
   `Next(min, max)` for a maximum below the minimum, as `System.Random`. It returned a number outside the range before.
