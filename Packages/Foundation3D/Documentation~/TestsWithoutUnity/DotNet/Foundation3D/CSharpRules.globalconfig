@@ -19,9 +19,11 @@ dotnet_diagnostic.CA1001.severity = warning       # owns a disposable field, is 
 dotnet_diagnostic.CA2213.severity = warning       # disposable field is not disposed
 # Values, text and time
 dotnet_diagnostic.CS8509.severity = warning       # switch expression without an enum member
+dotnet_diagnostic.CS8524.severity = none          # asks for a "_" arm, which turns CS8509 off
 dotnet_diagnostic.CA1851.severity = warning       # multiple enumeration
 dotnet_diagnostic.IDE0250.severity = warning      # struct that can be readonly
 dotnet_diagnostic.CA1852.severity = warning       # internal class that can be sealed
+dotnet_code_quality.CA1852.ignore_internalsvisibleto = true
 dotnet_diagnostic.CA2211.severity = warning       # visible static field that can change
 dotnet_diagnostic.CA1310.severity = warning       # StartsWith, EndsWith, Compare without StringComparison
 dotnet_diagnostic.CA1311.severity = warning       # ToLower, ToUpper without a culture

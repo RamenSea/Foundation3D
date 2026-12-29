@@ -48,7 +48,7 @@ Unreleased
 - `ToUnity` and `ToNumerics` convert vectors and rotations between System.Numerics and Unity
 - New assembly `Foundation3DTesting` for PlayMode tests: simulated input, a fixed frame time, exact steps and scene loads
 - New project template in `Documentation~/TestsWithoutUnity` that runs the tests of shared code with the .NET SDK.
-  It also checks C# rules, such as a `catch` of each exception, `async void` and a number in text without a culture, and bans random
+  It also checks C# rules, such as a `catch` of each exception, `async void` and `ToString` or `Parse` of a number without a culture, and bans random
   numbers without a seed and the time of the PC. In an old project, it fails only for new faults
 - For a game that used the template before a release: the test `ThereIsNoNewBannedCall` is now `ThereIsNoNewFault` and has more
   rules. To accept the old faults one time, see "Known faults" in `Documentation~/TestsWithoutUnity/README.md`

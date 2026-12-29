@@ -15,7 +15,7 @@ namespace RamenSea.TestsWithoutUnity {
     public class KnownFaultsTests {
         private const string BANNED_CALL = "RS0030";
 
-        // The log must have this call. If it does not, the rules are off.
+        // The log must have this call. If it does not, the rule for banned calls is off.
         private static Random Probe() => new();
 
         // TreatNoTestsAsError does not see a wrong path in SharedTests.csproj, because this class always has a test.

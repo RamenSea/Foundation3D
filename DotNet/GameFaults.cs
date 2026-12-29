@@ -3,8 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+
+// Games need this for Unity. CA1852 must find NotSealed also with it.
+[assembly: InternalsVisibleTo("Tests")]
 
 public enum Kind { A, B }
 
@@ -86,5 +90,6 @@ public class GameFaults {
 
     public int Shared() => Random.Shared.Next();
     public int NoSeed() => new RamenSea.Foundation.General.PredictableRandom().Next();
+    public long Timestamp() => RamenSea.Foundation.General.TimeUtility.TimestampSeconds();
     public DateTime Now() => DateTime.UtcNow;
 }

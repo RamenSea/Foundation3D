@@ -52,12 +52,13 @@ keep its paths, with a `;` between them:
 ## C# rules
 
 The test `ThereIsNoNewFault` fails if shared code or its tests break a rule of `DotNet/Foundation3D/CSharpRules.globalconfig`, such as
-a `catch` of each exception, an `async void` method or a number in text that follows the region of the PC. It also fails for a banned call:
+a `catch` of each exception, an `async void` method or `ToString` of a number without a culture. It also fails for a banned call:
 a random object without a seed, or the time of the PC, because a test then cannot repeat a match. The error names the file, the line,
 the rule and the fault. The rules do not run in Unity, so they never stop its compile, and they do not check code that uses Unity.
 
 - The rules are warnings, so that the build does not stop before the test runs. Ignore a warning for a file of the package.
-- The test does not find a class that inherits from `Random` and does not call `base(seed)`.
+- The test does not find a number in `$"{number}"` or `"" + number`, which also follows the region of the PC, the time from `Stopwatch` or
+  `TimeProvider.System`, or a class that inherits from `Random` and does not call `base(seed)`.
 - If a rule is wrong in one place, such as a random choice of a sound, turn it off there and write the reason:
   ```csharp
   #pragma warning disable RS0030 // Only chooses a sound.
@@ -82,7 +83,7 @@ In a game with old faults, write them to `DotNet/known-faults.txt` one time and 
 
     dotnet test --filter ThereIsNoNewFault -e WRITE_KNOWN_FAULTS=1
 
-- Write the list again only if an update of the package added a rule. Fix the new faults of your own change first, because the list
+- Write the list again only if an update of the package added a rule, or if the user wants a new ban or turns a rule on again. Fix the new faults of your own change first, because the list
   takes all faults. Look at the diff of the list. Never write it again only to make the test pass.
 - Delete a line when you fix its fault. If you change the text of a line that has an old fault, or rename its file, the test reports it
   as new.
