@@ -38,7 +38,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers
             }
             throw new BaseFoundationException($"Can not recycle {o ?? "null"}. It has no AddressableRecyclerObject.");
         }
-        public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this);
+        public void Recycle() => RecyclerErrors.NeedRecycler(recycler, this).Recycle(this);
         /// <summary>
         /// Runs at the end of each Get of an AddressableRecyclerBehavior, after OnEnable. Do not call Recycle here.
         /// A plain AddressableRecycler does not call it.
@@ -52,8 +52,8 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// <summary>
         /// Releases the asset. A subclass that overrides it must call base.
         /// </summary>
-        protected virtual void OnDestroy() => this.ReleaseAsset();
-        internal void ReleaseAsset() => ReleaseOnce(ref this._asset);
+        protected virtual void OnDestroy() => ReleaseAsset();
+        internal void ReleaseAsset() => ReleaseOnce(ref _asset);
         internal static void ReleaseOnce(ref AsyncOperationHandle<GameObject> handle)
         {
             // Clear the field first. A second release could take the reference of another owner of the asset.

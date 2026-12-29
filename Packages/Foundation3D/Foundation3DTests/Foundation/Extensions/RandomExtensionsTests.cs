@@ -10,12 +10,12 @@ namespace RamenSea.Foundation3DTests.Extensions
         private class Fixed : PredictableRandom
         {
             public double value;
-            public override double NextDouble() => this.value;
+            public override double NextDouble() => value;
         }
         private class FixedSystemRandom : System.Random
         {
             public double value;
-            public override double NextDouble() => this.value;
+            public override double NextDouble() => value;
         }
 
         [Test]

@@ -13,7 +13,7 @@ namespace RamenSea.Foundation3DTests.Contexts
     {
         private interface IHasLog
         {
-            public List<string> log { get; }
+            List<string> log { get; }
         }
         private class Service : ITickable, IFixedTickable, ILateTickable, IDisposable
         {
@@ -21,21 +21,21 @@ namespace RamenSea.Foundation3DTests.Contexts
             private readonly List<string> _log;
             public Service(string name, List<string> log)
             {
-                this._name = name;
-                this._log = log;
+                _name = name;
+                _log = log;
             }
-            public void Tick(float deltaTime) => this._log.Add($"tick {this._name}");
-            public void FixedTick(float deltaTime) => this._log.Add($"fixed {this._name}");
-            public void LateTick(float deltaTime) => this._log.Add($"late {this._name}");
-            public void Dispose() => this._log.Add($"dispose {this._name}");
+            public void Tick(float deltaTime) => _log.Add($"tick {_name}");
+            public void FixedTick(float deltaTime) => _log.Add($"fixed {_name}");
+            public void LateTick(float deltaTime) => _log.Add($"late {_name}");
+            public void Dispose() => _log.Add($"dispose {_name}");
         }
         private class GameContext : BaseContext, IHasLog
         {
             public List<string> log { get; } = new();
             public GameContext()
             {
-                this.Own(new Service("a", this.log));
-                this.Own(new Service("b", this.log));
+                Own(new Service("a", log));
+                Own(new Service("b", log));
             }
         }
         private class MatchContext : BaseContext
@@ -44,7 +44,7 @@ namespace RamenSea.Foundation3DTests.Contexts
             public MatchContext(GameContext game, string name = "match") : base(game)
             {
                 this.game = game;
-                this.Own(new Service(name, game.log));
+                Own(new Service(name, game.log));
             }
         }
         // The pattern in the package README for a constructor that can throw.
@@ -54,12 +54,12 @@ namespace RamenSea.Foundation3DTests.Contexts
             {
                 try
                 {
-                    this.Own(new Service("failing", game.log));
+                    Own(new Service("failing", game.log));
                     throw new InvalidOperationException("bad");
                 }
                 catch
                 {
-                    this.Dispose();
+                    Dispose();
                     throw;
                 }
             }
@@ -71,18 +71,18 @@ namespace RamenSea.Foundation3DTests.Contexts
                 private readonly Action _action;
                 public OnDispose(Action action)
                 {
-                    this._action = action;
+                    _action = action;
                 }
-                public void Dispose() => this._action();
+                public void Dispose() => _action();
             }
             public ActionContext(BaseContext? parent = null, params Action[] actions) : base(parent)
             {
                 foreach (var action in actions)
                 {
-                    this.Own(new OnDispose(action));
+                    Own(new OnDispose(action));
                 }
             }
-            public void OwnLate(object service) => this.Own(service);
+            public void OwnLate(object service) => Own(service);
         }
         private class Target<T> : IInject<T> where T : class
         {
@@ -91,22 +91,22 @@ namespace RamenSea.Foundation3DTests.Contexts
             public void Inject(T context)
             {
                 this.context = context;
-                this.count++;
+                count++;
             }
         }
         private class TwoContexts : IInject<MatchContext>, IInject<GameContext>
         {
             public MatchContext? match;
             public GameContext? game;
-            public void Inject(MatchContext context) => this.match = context;
-            public void Inject(GameContext context) => this.game = context;
+            public void Inject(MatchContext context) => match = context;
+            public void Inject(GameContext context) => game = context;
         }
         private class NoContext : IInjectable { }
         private class GroupContext : BaseContext
         {
             public GroupContext(BaseContext parent, List<string> log) : base(parent)
             {
-                this.Own(new Service("group", log));
+                Own(new Service("group", log));
             }
         }
         private class OtherGroupContext : GroupContext
@@ -119,12 +119,12 @@ namespace RamenSea.Foundation3DTests.Contexts
             public GroupContext group { get; }
             public GroupedContext(BaseContext? parent = null) : base(parent)
             {
-                this.Own(new Service("before", this.log));
-                this.group = this.Own(new GroupContext(this, this.log));
-                this.Own(new Service("after", this.log));
+                Own(new Service("before", log));
+                group = Own(new GroupContext(this, log));
+                Own(new Service("after", log));
             }
-            public GroupContext AddGroup() => this.Own(new GroupContext(this, this.log));
-            public void AddOtherGroup() => this.Own(new OtherGroupContext(this, this.log));
+            public GroupContext AddGroup() => Own(new GroupContext(this, log));
+            public void AddOtherGroup() => Own(new OtherGroupContext(this, log));
         }
 
         [Test]
@@ -384,9 +384,9 @@ namespace RamenSea.Foundation3DTests.Contexts
             private readonly Action _action;
             public GroupTick(Action action)
             {
-                this._action = action;
+                _action = action;
             }
-            public void Tick(float deltaTime) => this._action();
+            public void Tick(float deltaTime) => _action();
         }
         [Test]
         public void ServiceThatDisposesAGroupInTickSkipsNoOther()
@@ -495,9 +495,9 @@ namespace RamenSea.Foundation3DTests.Contexts
         private class DeltaTimes : ITickable, IFixedTickable, ILateTickable
         {
             public readonly List<float> values = new();
-            public void Tick(float deltaTime) => this.values.Add(deltaTime);
-            public void FixedTick(float deltaTime) => this.values.Add(deltaTime);
-            public void LateTick(float deltaTime) => this.values.Add(deltaTime);
+            public void Tick(float deltaTime) => values.Add(deltaTime);
+            public void FixedTick(float deltaTime) => values.Add(deltaTime);
+            public void LateTick(float deltaTime) => values.Add(deltaTime);
         }
         [Test]
         public void ServicesGetTheDeltaTimeOfTheCall()

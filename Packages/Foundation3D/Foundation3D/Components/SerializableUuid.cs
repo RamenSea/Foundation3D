@@ -19,39 +19,39 @@ namespace RamenSea.Foundation3D.Components
         public static SerializableUuid Empty => new SerializableUuid(Guid.Empty);
         public SerializableUuid()
         {
-            this._uuid = Guid.NewGuid();
-            this.lowBytes = 0;
-            this.highBytes = 0;
+            _uuid = Guid.NewGuid();
+            lowBytes = 0;
+            highBytes = 0;
         }
         public SerializableUuid(Guid uuid)
         {
-            this._uuid = uuid;
-            this.lowBytes = 0;
-            this.highBytes = 0;
+            _uuid = uuid;
+            lowBytes = 0;
+            highBytes = 0;
         }
         public SerializableUuid(ulong lowBytes, ulong highBytes)
         {
-            this._uuid = UUIDExtensions.CreateUuidFrom(lowBytes, highBytes);
+            _uuid = UUIDExtensions.CreateUuidFrom(lowBytes, highBytes);
             this.lowBytes = lowBytes;
             this.highBytes = highBytes;
         }
 
         public void OnAfterDeserialize()
         {
-            _uuid = UUIDExtensions.CreateUuidFrom(this.lowBytes, this.highBytes);
+            _uuid = UUIDExtensions.CreateUuidFrom(lowBytes, highBytes);
         }
 
         public void OnBeforeSerialize()
         {
-            this._uuid.GetULong(out this.lowBytes, out this.highBytes);
+            _uuid.GetULong(out lowBytes, out highBytes);
         }
 
-        public bool Equals(SerializableUuid? other) => other is not null && this._uuid.Equals(other._uuid);
-        public override bool Equals(object? obj) => obj is SerializableUuid guid && this._uuid.Equals(guid._uuid);
+        public bool Equals(SerializableUuid? other) => other is not null && _uuid.Equals(other._uuid);
+        public override bool Equals(object? obj) => obj is SerializableUuid guid && _uuid.Equals(guid._uuid);
 
-        public override int GetHashCode() => this._uuid.GetHashCode();
+        public override int GetHashCode() => _uuid.GetHashCode();
 
-        public override string ToString() => this._uuid.ToString();
+        public override string ToString() => _uuid.ToString();
 
         public static bool operator ==(SerializableUuid? lft, SerializableUuid? rgt) =>
             ReferenceEquals(lft, rgt) || (lft is not null && rgt is not null && lft._uuid == rgt._uuid);

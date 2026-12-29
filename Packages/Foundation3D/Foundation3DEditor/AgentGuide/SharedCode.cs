@@ -15,8 +15,8 @@ namespace RamenSea.Foundation3DEditor.AgentGuide
         public string[] libraries = Array.Empty<string>(); // Such as nunit.framework.dll.
         public bool noEngineReferences;
 
-        public bool isTest => this.libraries.Contains(SharedCode.NUNIT) || this.references.Any(SharedCode.IsTestRunner);
-        public IEnumerable<string> folders => this.otherFolders.Prepend(this.folder);
+        public bool isTest => libraries.Contains(SharedCode.NUNIT) || references.Any(SharedCode.IsTestRunner);
+        public IEnumerable<string> folders => otherFolders.Prepend(folder);
     }
 
     // Finds the assemblies that the project DotNet can build: those that reference Foundation, also through another one of

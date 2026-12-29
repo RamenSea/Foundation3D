@@ -20,7 +20,7 @@ namespace RamenSea.Foundation.Contexts
 
         protected BaseContext(BaseContext? parent = null)
         {
-            this._parent = parent;
+            _parent = parent;
             if (parent == null)
             {
                 return;
@@ -40,20 +40,20 @@ namespace RamenSea.Foundation.Contexts
         /// </summary>
         protected T Own<T>(T service) where T : class
         {
-            this.ThrowIfDisposed();
+            ThrowIfDisposed();
             var group = service as BaseContext;
             if (group?._parent != null && group._parent != this)
             {
-                throw new InvalidOperationException($"{this.GetType().Name} can not own {group.GetType().Name}, " +
+                throw new InvalidOperationException($"{GetType().Name} can not own {group.GetType().Name}, " +
                     $"because its parent is a {group._parent.GetType().Name}. Give it this context as its parent.");
             }
-            this._owned = [.. this._owned, service ?? throw new ArgumentNullException(nameof(service))];
+            _owned = [.. _owned, service ?? throw new ArgumentNullException(nameof(service))];
             if (group != null)
             {
                 group._owner = this;
-                lock (this._children)
+                lock (_children)
                 {
-                    this._children.Remove(group);
+                    _children.Remove(group);
                 }
             }
             return service;
@@ -65,10 +65,10 @@ namespace RamenSea.Foundation.Contexts
         /// </summary>
         public void Inject(IInjectable target)
         {
-            this.ThrowIfDisposed();
+            ThrowIfDisposed();
             foreach (var injector in Injector.For(target.GetType()))
             {
-                injector.Inject(target, this.Find(injector.contextType, target));
+                injector.Inject(target, Find(injector.contextType, target));
             }
         }
         private BaseContext Find(Type contextType, IInjectable target)
@@ -82,12 +82,12 @@ namespace RamenSea.Foundation.Contexts
                 }
             }
             throw new InvalidOperationException($"{target.GetType().Name} needs {contextType.Name}, " +
-                $"but {this.GetType().Name} and its parents do not provide it.");
+                $"but {GetType().Name} and its parents do not provide it.");
         }
         private BaseContext? FindInGroups(Type contextType, IInjectable target)
         {
             BaseContext? found = null;
-            foreach (var service in this._owned)
+            foreach (var service in _owned)
             {
                 if (service is not BaseContext { _isDisposed: false } group)
                 {
@@ -101,7 +101,7 @@ namespace RamenSea.Foundation.Contexts
                 if (found != null)
                 {
                     throw new InvalidOperationException($"{target.GetType().Name} needs {contextType.Name}, " +
-                        $"but {this.GetType().Name} has more than one group that provides it.");
+                        $"but {GetType().Name} has more than one group that provides it.");
                 }
                 found = match;
             }
@@ -115,43 +115,43 @@ namespace RamenSea.Foundation.Contexts
         /// </summary>
         public void Tick(float deltaTime)
         {
-            this.TickOwned(deltaTime, static (service, deltaTime) => (service as ITickable)?.Tick(deltaTime));
+            TickOwned(deltaTime, static (service, deltaTime) => (service as ITickable)?.Tick(deltaTime));
         }
         /// <summary>
         /// The same as Tick, for the services that are IFixedTickable. Call it at a fixed rate.
         /// </summary>
         public void FixedTick(float deltaTime)
         {
-            this.TickOwned(deltaTime, static (service, deltaTime) => (service as IFixedTickable)?.FixedTick(deltaTime));
+            TickOwned(deltaTime, static (service, deltaTime) => (service as IFixedTickable)?.FixedTick(deltaTime));
         }
         /// <summary>
         /// The same as Tick, for the services that are ILateTickable. Call it after Tick on all contexts.
         /// </summary>
         public void LateTick(float deltaTime)
         {
-            this.TickOwned(deltaTime, static (service, deltaTime) => (service as ILateTickable)?.LateTick(deltaTime));
+            TickOwned(deltaTime, static (service, deltaTime) => (service as ILateTickable)?.LateTick(deltaTime));
         }
         private void TickOwned(float deltaTime, Action<object, float> tick)
         {
-            this._runningTicks++;
+            _runningTicks++;
             try
             {
-                for (var i = 0; i < this._owned.Length; i++)
+                for (var i = 0; i < _owned.Length; i++)
                 {
-                    tick(this._owned[i], deltaTime);
+                    tick(_owned[i], deltaTime);
                 }
             }
             finally
             {
-                this._runningTicks--;
-                this.ReleaseDisposedGroups();
+                _runningTicks--;
+                ReleaseDisposedGroups();
             }
         }
         private void ReleaseDisposedGroups()
         {
-            if (this._runningTicks == 0 && !this._isDisposed && Array.Exists(this._owned, IsDisposedGroup))
+            if (_runningTicks == 0 && !_isDisposed && Array.Exists(_owned, IsDisposedGroup))
             {
-                this._owned = Array.FindAll(this._owned, static service => !IsDisposedGroup(service));
+                _owned = Array.FindAll(_owned, static service => !IsDisposedGroup(service));
             }
         }
         private static bool IsDisposedGroup(object service) => service is BaseContext { _isDisposed: true };
@@ -163,38 +163,38 @@ namespace RamenSea.Foundation.Contexts
         public void Dispose()
         {
             BaseContext[] openChildren;
-            lock (this._children)
+            lock (_children)
             {
-                if (this._isDisposed)
+                if (_isDisposed)
                 {
                     return;
                 }
-                this._isDisposed = true;
-                openChildren = this._children.ToArray();
-                this._children.Clear();
+                _isDisposed = true;
+                openChildren = _children.ToArray();
+                _children.Clear();
             }
-            if (this._parent != null)
+            if (_parent != null)
             {
-                lock (this._parent._children)
+                lock (_parent._children)
                 {
-                    this._parent._children.Remove(this);
+                    _parent._children.Remove(this);
                 }
             }
-            this._owner?.ReleaseDisposedGroups();
+            _owner?.ReleaseDisposedGroups();
 
             var errors = new List<Exception>();
             for (var i = openChildren.Length - 1; i >= 0; i--)
             {
                 TryDispose(openChildren[i], errors);
             }
-            for (var i = this._owned.Length - 1; i >= 0; i--)
+            for (var i = _owned.Length - 1; i >= 0; i--)
             {
-                TryDispose(this._owned[i], errors);
+                TryDispose(_owned[i], errors);
             }
-            this._owned = Array.Empty<object>();
+            _owned = Array.Empty<object>();
             if (errors.Count > 0)
             {
-                throw new AggregateException($"{this.GetType().Name} could not dispose all its services.", errors);
+                throw new AggregateException($"{GetType().Name} could not dispose all its services.", errors);
             }
         }
         private static void TryDispose(object target, List<Exception> errors)
@@ -210,9 +210,9 @@ namespace RamenSea.Foundation.Contexts
         }
         private void ThrowIfDisposed()
         {
-            if (this._isDisposed)
+            if (_isDisposed)
             {
-                throw new ObjectDisposedException(this.GetType().Name);
+                throw new ObjectDisposedException(GetType().Name);
             }
         }
     }

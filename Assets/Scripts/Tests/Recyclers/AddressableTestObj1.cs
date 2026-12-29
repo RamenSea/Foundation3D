@@ -8,6 +8,6 @@ namespace Tests.Recyclers
     {
 
         [Button("Test Recycle")]
-        public void TestRecycle() => this.gameObject.GetComponent<AddressableRecyclerObject>().Recycle();
+        public void TestRecycle() => gameObject.GetComponent<AddressableRecyclerObject>().Recycle();
     }
 }

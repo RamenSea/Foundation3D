@@ -16,7 +16,9 @@ namespace RamenSea.Foundation3D.Utility
             if (IsEditor() && unityObject == null) return true;
 #endif
             if (ReferenceEquals(unityObject, null))
+            {
                 return true;
+            }
 
             return false;
         }

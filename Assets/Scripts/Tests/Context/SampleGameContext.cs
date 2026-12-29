@@ -16,7 +16,7 @@ namespace Tests.Context
 
         public void Tick(float deltaTime)
         {
-            this.seconds += deltaTime;
+            seconds += deltaTime;
         }
     }
 
@@ -27,7 +27,7 @@ namespace Tests.Context
 
         public SampleGameContext()
         {
-            this.save = this.Own(new SampleSave());
+            save = Own(new SampleSave());
         }
     }
 
@@ -39,8 +39,8 @@ namespace Tests.Context
 
         public SampleSceneContext(SampleGameContext game) : base(game)
         {
-            this.save = game.save;
-            this.timer = this.Own(new SampleTimer());
+            save = game.save;
+            timer = Own(new SampleTimer());
         }
     }
 }

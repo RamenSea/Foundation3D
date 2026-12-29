@@ -12,7 +12,7 @@ namespace Tests.UuidTests
         [Button("Test UUID")]
         public void TestUuid()
         {
-            Debug.Log(this.testUuidField.ToString());
+            Debug.Log(testUuidField.ToString());
         }
     }
 }

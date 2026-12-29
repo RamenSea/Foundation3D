@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the code that needs no Unity with the lint and type rules, and runs its tests.
+# Checks the format of all C# files. Builds the code that needs no Unity with the lint and type rules, and runs its tests.
 # Then looks for missing and unused .meta files, and runs the test project that games copy.
 set -e
 cd "$(dirname "$0")"
@@ -16,6 +16,11 @@ find_dotnet() {
 }
 
 dotnet=$(find_dotnet)
+if ! (cd .. && "$dotnet" format whitespace . --folder --include $(git ls-files '*.cs') --verify-no-changes); then
+  echo "Correct the format: run the same command in the root of the repository without --verify-no-changes." >&2
+  exit 1
+fi
+
 # Finds a type such as `string?` in a file without `#nullable enable`, which is a warning in Unity
 "$dotnet" build Foundation.Tests --no-incremental -p:FoundationChecks=true -p:Nullable=disable
 "$dotnet" build Foundation.Tests --no-incremental -p:FoundationChecks=true

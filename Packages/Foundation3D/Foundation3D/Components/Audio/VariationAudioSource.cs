@@ -1,8 +1,8 @@
 #nullable enable
 using System;
 using NaughtyAttributes;
-using RamenSea.Foundation.General;
 using RamenSea.Foundation.Extensions;
+using RamenSea.Foundation.General;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -24,27 +24,27 @@ namespace RamenSea.Foundation3D.Components.Audio
         [Button("Test Play", EButtonEnableMode.Playmode)]
         public virtual void Play()
         {
-            this.FindAudioSource();
-            if (this.predictableRandom != null)
+            FindAudioSource();
+            if (predictableRandom != null)
             {
-                this.audioSource.pitch = this.predictableRandom.Next(this.minPitch, this.maxPitch);
-                this.audioSource.volume = this.predictableRandom.Next(this.minVolume, this.maxVolume);
+                audioSource.pitch = predictableRandom.Next(minPitch, maxPitch);
+                audioSource.volume = predictableRandom.Next(minVolume, maxVolume);
             }
             else
             {
-                this.audioSource.pitch = Random.Range(this.minPitch, this.maxPitch);
-                this.audioSource.volume = Random.Range(this.minVolume, this.maxVolume);
+                audioSource.pitch = Random.Range(minPitch, maxPitch);
+                audioSource.volume = Random.Range(minVolume, maxVolume);
             }
-            this.audioSource.Play();
+            audioSource.Play();
         }
 
-        protected virtual void OnValidate() => this.FindAudioSource();
+        protected virtual void OnValidate() => FindAudioSource();
 
         private void FindAudioSource()
         {
-            if (this.audioSource == null)
+            if (audioSource == null)
             {
-                this.audioSource = this.gameObject.GetComponent<AudioSource>();
+                audioSource = gameObject.GetComponent<AudioSource>();
             }
         }
     }

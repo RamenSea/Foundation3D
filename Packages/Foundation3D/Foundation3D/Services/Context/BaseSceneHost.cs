@@ -30,34 +30,34 @@ namespace RamenSea.Foundation3D.Services.Context
 
         protected virtual void Awake()
         {
-            this.NeedOnlyHostInScene();
+            NeedOnlyHostInScene();
             var targets = new List<IInjectable>();
-            foreach (var root in this.gameObject.scene.GetRootGameObjects())
+            foreach (var root in gameObject.scene.GetRootGameObjects())
             {
                 targets.AddRange(root.GetComponentsInChildren<IInjectable>(true));
             }
-            this.context = this.Create();
+            context = Create();
             foreach (var target in targets)
             {
-                this.context.InjectComponent(target);
+                context.InjectComponent(target);
             }
         }
-        private void NeedOnlyHostInScene() => this.FindInScene<BaseSceneHost>();
+        private void NeedOnlyHostInScene() => FindInScene<BaseSceneHost>();
         protected virtual void Update()
         {
-            this.context?.Tick(Time.deltaTime);
+            context?.Tick(Time.deltaTime);
         }
         protected virtual void FixedUpdate()
         {
-            this.context?.FixedTick(Time.fixedDeltaTime);
+            context?.FixedTick(Time.fixedDeltaTime);
         }
         protected virtual void LateUpdate()
         {
-            this.context?.LateTick(Time.deltaTime);
+            context?.LateTick(Time.deltaTime);
         }
         protected virtual void OnDestroy()
         {
-            this.context?.Dispose();
+            context?.Dispose();
         }
 
         /// <summary>
@@ -67,21 +67,21 @@ namespace RamenSea.Foundation3D.Services.Context
         protected T FindInScene<T>() where T : Component
         {
             T? found = null;
-            foreach (var root in this.gameObject.scene.GetRootGameObjects())
+            foreach (var root in gameObject.scene.GetRootGameObjects())
             {
                 foreach (var component in root.GetComponentsInChildren<T>(true))
                 {
                     if (found != null)
                     {
                         throw new InvalidOperationException(
-                            $"{this.gameObject.scene.name} has more than one {typeof(T).Name}.");
+                            $"{gameObject.scene.name} has more than one {typeof(T).Name}.");
                     }
                     found = component;
                 }
             }
             if (found == null)
             {
-                throw new InvalidOperationException($"{this.gameObject.scene.name} has no {typeof(T).Name}.");
+                throw new InvalidOperationException($"{gameObject.scene.name} has no {typeof(T).Name}.");
             }
             return found;
         }
@@ -104,7 +104,7 @@ namespace RamenSea.Foundation3D.Services.Context
                     "Call Boot before the scene loads, look for an earlier error from its host, or check that the " +
                     $"app host is a BaseAppHost<{typeof(TApp).Name}>. A host of a subclass does not count.");
             }
-            return this.Create(app);
+            return Create(app);
         }
     }
 }

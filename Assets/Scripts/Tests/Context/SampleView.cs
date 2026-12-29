@@ -11,18 +11,18 @@ namespace Tests.Context
 
         public void Inject(SampleSceneContext context)
         {
-            this.save = context.save;
-            this.timer = context.timer;
+            save = context.save;
+            timer = context.timer;
         }
         private void Awake()
         {
-            Debug.Log($"SampleView high score: {this.save.highScore}");
+            Debug.Log($"SampleView high score: {save.highScore}");
         }
 
         [Button("Log timer")]
         public void LogTimer()
         {
-            Debug.Log(this.timer.seconds);
+            Debug.Log(timer.seconds);
         }
     }
 }

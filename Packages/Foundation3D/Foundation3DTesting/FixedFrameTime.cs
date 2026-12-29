@@ -22,7 +22,7 @@ namespace RamenSea.Foundation3D.Testing
             }
             PlayTest.NeedNone(current);
             current = this;
-            this._before = Time.captureDeltaTime;
+            _before = Time.captureDeltaTime;
             Time.captureDeltaTime = secondsPerFrame;
         }
         public void Dispose()
@@ -32,7 +32,7 @@ namespace RamenSea.Foundation3D.Testing
                 return;
             }
             current = null;
-            Time.captureDeltaTime = this._before;
+            Time.captureDeltaTime = _before;
         }
     }
 }

@@ -10,9 +10,9 @@ namespace Tests
         public Action onGet;
         public override void OnGet()
         {
-            this.gets++;
-            this.onGet?.Invoke();
+            gets++;
+            onGet?.Invoke();
         }
-        public override void OnRecycle() => this.recycles++;
+        public override void OnRecycle() => recycles++;
     }
 }

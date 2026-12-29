@@ -16,9 +16,9 @@ namespace RamenSea.Foundation3DTests.Testing {
         [TearDown]
         public void Clean() {
             PlayTest.Reset();
-            if (this._real != null) {
-                InputSystem.RemoveDevice(this._real);
-                this._real = null;
+            if (_real != null) {
+                InputSystem.RemoveDevice(_real);
+                _real = null;
             }
         }
 
@@ -91,30 +91,30 @@ namespace RamenSea.Foundation3DTests.Testing {
         [UnityTest]
         public IEnumerator ARealDeviceThatAPersonPlugsInIsOff() {
             var input = new SimulatedInput();
-            this._real = InputSystem.AddDevice<Gamepad>();
+            _real = InputSystem.AddDevice<Gamepad>();
             yield return null;
-            Assert.That(this._real.enabled, Is.False);
+            Assert.That(_real.enabled, Is.False);
 
             input.Dispose();
             yield return null;
-            Assert.That(this._real.enabled, Is.True);
+            Assert.That(_real.enabled, Is.True);
         }
         [UnityTest]
         public IEnumerator DisposeSetsEverythingBack() {
-            this._real = InputSystem.AddDevice<Gamepad>();
+            _real = InputSystem.AddDevice<Gamepad>();
             var settings = InputSystem.settings;
             var before = (settings.backgroundBehavior, settings.editorInputBehaviorInPlayMode, InputSystem.devices.Count);
             var input = new SimulatedInput();
             input.AddKeyboard();
             input.AddGamepad();
             yield return null;
-            Assert.That(this._real.enabled, Is.False);
+            Assert.That(_real.enabled, Is.False);
 
             input.Dispose();
             input.Dispose();
             yield return null;
 
-            Assert.That(this._real.enabled, Is.True);
+            Assert.That(_real.enabled, Is.True);
             Assert.That((settings.backgroundBehavior, settings.editorInputBehaviorInPlayMode, InputSystem.devices.Count),
                 Is.EqualTo(before));
             Assert.Throws<ObjectDisposedException>(() => input.AddMouse());

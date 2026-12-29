@@ -19,23 +19,23 @@ namespace RamenSea.Foundation3D.Services.Context
         /// <param name="owner">An object in the scene that gets the prefabs, usually the scene host</param>
         public Spawner(BaseContext context, Transform owner)
         {
-            this._context = context;
+            _context = context;
 
             var go = new GameObject("Spawner");
             go.SetActive(false);
             go.transform.SetParent(owner, false);
-            this._root = go.transform;
+            _root = go.transform;
         }
 
         public T Spawn<T>(T prefab, Transform? parent = null) where T : Component
         {
-            var instance = this.Create(prefab);
+            var instance = Create(prefab);
             instance.transform.SetParent(parent, false);
             return instance;
         }
         public T Spawn<T>(T prefab, Vector3 position, Quaternion rotation) where T : Component
         {
-            var instance = this.Create(prefab);
+            var instance = Create(prefab);
             instance.transform.SetLocalPositionAndRotation(position, rotation);
             instance.transform.SetParent(null, false);
             return instance;
@@ -43,16 +43,16 @@ namespace RamenSea.Foundation3D.Services.Context
 
         private T Create<T>(T prefab) where T : Component
         {
-            if (this._root == null)
+            if (_root == null)
             {
                 throw new InvalidOperationException(
                     $"Can not spawn {prefab.name}. The owner of the Spawner is destroyed.");
             }
 
-            var instance = Object.Instantiate(prefab, this._root, false);
+            var instance = Object.Instantiate(prefab, _root, false);
             try
             {
-                this._context.InjectGameObject(instance.gameObject);
+                _context.InjectGameObject(instance.gameObject);
             }
             catch
             {

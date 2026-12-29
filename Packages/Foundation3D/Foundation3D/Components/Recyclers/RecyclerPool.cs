@@ -24,22 +24,22 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         private bool _clearAfterMaking;
         private int _clears;
 
-        public bool Contains(T t) => this._members.Contains(t);
+        public bool Contains(T t) => _members.Contains(t);
         /// <summary>
         /// True if a Recycle of the object does nothing.
         /// </summary>
         public bool Holds(T t) =>
-            this._members.Contains(t) || this._changing.Contains(t) ||
-            (t != null && this._destroyed.Contains(t));
+            _members.Contains(t) || _changing.Contains(t) ||
+            (t != null && _destroyed.Contains(t));
 
         /// <summary>
         /// Returns an active object. It makes one if none waits for reuse.
         /// </summary>
         public T Get<TPrefab>(TPrefab prefab, Transform? parent, Func<TPrefab, T> make) where TPrefab : Component
         {
-            var reused = this.Take();
-            var t = reused != null ? reused : this.Make(prefab, make);
-            this._changing.Add(t);
+            var reused = Take();
+            var t = reused != null ? reused : Make(prefab, make);
+            _changing.Add(t);
             try
             {
                 if (reused != null)
@@ -50,7 +50,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers
             }
             finally
             {
-                this._changing.Remove(t);
+                _changing.Remove(t);
             }
             return t;
         }
@@ -59,25 +59,25 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// </summary>
         public void RunInGet(T t, Action<T> step)
         {
-            this._changing.Add(t);
+            _changing.Add(t);
             try
             {
                 step(t);
             }
             finally
             {
-                this._changing.Remove(t);
+                _changing.Remove(t);
             }
         }
         public void Add(T t, Action<T>? beforeDeactivate = null)
         {
-            if (this.Holds(t))
+            if (Holds(t))
             {
                 return;
             }
             var gameObject = t.gameObject; // throws for a destroyed object, before the pool changes
-            var clearsBefore = this._clears;
-            this._changing.Add(t);
+            var clearsBefore = _clears;
+            _changing.Add(t);
             try
             {
                 beforeDeactivate?.Invoke(t);
@@ -85,15 +85,15 @@ namespace RamenSea.Foundation3D.Components.Recyclers
             }
             finally
             {
-                this._changing.Remove(t);
+                _changing.Remove(t);
             }
-            if (this._clears != clearsBefore)
+            if (_clears != clearsBefore)
             {
-                this.Destroy(t);
+                Destroy(t);
                 return;
             }
-            this._members.Add(t);
-            this._pooled.Add(t);
+            _members.Add(t);
+            _pooled.Add(t);
         }
         /// <summary>
         /// Destroys the objects that wait for reuse, and an object that Add deactivates now. During the Awake of a new
@@ -101,37 +101,37 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// </summary>
         public void Clear()
         {
-            if (this._making > 0)
+            if (_making > 0)
             {
-                this._clearAfterMaking = true;
+                _clearAfterMaking = true;
                 return;
             }
-            this._clears++;
-            this._destroyed.RemoveWhere(static t => t == null);
-            var cleared = this._pooled.ToArray();
-            this._pooled.Clear();
-            this._members.Clear();
+            _clears++;
+            _destroyed.RemoveWhere(static t => t == null);
+            var cleared = _pooled.ToArray();
+            _pooled.Clear();
+            _members.Clear();
             foreach (var t in cleared)
             {
                 if (t != null)
                 {
-                    this.Destroy(t);
+                    Destroy(t);
                 }
             }
         }
         private void Destroy(T t)
         {
-            this._destroyed.Add(t);
+            _destroyed.Add(t);
             t.gameObject.Destroy();
         }
 
         private T? Take()
         {
-            while (this._making == 0 && this._pooled.Count > 0)
+            while (_making == 0 && _pooled.Count > 0)
             {
-                var last = this._pooled[^1];
-                this._pooled.RemoveAt(this._pooled.Count - 1);
-                this._members.Remove(last);
+                var last = _pooled[^1];
+                _pooled.RemoveAt(_pooled.Count - 1);
+                _members.Remove(last);
                 if (last != null)
                 {
                     return last;
@@ -145,23 +145,23 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// </summary>
         private T Make<TPrefab>(TPrefab prefab, Func<TPrefab, T> make)
         {
-            this._making++;
+            _making++;
             try
             {
                 var made = make(prefab);
-                if (this._members.Remove(made))
+                if (_members.Remove(made))
                 {
-                    this._pooled.Remove(made);
+                    _pooled.Remove(made);
                 }
                 return made;
             }
             finally
             {
-                this._making--;
-                if (this._making == 0 && this._clearAfterMaking)
+                _making--;
+                if (_making == 0 && _clearAfterMaking)
                 {
-                    this._clearAfterMaking = false;
-                    this.Clear();
+                    _clearAfterMaking = false;
+                    Clear();
                 }
             }
         }

@@ -16,8 +16,9 @@ This repository is a shared library for Unity games, and part of the setup that 
 
 ## Commands
 
-- All checks for the code that needs no Unity: `./DotNet/check.sh`. It builds with the lint and type rules, runs the tests, looks
-  for missing and unused `.meta` files, and runs the test project of `Documentation~/` in a temporary game.
+- All checks for the code that needs no Unity: `./DotNet/check.sh`. It checks the format of all C# files, builds with the lint and
+  type rules, runs the tests, looks for missing and unused `.meta` files, and runs the test project of `Documentation~/` in a
+  temporary game.
   It uses the .NET 10 SDK, or on macOS the one inside an installed Unity 7.
 - It does not compile the code that uses Unity. For a change to such code, run the Edit mode and Play mode tests in Unity too.
   If you can not, say in the pull request that they did not run.
@@ -57,8 +58,8 @@ All in `Packages/Foundation3D`, except the last line:
 
 - Before you write code, read two or three places that do a similar task. Use the same names, helpers and error handling.
   Do not copy a workaround.
-- If a file does not have the format and the names of `.editorconfig`, keep the style of the file, because a mixed file is hard to
-  review. Use `.editorconfig` in a new file.
+- Use the format and the names of `.editorconfig`. Keep the old names of public members, serialized fields and constants, because games
+  and saved scenes use them.
 - Check data at the border and trust the types inside. Do not hide missing data with a default value, because the error then appears
   far from its cause.
 - Do not add an option, a wrapper or a path for old versions that nobody asked for.

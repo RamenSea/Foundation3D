@@ -28,7 +28,7 @@ Unreleased
   check the result. Implement `T? Deserialize<T>(string json, T? defaultValue)`, with `where T : default` if it is explicit
 - Nullable annotations for the recyclers, the hosts, `SerializableUuid`, `VariationAudioSource`, `PlaySteps`, `GetDefault`,
   `FlatMap` and some helpers. Nothing changes at run time. Code with `#nullable enable` can get nullable warnings:
-  implement `IRecycler? recycler` or `IKeyedRecycler<K>? recycler`, and add `where K: notnull` to a generic subclass of
+  implement `IRecycler? recycler` or `IKeyedRecycler<TKey>? recycler`, and add `where TKey: notnull` to a generic subclass of
   `KeyedRecyclerBehavior`. Check `context` of `BaseSceneHost`, which is null until `Awake`, and `assetReference` of
   `AddressableRecyclerObject`, which is null until a recycler makes the object
 - Contexts: a child context that its parent owns, `Own(new PipesContext(this))`, is a group. The parent injects it with
@@ -65,7 +65,8 @@ Unreleased
 - Docs: `KeyedPrefabRecycler`, `Recycle` of your own recyclable class, a server and the game in one repository, Play mode tests
   that share the app host, and where the test template is without Unity
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
-- `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
+- `.editorconfig` of this repository uses the common C# conventions. The code has its format, and `DotNet/check.sh` checks
+  that. Private fields and type parameters have its names. Nothing changes for games
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects

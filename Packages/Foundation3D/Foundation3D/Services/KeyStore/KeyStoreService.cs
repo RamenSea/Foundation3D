@@ -19,19 +19,19 @@ namespace RamenSea.Foundation3D.Services.KeyStore
 
         public string GetPrefixedKey(string key)
         {
-            if (this.keyPrefix == null)
+            if (keyPrefix == null)
             {
                 return key;
             }
 
-            return this.keyPrefix + key;
+            return keyPrefix + key;
         }
 
-        public bool Contains(string key) => PlayerPrefs.HasKey(this.GetPrefixedKey(key));
+        public bool Contains(string key) => PlayerPrefs.HasKey(GetPrefixedKey(key));
 
         public bool GetBool(string key, bool defaultValue = false)
         {
-            var i = this.GetInt(key, -1);
+            var i = GetInt(key, -1);
 
             if (i < 0 || i > 1)
             {
@@ -42,45 +42,45 @@ namespace RamenSea.Foundation3D.Services.KeyStore
         }
 
         public int GetInt(string key, int defaultValue = 0) =>
-            PlayerPrefs.GetInt(this.GetPrefixedKey(key), defaultValue);
+            PlayerPrefs.GetInt(GetPrefixedKey(key), defaultValue);
 
         public float GetFloat(string key, float defaultValue = 0) =>
-            PlayerPrefs.GetFloat(this.GetPrefixedKey(key), defaultValue);
+            PlayerPrefs.GetFloat(GetPrefixedKey(key), defaultValue);
 
         public long GetLong(string key, long defaultValue = 0)
         {
-            return this.GetStoredText(key) is { } s ? s.ToLong(defaultValue) : defaultValue;
+            return GetStoredText(key) is { } s ? s.ToLong(defaultValue) : defaultValue;
         }
         public double GetDouble(string key, double defaultValue = 0)
         {
-            return this.GetStoredText(key) is { } s ? s.ToDouble(defaultValue) : defaultValue;
+            return GetStoredText(key) is { } s ? s.ToDouble(defaultValue) : defaultValue;
         }
 
         [return: NotNullIfNotNull(nameof(defaultValue))]
         public T? GetDeserializedObject<T>(string key, T? defaultValue = default)
         {
-            if (this.jsonSerializer == null)
+            if (jsonSerializer == null)
             {
                 throw new BaseFoundationException($"Set jsonSerializer before you read {key}");
             }
-            if (this.jsonSerializer.CanSerialize(typeof(T)) == false)
+            if (jsonSerializer.CanSerialize(typeof(T)) == false)
             {
                 throw new BaseFoundationException($"Can not read {key} as {typeof(T)}, because jsonSerializer does " +
                     "not support it. Use a getter such as GetInt, or put a list, an array or an enum in a class.");
             }
 
-            var jsonString = this.GetStoredText(key);
+            var jsonString = GetStoredText(key);
             if (string.IsNullOrEmpty(jsonString))
             {
                 return defaultValue;
             }
 
-            return this.jsonSerializer.Deserialize<T>(jsonString, defaultValue);
+            return jsonSerializer.Deserialize<T>(jsonString, defaultValue);
         }
 
         public Guid GetUuid(string key, Guid defaultValue = default)
         {
-            var uuidString = this.GetStoredText(key);
+            var uuidString = GetStoredText(key);
             if (string.IsNullOrEmpty(uuidString))
             {
                 return defaultValue;
@@ -89,12 +89,12 @@ namespace RamenSea.Foundation3D.Services.KeyStore
         }
         private string? GetStoredText(string key)
         {
-            if (!this.Contains(key))
+            if (!Contains(key))
             {
                 return null;
             }
             const string wrongType = "wrong type";
-            var text = PlayerPrefs.GetString(this.GetPrefixedKey(key), wrongType);
+            var text = PlayerPrefs.GetString(GetPrefixedKey(key), wrongType);
             if (text != wrongType)
             {
                 return text;
@@ -105,11 +105,11 @@ namespace RamenSea.Foundation3D.Services.KeyStore
         }
         [return: NotNullIfNotNull(nameof(defaultValue))]
         public string? GetString(string key, string? defaultValue = null) =>
-            this.Contains(key) ? PlayerPrefs.GetString(this.GetPrefixedKey(key), defaultValue) : defaultValue;
-        public void Set(string key, object? obj) => this.Set(key, obj, this.defaultAutoSave);
+            Contains(key) ? PlayerPrefs.GetString(GetPrefixedKey(key), defaultValue) : defaultValue;
+        public void Set(string key, object? obj) => Set(key, obj, defaultAutoSave);
         public void Set(string key, object? obj, bool autoSave)
         {
-            key = this.GetPrefixedKey(key);
+            key = GetPrefixedKey(key);
             if (obj == null)
             {
                 PlayerPrefs.DeleteKey(key);
@@ -142,9 +142,9 @@ namespace RamenSea.Foundation3D.Services.KeyStore
             {
                 PlayerPrefs.SetString(key, uuid.ToString());
             }
-            else if (this.jsonSerializer != null && this.jsonSerializer.CanSerialize(obj.GetType()))
+            else if (jsonSerializer != null && jsonSerializer.CanSerialize(obj.GetType()))
             {
-                PlayerPrefs.SetString(key, this.jsonSerializer.Serialize(obj));
+                PlayerPrefs.SetString(key, jsonSerializer.Serialize(obj));
             }
             else
             {
@@ -154,19 +154,19 @@ namespace RamenSea.Foundation3D.Services.KeyStore
 
             if (autoSave)
             {
-                this.Save();
+                Save();
             }
         }
 
-        public void Remove(string key) => this.Set(key, null);
+        public void Remove(string key) => Set(key, null);
         public void Save() => PlayerPrefs.Save();
 
         public void DeleteAll()
         {
             PlayerPrefs.DeleteAll();
-            if (this.defaultAutoSave)
+            if (defaultAutoSave)
             {
-                this.Save();
+                Save();
             }
         }
     }

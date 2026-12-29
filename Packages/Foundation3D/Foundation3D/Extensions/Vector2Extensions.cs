@@ -73,7 +73,10 @@ namespace RamenSea.Foundation3D.Extensions
         public static float AspectFit(this Vector2 vector2, Vector2 container)
         {
             if (container.x / container.y > vector2.x / vector2.y)
+            {
                 return container.y / vector2.y;
+            }
+
             return container.x / vector2.x;
         }
 
@@ -81,7 +84,10 @@ namespace RamenSea.Foundation3D.Extensions
         public static float AspectFill(this Vector2 vector2, Vector2 container)
         {
             if (container.x / container.y > vector2.x / vector2.y)
+            {
                 return container.x / vector2.x;
+            }
+
             return container.y / vector2.y;
         }
 

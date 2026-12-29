@@ -43,57 +43,57 @@ namespace RamenSea.Foundation3D.Components
         }
         protected virtual void OnDrawGizmos()
         {
-            if (this.onlyDrawWhenSelected == false)
+            if (onlyDrawWhenSelected == false)
             {
-                this.DrawShape();
+                DrawShape();
             }
         }
 
         protected virtual void OnDrawGizmosSelected()
         {
-            if (this.onlyDrawWhenSelected)
+            if (onlyDrawWhenSelected)
             {
-                this.DrawShape();
+                DrawShape();
             }
         }
 
         protected virtual void DrawShape()
         {
-            if (this.shape == EditorGizmoShape.None)
+            if (shape == EditorGizmoShape.None)
             {
                 return;
             }
-            Gizmos.color = this.color;
-            switch (this.shape)
+            Gizmos.color = color;
+            switch (shape)
             {
                 case EditorGizmoShape.Cube:
                 {
-                    Gizmos.DrawCube(this.transform.position, this.size);
+                    Gizmos.DrawCube(transform.position, size);
                     break;
                 }
                 case EditorGizmoShape.WireCube:
                 {
-                    Gizmos.DrawWireCube(this.transform.position, this.size);
+                    Gizmos.DrawWireCube(transform.position, size);
                     break;
                 }
                 case EditorGizmoShape.Sphere:
                 {
-                    Gizmos.DrawSphere(this.transform.position, this.size.x);
+                    Gizmos.DrawSphere(transform.position, size.x);
                     break;
                 }
                 case EditorGizmoShape.WireSphere:
                 {
-                    Gizmos.DrawWireSphere(this.transform.position, this.size.x);
+                    Gizmos.DrawWireSphere(transform.position, size.x);
                     break;
                 }
                 case EditorGizmoShape.Direction:
                 {
-                    Gizmos.DrawMesh(this.GetDirectionMesh(), this.transform.position, this.transform.rotation, this.size);
+                    Gizmos.DrawMesh(GetDirectionMesh(), transform.position, transform.rotation, size);
                     break;
                 }
                 case EditorGizmoShape.WireDirection:
                 {
-                    Gizmos.DrawWireMesh(this.GetDirectionMesh(), this.transform.position, this.transform.rotation, this.size);
+                    Gizmos.DrawWireMesh(GetDirectionMesh(), transform.position, transform.rotation, size);
                     break;
                 }
             }

@@ -9,10 +9,10 @@ namespace RamenSea.Foundation3D.Services.KeyStore
 {
     public interface IKeyStoreJsonSerializer
     {
-        public bool CanSerialize(Type t);
-        public string Serialize(object obj, bool prettyPrint = false);
+        bool CanSerialize(Type t);
+        string Serialize(object obj, bool prettyPrint = false);
         [return: NotNullIfNotNull(nameof(defaultValue))]
-        public T? Deserialize<T>(string json, T? defaultValue);
+        T? Deserialize<T>(string json, T? defaultValue);
     }
 
     /// <summary>
@@ -71,16 +71,16 @@ namespace RamenSea.Foundation3D.Services.KeyStore
         /// <summary>
         /// Whether Set without autoSave, Remove and DeleteAll write the values to disk at once.
         /// </summary>
-        public bool defaultAutoSave { get; set; }
+        bool defaultAutoSave { get; set; }
         /// <summary>
         /// The text before each key, for example the id of the user, so that each user has their own values.
         /// </summary>
-        public string? keyPrefix { get; set; }
-        public IKeyStoreJsonSerializer? jsonSerializer { get; set; }
+        string? keyPrefix { get; set; }
+        IKeyStoreJsonSerializer? jsonSerializer { get; set; }
 
-        public string GetPrefixedKey(string key);
+        string GetPrefixedKey(string key);
 
-        public bool Contains(string key);
+        bool Contains(string key);
         /// <summary>
         /// Stores obj, or removes the key if obj is null.
         /// The type of obj selects the storage, so it must match the getter: use 1f for GetFloat and 5L for GetLong.
@@ -89,15 +89,15 @@ namespace RamenSea.Foundation3D.Services.KeyStore
         /// fields are lost with no error, also in nested objects. Set throws only if JsonUtility writes no field of an
         /// object that has some.
         /// </summary>
-        public void Set(string key, object? obj, bool autoSave);
-        public void Set(string key, object? obj);
+        void Set(string key, object? obj, bool autoSave);
+        void Set(string key, object? obj);
 
-        public bool GetBool(string key, bool defaultValue = false);
+        bool GetBool(string key, bool defaultValue = false);
 
-        public int GetInt(string key, int defaultValue = 0);
-        public long GetLong(string key, long defaultValue = 0);
-        public float GetFloat(string key, float defaultValue = 0);
-        public double GetDouble(string key, double defaultValue = 0);
+        int GetInt(string key, int defaultValue = 0);
+        long GetLong(string key, long defaultValue = 0);
+        float GetFloat(string key, float defaultValue = 0);
+        double GetDouble(string key, double defaultValue = 0);
 
         /// <summary>
         /// Throws if jsonSerializer is not set, or does not support T.
@@ -105,19 +105,19 @@ namespace RamenSea.Foundation3D.Services.KeyStore
         /// those with GetString and JsonUtility.FromJsonOverwrite.
         /// </summary>
         [return: NotNullIfNotNull(nameof(defaultValue))]
-        public T? GetDeserializedObject<T>(string key, T? defaultValue = default);
+        T? GetDeserializedObject<T>(string key, T? defaultValue = default);
 
-        public Guid GetUuid(string key, Guid defaultValue = default);
+        Guid GetUuid(string key, Guid defaultValue = default);
 
         [return: NotNullIfNotNull(nameof(defaultValue))]
-        public string? GetString(string key, string? defaultValue = null);
+        string? GetString(string key, string? defaultValue = null);
 
-        public void Remove(string key);
-        public void Save();
+        void Remove(string key);
+        void Save();
         /// <summary>
         /// Deletes the values of all prefixes, and all that is in the same storage. KeyStoreService deletes every
         /// PlayerPrefs entry.
         /// </summary>
-        public void DeleteAll();
+        void DeleteAll();
     }
 }

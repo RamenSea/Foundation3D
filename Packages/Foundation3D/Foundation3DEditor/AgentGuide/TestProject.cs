@@ -22,53 +22,53 @@ namespace RamenSea.Foundation3DEditor.AgentGuide
 
         public TestProject(string packagePath, string projectPath)
         {
-            this._template = Path.Combine(packagePath, TEMPLATE_PATH);
-            this.folder = Path.Combine(projectPath, "DotNet");
+            _template = Path.Combine(packagePath, TEMPLATE_PATH);
+            folder = Path.Combine(projectPath, "DotNet");
         }
 
-        private string packageFolder => Path.Combine(this.folder, PACKAGE_FOLDER);
+        private string packageFolder => Path.Combine(folder, PACKAGE_FOLDER);
 
-        public bool isInstalled => File.Exists(Path.Combine(this.packageFolder, SETTINGS_FILE));
-        public bool canInstall => !Directory.Exists(this.folder) || !Directory.EnumerateFileSystemEntries(this.folder).Any();
+        public bool isInstalled => File.Exists(Path.Combine(packageFolder, SETTINGS_FILE));
+        public bool canInstall => !Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any();
 
         // Makes the folder with these Compile items. With none, the examples of the template stay.
         // temporaryFolder: a path on the same drive with nothing there, so that an error leaves no half folder.
         public void Install(IReadOnlyCollection<string> compileItems, string temporaryFolder)
         {
-            if (!this.canInstall)
+            if (!canInstall)
             {
-                throw new InvalidOperationException($"{this.folder} is not empty.");
+                throw new InvalidOperationException($"{folder} is not empty.");
             }
-            foreach (var path in FilesIn(this._template))
+            foreach (var path in FilesIn(_template))
             {
-                var text = File.ReadAllText(Path.Combine(this._template, path));
+                var text = File.ReadAllText(Path.Combine(_template, path));
                 // Unity removes a .gitignore from a package, so it has another name there.
                 Write(Path.Combine(temporaryFolder, path == "gitignore.txt" ? ".gitignore" : path),
                     path == PROJECT_FILE ? WithCompileItems(text, compileItems) : text);
             }
-            if (Directory.Exists(this.folder))
+            if (Directory.Exists(folder))
             {
-                Directory.Delete(this.folder);
+                Directory.Delete(folder);
             }
-            Directory.Move(temporaryFolder, this.folder);
+            Directory.Move(temporaryFolder, folder);
         }
 
         // Makes DotNet/Foundation3D the same as in the package. Returns false if it was already.
         public bool Update()
         {
-            var source = Path.Combine(this._template, PACKAGE_FOLDER);
+            var source = Path.Combine(_template, PACKAGE_FOLDER);
             var paths = FilesIn(source).ToList();
             var isChanged = false;
             // First, because on macOS and Windows a new name can differ from the old name only in its case.
-            foreach (var path in FilesIn(this.packageFolder).Except(paths).ToList())
+            foreach (var path in FilesIn(packageFolder).Except(paths).ToList())
             {
-                File.Delete(Path.Combine(this.packageFolder, path));
+                File.Delete(Path.Combine(packageFolder, path));
                 isChanged = true;
             }
             foreach (var path in paths)
             {
                 var text = File.ReadAllText(Path.Combine(source, path));
-                var target = Path.Combine(this.packageFolder, path);
+                var target = Path.Combine(packageFolder, path);
                 // Git can change the line endings.
                 if (!File.Exists(target) || WithoutCarriageReturns(File.ReadAllText(target)) != WithoutCarriageReturns(text))
                 {

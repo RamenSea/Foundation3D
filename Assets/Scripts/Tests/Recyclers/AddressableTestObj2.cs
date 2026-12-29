@@ -8,7 +8,7 @@ namespace Tests.Recyclers
     {
 
         [Button("Test Recycle")]
-        public void TestRecycle() => this.Recycle();
+        public void TestRecycle() => Recycle();
 
     }
 }

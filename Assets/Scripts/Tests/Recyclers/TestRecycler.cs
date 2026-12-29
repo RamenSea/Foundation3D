@@ -17,22 +17,22 @@ namespace Tests.Recyclers
         [Button("Test spawn")]
         public void TestSpawn()
         {
-            this.recycler.Get<AddressableTestObj1>(this.testAsset, this.destroyCancellationToken).Forget();
+            recycler.Get<AddressableTestObj1>(testAsset, destroyCancellationToken).Forget();
         }
         [Button("Test spawn Again")]
         public void TestSpawnAgain()
         {
-            this.recycler.Get<AddressableTestObj1>(this.testAssetAgain, this.destroyCancellationToken).Forget();
+            recycler.Get<AddressableTestObj1>(testAssetAgain, destroyCancellationToken).Forget();
         }
         [Button("Test spawn 2")]
         public void TestSpawn2()
         {
-            this.recycler.Get<AddressableTestObj2>(this.testAsset2, this.destroyCancellationToken).Forget();
+            recycler.Get<AddressableTestObj2>(testAsset2, destroyCancellationToken).Forget();
         }
         [Button("Test spawn 3")]
         public void TestSpawn3()
         {
-            this.recycler.Get<AddressableTestObj1>(this.testAsset3, this.destroyCancellationToken).Forget();
+            recycler.Get<AddressableTestObj1>(testAsset3, destroyCancellationToken).Forget();
         }
     }
 }

@@ -18,26 +18,26 @@ namespace RamenSea.Foundation.Pools
         public StringBuilderScope(StringBuilder builder, StringBuilderPool? pool = null)
         {
             this.builder = builder;
-            this._pool = pool;
-            this._lease = pool?.StartLease();
-            this._leaseVersion = this._lease?.Value ?? 0;
+            _pool = pool;
+            _lease = pool?.StartLease();
+            _leaseVersion = _lease?.Value ?? 0;
         }
 
-        public int Length => this.builder.Length;
-        public StringBuilder Append(string? value) => this.builder.Append(value);
-        public StringBuilder Append(object? value) => this.builder.Append(value);
-        public StringBuilder Append(char value) => this.builder.Append(value);
-        public StringBuilder Append(int value) => this.builder.Append(value);
-        public StringBuilder Append(char[]? value) => this.builder.Append(value);
+        public int Length => builder.Length;
+        public StringBuilder Append(string? value) => builder.Append(value);
+        public StringBuilder Append(object? value) => builder.Append(value);
+        public StringBuilder Append(char value) => builder.Append(value);
+        public StringBuilder Append(int value) => builder.Append(value);
+        public StringBuilder Append(char[]? value) => builder.Append(value);
 
-        public StringBuilder Insert(int index, string? value) => this.builder.Insert(index, value);
-        public StringBuilder Insert(int index, object? value) => this.builder.Insert(index, value);
-        public StringBuilder Insert(int index, char value) => this.builder.Insert(index, value);
-        public StringBuilder Insert(int index, int value) => this.builder.Insert(index, value);
-        public StringBuilder Insert(int index, char[]? value) => this.builder.Insert(index, value);
+        public StringBuilder Insert(int index, string? value) => builder.Insert(index, value);
+        public StringBuilder Insert(int index, object? value) => builder.Insert(index, value);
+        public StringBuilder Insert(int index, char value) => builder.Insert(index, value);
+        public StringBuilder Insert(int index, int value) => builder.Insert(index, value);
+        public StringBuilder Insert(int index, char[]? value) => builder.Insert(index, value);
 
-        public override string ToString() => this.builder.ToString();
-        public override int GetHashCode() => this.builder.GetHashCode();
+        public override string ToString() => builder.ToString();
+        public override int GetHashCode() => builder.GetHashCode();
 
         public static StringBuilderScope operator +(StringBuilderScope scope, string? str)
         {
@@ -55,16 +55,16 @@ namespace RamenSea.Foundation.Pools
         /// </summary>
         public void Dispose()
         {
-            if (this._pool != null && this._lease != null && this._pool.TryEndLease(this._lease, this._leaseVersion))
+            if (_pool != null && _lease != null && _pool.TryEndLease(_lease, _leaseVersion))
             {
-                this._pool.Recycle(this.builder);
+                _pool.Recycle(builder);
             }
         }
         public override bool Equals(object? obj)
         {
             if (obj is StringBuilderScope s)
             {
-                return s.builder == this.builder;
+                return s.builder == builder;
             }
             return false;
         }
@@ -79,14 +79,14 @@ namespace RamenSea.Foundation.Pools
         private const int MAX_POOLED_CHARS = 1024 * 1024;
         private readonly Stack<StringBuilder> _pool = new();
         private readonly Stack<StrongBox<int>> _leases = new();
-        public StringBuilderScope LocalGet() => new StringBuilderScope(this.LocalGetRaw(), this);
+        public StringBuilderScope LocalGet() => new StringBuilderScope(LocalGetRaw(), this);
         public StringBuilder LocalGetRaw()
         {
-            lock (this._pool)
+            lock (_pool)
             {
-                if (this._pool.Count > 0)
+                if (_pool.Count > 0)
                 {
-                    return this._pool.Pop();
+                    return _pool.Pop();
                 }
             }
             return new StringBuilder();
@@ -98,11 +98,11 @@ namespace RamenSea.Foundation.Pools
                 return;
             }
             b.Clear();
-            lock (this._pool)
+            lock (_pool)
             {
-                if (!this._pool.Contains(b))
+                if (!_pool.Contains(b))
                 {
-                    this._pool.Push(b);
+                    _pool.Push(b);
                 }
             }
         }
@@ -111,9 +111,9 @@ namespace RamenSea.Foundation.Pools
         /// </summary>
         internal StrongBox<int> StartLease()
         {
-            lock (this._leases)
+            lock (_leases)
             {
-                return this._leases.Count > 0 ? this._leases.Pop() : new StrongBox<int>();
+                return _leases.Count > 0 ? _leases.Pop() : new StrongBox<int>();
             }
         }
         /// <summary>
@@ -121,14 +121,14 @@ namespace RamenSea.Foundation.Pools
         /// </summary>
         internal bool TryEndLease(StrongBox<int> lease, int version)
         {
-            lock (this._leases)
+            lock (_leases)
             {
                 if (lease.Value != version)
                 {
                     return false;
                 }
                 lease.Value++;
-                this._leases.Push(lease);
+                _leases.Push(lease);
                 return true;
             }
         }

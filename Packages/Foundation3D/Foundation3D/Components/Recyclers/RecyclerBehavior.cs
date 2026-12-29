@@ -20,26 +20,26 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         {
             get
             {
-                if (this._prefabRecycler == null)
+                if (_prefabRecycler == null)
                 {
-                    this._prefabRecycler = new PrefabRecycler<T>(this.prefab, this.parentingTransform, this.spawner);
-                    this.EndWithOwner();
+                    _prefabRecycler = new PrefabRecycler<T>(prefab, parentingTransform, spawner);
+                    EndWithOwner();
                 }
-                return this._prefabRecycler;
+                return _prefabRecycler;
             }
         }
         public T Get()
         {
-            this.ThrowIfGone();
-            var t = this.prefabRecycler.Get();
+            ThrowIfGone();
+            var t = prefabRecycler.Get();
             t.recycler = this;
             return t;
         }
         protected virtual void Reset()
         {
-            this.parentingTransform = this.transform;
+            parentingTransform = transform;
         }
-        public void Recycle(object o) => this.Recycle((T)o);
+        public void Recycle(object o) => Recycle((T)o);
         /// <summary>
         /// Deactivates the object and keeps it for the next Get. Ignores an object that is already in the pool.
         /// If this recycler is destroyed, it destroys the object. Throws for an object of a different recycler. An
@@ -47,30 +47,30 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// </summary>
         public void Recycle(T t)
         {
-            if (this.DestroyIfGone(t) || this.prefabRecycler.Contains(t))
+            if (DestroyIfGone(t) || prefabRecycler.Contains(t))
             {
                 return;
             }
-            this.NeedAlive(t);
+            NeedAlive(t);
             if (t.recycler == null)
             {
                 t.recycler = this;
             }
             else
             {
-                this.NeedOwner(t, t.recycler);
+                NeedOwner(t, t.recycler);
             }
-            this.prefabRecycler.Recycle(t, this._onRecycle ??= this.OnRecycle);
+            prefabRecycler.Recycle(t, _onRecycle ??= OnRecycle);
         }
         private Action<T>? _onRecycle;
         /// <summary>
         /// Runs before the object is deactivated.
         /// </summary>
         protected virtual void OnRecycle(T t) { }
-        private protected override void ClearPool() => this._prefabRecycler?.Clear();
+        private protected override void ClearPool() => _prefabRecycler?.Clear();
         private protected override void SetPoolSpawner(Spawner? value)
         {
-            this._prefabRecycler?.spawner = value;
+            _prefabRecycler?.spawner = value;
         }
     }
 }

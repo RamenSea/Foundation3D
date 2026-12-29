@@ -8,7 +8,9 @@ namespace RamenSea.Foundation.Extensions
         public static TValue? GetDefault<TKey, TValue>(this Dictionary<TKey, TValue> d, TKey key) where TKey : notnull
         {
             if (d.ContainsKey(key))
+            {
                 return d[key];
+            }
 
             return default;
         }
@@ -16,7 +18,9 @@ namespace RamenSea.Foundation.Extensions
         public static TValue? GetNullable<TKey, TValue>(this Dictionary<TKey, TValue> d, TKey key) where TKey : notnull where TValue : class
         {
             if (d.TryGetValue(key, out var nullable))
+            {
                 return nullable;
+            }
 
             return null;
         }

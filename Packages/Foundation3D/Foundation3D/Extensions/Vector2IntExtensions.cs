@@ -29,7 +29,9 @@ namespace RamenSea.Foundation3D.Extensions
                                                                 IList<Vector2Int>? usingList = null)
         {
             if (usingList == null)
+            {
                 usingList = new List<Vector2Int>();
+            }
 
             usingList.Add(center + new Vector2Int(1, 0));
             usingList.Add(center + new Vector2Int(-1, 0));

@@ -31,7 +31,7 @@ namespace RamenSea.Foundation.General
         /// </summary>
         public State state
         {
-            get => Copy(this._state);
+            get => Copy(_state);
             set
             {
                 if (value.seedArray == null || value.seedArray.Length != 56)
@@ -44,7 +44,7 @@ namespace RamenSea.Foundation.General
                     throw new ArgumentException($"State has no valid indexes: {value.iNext} and {value.iNextP}",
                         nameof(value));
                 }
-                this._state = Copy(value);
+                _state = Copy(value);
             }
         }
         private static State Copy(State state)
@@ -57,11 +57,11 @@ namespace RamenSea.Foundation.General
 
         public PredictableRandom(int seed)
         {
-            this._state = new State()
+            _state = new State()
             {
                 seedArray = new int[56],
             };
-            this.Reseed(seed);
+            Reseed(seed);
         }
         public PredictableRandom(State state)
         {
@@ -75,28 +75,35 @@ namespace RamenSea.Foundation.General
 
             var subtraction = seed == int.MinValue ? int.MaxValue : Math.Abs(seed);
             mj = MSEED - subtraction;
-            this._state.seedArray[55] = mj;
+            _state.seedArray[55] = mj;
             mk = 1;
             for (var i = 1; i < 55; i++)
             {
                 ii = 21 * i % 55;
-                this._state.seedArray[ii] = mk;
+                _state.seedArray[ii] = mk;
                 mk = mj - mk;
                 if (mk < 0)
+                {
                     mk += MBIG;
-                mj = this._state.seedArray[ii];
+                }
+
+                mj = _state.seedArray[ii];
             }
 
             for (var k = 1; k < 5; k++)
+            {
                 for (var i = 1; i < 56; i++)
                 {
-                    this._state.seedArray[i] -= this._state.seedArray[1 + (i + 30) % 55];
-                    if (this._state.seedArray[i] < 0)
-                        this._state.seedArray[i] += MBIG;
+                    _state.seedArray[i] -= _state.seedArray[1 + (i + 30) % 55];
+                    if (_state.seedArray[i] < 0)
+                    {
+                        _state.seedArray[i] += MBIG;
+                    }
                 }
+            }
 
-            this._state.iNext = 0;
-            this._state.iNextP = 21;
+            _state.iNext = 0;
+            _state.iNextP = 21;
         }
 
         /// <summary>
@@ -104,31 +111,41 @@ namespace RamenSea.Foundation.General
         /// </summary>
         protected virtual double Sample()
         {
-            return this.InternalSample() * (1.0 / MBIG);
+            return InternalSample() * (1.0 / MBIG);
         }
 
         private int InternalSample()
         {
             int retVal;
-            var locINext = this._state.iNext;
-            var locINextp = this._state.iNextP;
+            var locINext = _state.iNext;
+            var locINextp = _state.iNextP;
 
             if (++locINext >= 56)
+            {
                 locINext = 1;
-            if (++locINextp >= 56)
-                locINextp = 1;
+            }
 
-            retVal = this._state.seedArray[locINext] - this._state.seedArray[locINextp];
+            if (++locINextp >= 56)
+            {
+                locINextp = 1;
+            }
+
+            retVal = _state.seedArray[locINext] - _state.seedArray[locINextp];
 
             if (retVal == MBIG)
+            {
                 retVal--;
+            }
+
             if (retVal < 0)
+            {
                 retVal += MBIG;
+            }
 
-            this._state.seedArray[locINext] = retVal;
+            _state.seedArray[locINext] = retVal;
 
-            this._state.iNext = locINext;
-            this._state.iNextP = locINextp;
+            _state.iNext = locINext;
+            _state.iNextP = locINextp;
 
             return retVal;
         }
@@ -138,7 +155,7 @@ namespace RamenSea.Foundation.General
         /// </summary>
         public virtual int Next()
         {
-            return this.InternalSample();
+            return InternalSample();
         }
 
         /// <summary>
@@ -146,10 +163,13 @@ namespace RamenSea.Foundation.General
         /// </summary>
         private double GetSampleForLargeRange()
         {
-            var result = this.InternalSample();
-            var negative = this.InternalSample() % 2 == 0;
+            var result = InternalSample();
+            var negative = InternalSample() % 2 == 0;
             if (negative)
+            {
                 result = -result;
+            }
+
             double d = result;
             d += int.MaxValue - 1;
             d /= 2 * (uint)int.MaxValue - 1;
@@ -170,8 +190,11 @@ namespace RamenSea.Foundation.General
 
             var range = (long)maxValue - minValue;
             if (range <= int.MaxValue)
-                return (int)(this.Sample() * range) + minValue;
-            return (int)((long)(this.GetSampleForLargeRange() * range) + minValue);
+            {
+                return (int)(Sample() * range) + minValue;
+            }
+
+            return (int)((long)(GetSampleForLargeRange() * range) + minValue);
         }
 
         /// <summary>
@@ -183,7 +206,7 @@ namespace RamenSea.Foundation.General
             {
                 throw new ArgumentOutOfRangeException(nameof(maxValue), maxValue, "It must be 0 or more.");
             }
-            return (int)(this.Sample() * maxValue);
+            return (int)(Sample() * maxValue);
         }
 
         /// <summary>
@@ -191,7 +214,7 @@ namespace RamenSea.Foundation.General
         /// </summary>
         public virtual double NextDouble()
         {
-            return this.Sample();
+            return Sample();
         }
 
         /// <summary>
@@ -200,9 +223,14 @@ namespace RamenSea.Foundation.General
         public virtual void NextBytes(byte[] buffer)
         {
             if (buffer == null)
+            {
                 throw new ArgumentNullException(nameof(buffer));
+            }
+
             for (var i = 0; i < buffer.Length; i++)
-                buffer[i] = (byte)(this.InternalSample() % (byte.MaxValue + 1));
+            {
+                buffer[i] = (byte)(InternalSample() % (byte.MaxValue + 1));
+            }
         }
     }
 }

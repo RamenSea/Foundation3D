@@ -35,12 +35,12 @@ namespace RamenSea.Foundation3D.Services.Context
         /// </summary>
         protected T AddService<T>() where T : Component
         {
-            if (this.services.gameObject.activeSelf)
+            if (services.gameObject.activeSelf)
             {
                 throw new InvalidOperationException("Call AddService only in Create.");
             }
             var go = new GameObject(typeof(T).Name);
-            go.transform.SetParent(this.services, false);
+            go.transform.SetParent(services, false);
             return go.AddComponent<T>();
         }
 
@@ -58,39 +58,39 @@ namespace RamenSea.Foundation3D.Services.Context
             {
                 throw new InvalidOperationException($"{typeof(TContext).Name} is already running.");
             }
-            DontDestroyOnLoad(this.gameObject);
-            this.services = new GameObject("Services").transform;
-            this.services.gameObject.SetActive(false);
-            this.services.SetParent(this.transform, false);
+            DontDestroyOnLoad(gameObject);
+            services = new GameObject("Services").transform;
+            services.gameObject.SetActive(false);
+            services.SetParent(transform, false);
 
-            this._context = this.Create();
-            this._context.InjectGameObject(this.services.gameObject);
-            current = this._context;
-            this.services.gameObject.SetActive(true);
+            _context = Create();
+            _context.InjectGameObject(services.gameObject);
+            current = _context;
+            services.gameObject.SetActive(true);
         }
         protected virtual void Update()
         {
-            this._context?.Tick(Time.deltaTime);
+            _context?.Tick(Time.deltaTime);
         }
         protected virtual void FixedUpdate()
         {
-            this._context?.FixedTick(Time.fixedDeltaTime);
+            _context?.FixedTick(Time.fixedDeltaTime);
         }
         protected virtual void LateUpdate()
         {
-            this._context?.LateTick(Time.deltaTime);
+            _context?.LateTick(Time.deltaTime);
         }
         protected virtual void OnDestroy()
         {
-            if (this._context == null)
+            if (_context == null)
             {
                 return;
             }
-            if (current == this._context)
+            if (current == _context)
             {
                 current = null;
             }
-            this._context.Dispose();
+            _context.Dispose();
         }
     }
 }

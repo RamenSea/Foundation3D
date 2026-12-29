@@ -25,13 +25,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         {
             get
             {
-                if (this._prefabRecycler == null)
+                if (_prefabRecycler == null)
                 {
-                    this._prefabRecycler = new KeyedPrefabRecycler<TKey, T>(this.GetIndexedPrefabs(),
-                        this.parentTransform != null ? this.parentTransform : this.transform, this.spawner);
-                    this.EndWithOwner();
+                    _prefabRecycler = new KeyedPrefabRecycler<TKey, T>(GetIndexedPrefabs(),
+                        parentTransform != null ? parentTransform : transform, spawner);
+                    EndWithOwner();
                 }
-                return this._prefabRecycler;
+                return _prefabRecycler;
             }
         }
         /// <summary>
@@ -40,17 +40,17 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         protected virtual Dictionary<TKey, T> GetIndexedPrefabs()
         {
             var d = new Dictionary<TKey, T>();
-            for (var i = 0; i < this.prefabs.Length; i++)
+            for (var i = 0; i < prefabs.Length; i++)
             {
-                var prefab = this.prefabs[i];
+                var prefab = prefabs[i];
                 if (prefab == null)
                 {
-                    Debug.LogError($"{this.name} has no prefab in slot {i}", this);
+                    Debug.LogError($"{name} has no prefab in slot {i}", this);
                     continue;
                 }
                 if (d.TryGetValue(prefab.recyclerKey, out var other))
                 {
-                    Debug.LogError($"{this.name} has two prefabs with the key {prefab.recyclerKey}: {other.name} and " +
+                    Debug.LogError($"{name} has two prefabs with the key {prefab.recyclerKey}: {other.name} and " +
                         $"{prefab.name}. It uses {prefab.name}", this);
                 }
                 d[prefab.recyclerKey] = prefab;
@@ -59,14 +59,14 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         }
         public T Get(TKey key)
         {
-            this.ThrowIfGone();
-            var t = this.prefabRecycler.Get(key);
+            ThrowIfGone();
+            var t = prefabRecycler.Get(key);
             t.recycler = this;
             return t;
         }
         public void Recycle(TKey key, object o)
         {
-            this.Recycle(key, (T)o);
+            Recycle(key, (T)o);
         }
         /// <summary>
         /// Deactivates the object and keeps it for the next Get of the key. Ignores an object that is already in the
@@ -76,47 +76,47 @@ namespace RamenSea.Foundation3D.Components.Recyclers
         /// </summary>
         public void Recycle(TKey key, T t)
         {
-            if (this.DestroyIfGone(t) || this.prefabRecycler.Holds(t))
+            if (DestroyIfGone(t) || prefabRecycler.Holds(t))
             {
                 return;
             }
-            this.NeedAlive(t);
+            NeedAlive(t);
             if (t.recycler == null)
             {
                 t.recycler = this;
             }
             else
             {
-                this.NeedOwner(t, t.recycler);
+                NeedOwner(t, t.recycler);
             }
-            this.prefabRecycler.Recycle(key, t, this._onRecycle ??= this.OnRecycle);
+            prefabRecycler.Recycle(key, t, _onRecycle ??= OnRecycle);
         }
         private Action<T>? _onRecycle;
         /// <summary>
         /// Runs before the object is deactivated.
         /// </summary>
         protected virtual void OnRecycle(T t) { }
-        private protected override void ClearPool() => this._prefabRecycler?.Clear();
+        private protected override void ClearPool() => _prefabRecycler?.Clear();
         private protected override void SetPoolSpawner(Spawner? value)
         {
-            this._prefabRecycler?.spawner = value;
+            _prefabRecycler?.spawner = value;
         }
         protected virtual void Reset()
         {
-            this.parentTransform = this.transform;
+            parentTransform = transform;
         }
 
 #if UNITY_EDITOR
         [Button("Fetch Prefabs", EButtonEnableMode.Editor)]
         public void EditorFetchPrefabsFromResources() {
-            var found = Resources.LoadAll<T>(this.prefabResourceFolder);
+            var found = Resources.LoadAll<T>(prefabResourceFolder);
             if (found.Length == 0) {
-                Debug.LogError($"Found no {typeof(T).Name} in Resources/{this.prefabResourceFolder}. " +
+                Debug.LogError($"Found no {typeof(T).Name} in Resources/{prefabResourceFolder}. " +
                     "The list did not change.", this);
                 return;
             }
             UnityEditor.Undo.RecordObject(this, "Fetch Prefabs");
-            this.prefabs = found;
+            prefabs = found;
         }
 #endif
     }

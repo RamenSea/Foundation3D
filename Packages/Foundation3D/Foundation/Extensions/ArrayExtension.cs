@@ -38,7 +38,9 @@ namespace RamenSea.Foundation.Extensions
             {
                 var value = mapFromTo(array[i]);
                 if (value != null)
+                {
                     a.Add(value);
+                }
             }
 
             return a;
@@ -55,7 +57,9 @@ namespace RamenSea.Foundation.Extensions
             {
                 var value = mapFromTo(array[i]);
                 if (value != null)
+                {
                     a.Add(value);
+                }
             }
 
             return a;
@@ -68,7 +72,9 @@ namespace RamenSea.Foundation.Extensions
             {
                 var t = array[i];
                 if (filterFunc(t))
+                {
                     a.Add(t);
+                }
             }
 
             return a;
@@ -81,7 +87,9 @@ namespace RamenSea.Foundation.Extensions
             {
                 var t = array[i];
                 if (filterFunc(t))
+                {
                     a.Add(t);
+                }
             }
 
             return a;
@@ -91,21 +99,29 @@ namespace RamenSea.Foundation.Extensions
         {
             var a = new TMapTo[array.Count];
             for (var i = 0; i < array.Count; i++)
+            {
                 a[i] = mapFromTo(array[i]);
+            }
 
             return a;
         }
         public static int RandomIndex<T>(this List<T> list, Random random)
         {
             if (list.IsEmpty())
+            {
                 throw new BaseFoundationException("List is empty");
+            }
+
             return random.Next(0, list.Count);
         }
 
         public static int RandomIndex<T>(this T[] a, Random random)
         {
             if (a.IsEmpty())
+            {
                 throw new BaseFoundationException("List is empty");
+            }
+
             return random.Next(0, a.Length);
         }
 
@@ -120,14 +136,20 @@ namespace RamenSea.Foundation.Extensions
         public static int RandomIndex<T>(this List<T> list, PredictableRandom random)
         {
             if (list.IsEmpty())
+            {
                 throw new BaseFoundationException("List is empty");
+            }
+
             return random.Next(0, list.Count);
         }
 
         public static int RandomIndex<T>(this T[] a, PredictableRandom random)
         {
             if (a.IsEmpty())
+            {
                 throw new BaseFoundationException("List is empty");
+            }
+
             return random.Next(0, a.Length);
         }
 

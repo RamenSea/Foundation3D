@@ -49,23 +49,23 @@ namespace RamenSea.Foundation3D.Testing
         }
         private void FixedUpdate()
         {
-            if (!this._isNeeded)
+            if (!_isNeeded)
             {
                 End();
             }
-            this._isNeeded = false;
-            this._frames = 0;
+            _isNeeded = false;
+            _frames = 0;
         }
         private void LateUpdate()
         {
-            if (Time.timeScale > 0 || !this._isNeeded || this._frames == 0)
+            if (Time.timeScale > 0 || !_isNeeded || _frames == 0)
             {
-                this._start = Time.realtimeSinceStartupAsDouble;
-                this._frames = Time.timeScale > 0 || !this._isNeeded ? 0 : 1;
+                _start = Time.realtimeSinceStartupAsDouble;
+                _frames = Time.timeScale > 0 || !_isNeeded ? 0 : 1;
                 return;
             }
-            this._frames++;
-            if (this._frames > FRAMES && Time.realtimeSinceStartupAsDouble - this._start > SECONDS)
+            _frames++;
+            if (_frames > FRAMES && Time.realtimeSinceStartupAsDouble - _start > SECONDS)
             {
                 endedPauses++;
                 Time.timeScale = 1;

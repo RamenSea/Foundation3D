@@ -49,7 +49,10 @@ namespace RamenSea.Foundation.Extensions
         public static int SetBit(this int i, int rightPosition, bool value)
         {
             if (value)
+            {
                 return i | (1 << rightPosition);
+            }
+
             return i & ~(1 << rightPosition);
         }
 
