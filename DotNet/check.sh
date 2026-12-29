@@ -58,7 +58,7 @@ cp -R "$package/Documentation~/TestsWithoutUnity/DotNet" "$game/DotNet"
 # Settings of a server in the same repository, which must not apply
 echo '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>' \
   >"$repository_of_game/Directory.Packages.props"
-echo '<Project><ItemGroup><PackageReference Include="Not.A.Real.Package" Version="1.0.0" /></ItemGroup></Project>' \
+echo '<Project><Target Name="Server" BeforeTargets="Build"><Error Text="The settings of the server apply." /></Target></Project>' \
   >"$repository_of_game/Directory.Build.targets"
 cat >"$tests/SampleTests.cs" <<'EOF'
 using NUnit.Framework;
@@ -79,6 +79,15 @@ cd "$game/DotNet"
 use_foundation "\"version\": \"git+file://$repository?path=/Packages/Foundation3D#main\",
   \"hash\": \"$(git -C "$repository" rev-parse HEAD)\""
 "$dotnet" test
+
+# The settings of the game itself must apply
+echo '<Project><PropertyGroup><DefineConstants>$(DefineConstants);OF_THE_GAME</DefineConstants></PropertyGroup></Project>' \
+  >"$game/DotNet/Directory.Build.targets"
+cat >"$tests/Settings.cs" <<'EOF'
+#if !OF_THE_GAME
+#error The Directory.Build.targets of the game does not apply.
+#endif
+EOF
 
 use_foundation "\"version\": \"file:$package\""
 "$dotnet" test
