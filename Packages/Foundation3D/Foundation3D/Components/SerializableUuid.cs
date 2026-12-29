@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using RamenSea.Foundation.Extensions;
 using UnityEngine;
@@ -38,17 +39,17 @@ namespace RamenSea.Foundation3D.Components {
             this.uuid.GetULong(out this.lowBytes, out this.highBytes);
         }
 
-        public bool Equals(SerializableUuid other) => other is not null && this.uuid.Equals(other.uuid);
-        public override bool Equals(object obj) => obj is SerializableUuid guid && this.uuid.Equals(guid.uuid);
+        public bool Equals(SerializableUuid? other) => other is not null && this.uuid.Equals(other.uuid);
+        public override bool Equals(object? obj) => obj is SerializableUuid guid && this.uuid.Equals(guid.uuid);
 
         public override int GetHashCode() => this.uuid.GetHashCode();
 
         public override string ToString() => this.uuid.ToString();
 
-        public static bool operator ==(SerializableUuid lft, SerializableUuid rgt) =>
+        public static bool operator ==(SerializableUuid? lft, SerializableUuid? rgt) =>
             ReferenceEquals(lft, rgt) || (lft is not null && rgt is not null && lft.uuid == rgt.uuid);
 
-        public static bool operator !=(SerializableUuid lft, SerializableUuid rgt) =>
+        public static bool operator !=(SerializableUuid? lft, SerializableUuid? rgt) =>
             !(lft == rgt);
 
         public static implicit operator SerializableUuid(Guid uuid) => new(uuid);

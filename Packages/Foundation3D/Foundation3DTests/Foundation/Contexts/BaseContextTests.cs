@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -57,7 +58,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
                 }
                 public void Dispose() => this.action();
             }
-            public ActionContext(BaseContext parent = null, params Action[] actions): base(parent) {
+            public ActionContext(BaseContext? parent = null, params Action[] actions): base(parent) {
                 foreach (var action in actions) {
                     this.Own(new OnDispose(action));
                 }
@@ -65,7 +66,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
             public void OwnLate(object service) => this.Own(service);
         }
         private class Target<T>: IInject<T> where T: class {
-            public T context;
+            public T? context;
             public int count;
             public void Inject(T context) {
                 this.context = context;
@@ -73,8 +74,8 @@ namespace RamenSea.Foundation3DTests.Contexts {
             }
         }
         private class TwoContexts: IInject<MatchContext>, IInject<GameContext> {
-            public MatchContext match;
-            public GameContext game;
+            public MatchContext? match;
+            public GameContext? game;
             public void Inject(MatchContext context) => this.match = context;
             public void Inject(GameContext context) => this.game = context;
         }
@@ -90,7 +91,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
         private class GroupedContext: BaseContext {
             public List<string> log { get; } = new();
             public GroupContext group { get; }
-            public GroupedContext(BaseContext parent = null): base(parent) {
+            public GroupedContext(BaseContext? parent = null): base(parent) {
                 this.Own(new Service("before", this.log));
                 this.group = this.Own(new GroupContext(this, this.log));
                 this.Own(new Service("after", this.log));
@@ -200,7 +201,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
             new MatchContext(game, "match");
             var bad = new ActionContext(game, () => game.log.Add("dispose first"), () => throw new Exception("bad"));
             var error = Assert.Throws<AggregateException>(() => game.Dispose());
-            Assert.AreEqual("bad", error.Flatten().InnerException.Message);
+            Assert.AreEqual("bad", error!.Flatten().InnerException!.Message);
             CollectionAssert.AreEqual(
                 new[] { "dispose first", "dispose match", "dispose b", "dispose a" }, game.log);
             bad.Dispose();
@@ -297,7 +298,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
             var match = new GroupedContext();
             match.AddOtherGroup();
             var error = Assert.Throws<InvalidOperationException>(() => match.Inject(new Target<GroupContext>()));
-            StringAssert.Contains("more than one group", error.Message);
+            StringAssert.Contains("more than one group", error!.Message);
             match.Inject(new Target<OtherGroupContext>());
         }
         [Test]
@@ -440,7 +441,7 @@ namespace RamenSea.Foundation3DTests.Contexts {
         }
         [Test]
         public void OwnRejectsNull() {
-            Assert.Throws<ArgumentNullException>(() => new ActionContext().OwnLate(null));
+            Assert.Throws<ArgumentNullException>(() => new ActionContext().OwnLate(null!));
         }
         [Test, Timeout(30000)]
         public void ChildrenCanRunOnManyThreads() {

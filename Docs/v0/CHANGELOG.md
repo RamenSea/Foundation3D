@@ -26,6 +26,11 @@ Unreleased
 - Key store: `IKeyStoreService`, `IKeyStoreJsonSerializer` and `KeyStoreService` have nullable annotations. Code with
   `#nullable enable` that calls or implements them can get nullable warnings. Give a default value that is not null, or
   check the result. Implement `T? Deserialize<T>(string json, T? defaultValue)`, with `where T : default` if it is explicit
+- Nullable annotations for the recyclers, the hosts, `SerializableUuid`, `VariationAudioSource`, `PlaySteps`, `GetDefault`,
+  `FlatMap` and some helpers. Nothing changes at run time. Code with `#nullable enable` can get nullable warnings:
+  implement `IRecycler? recycler` or `IKeyedRecycler<K>? recycler`, and add `where K: notnull` to a generic subclass of
+  `KeyedRecyclerBehavior`. Check `context` of `BaseSceneHost`, which is null until `Awake`, and `assetReference` of
+  `AddressableRecyclerObject`, which is null until a recycler makes the object
 - Contexts: a child context that its parent owns, `Own(new PipesContext(this))`, is a group. The parent injects it with
   `IInject<PipesContext>`, and disposes it in the order of the owned services, not before all of them
 - `BaseSceneHost<TContext>` runs a scene that needs no app context

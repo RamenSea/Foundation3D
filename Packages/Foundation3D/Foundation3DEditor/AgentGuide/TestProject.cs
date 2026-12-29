@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -88,7 +89,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         private static string WithoutCarriageReturns(string text) => text.Replace("\r\n", "\n");
 
         private static void Write(string path, string text) {
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, text);
         }
     }

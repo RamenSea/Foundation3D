@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using RamenSea.Foundation.Contexts;
 using UnityEngine;
@@ -11,15 +12,15 @@ namespace RamenSea.Foundation3D.Services.Context {
     /// </summary>
     [DefaultExecutionOrder(ContextExecutionOrder.APP_HOST)]
     public abstract class BaseAppHost<TContext>: MonoBehaviour where TContext: BaseContext {
-        internal static TContext current { get; private set; }
+        internal static TContext? current { get; private set; }
 
-        private TContext context;
+        private TContext? context;
 
         /// <summary>
         /// The parent of the services that are components. It is inactive in Create, so that the host can inject the
         /// components before their Awake.
         /// </summary>
-        protected Transform services { get; private set; }
+        protected Transform services { get; private set; } = null!;
 
         /// <summary>
         /// Makes the context. For a service that is a component, use AddService, or instantiate its prefab

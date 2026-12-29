@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using NaughtyAttributes;
@@ -9,14 +10,14 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     /// Reuses the instances of several prefabs. The recyclerKey of a prefab selects it in Get.
     /// </summary>
     public abstract class KeyedRecyclerBehavior<K, T>: RecyclerComponent, ITypedKeyedRecycler<K, T>
-        where T: MonoBehaviour, IKeyedRecyclableObject<K> {
-        [SerializeField] protected Transform parentTransform;
-        [SerializeField] protected T[] prefabs;
+        where K: notnull where T: MonoBehaviour, IKeyedRecyclableObject<K> {
+        [SerializeField] protected Transform? parentTransform;
+        [SerializeField] protected T[] prefabs = null!;
 #pragma warning disable CS0414 // Only the Editor reads it.
         [SerializeField] private string prefabResourceFolder = "";
 #pragma warning restore CS0414
 
-        private KeyedPrefabRecycler<K, T> _prefabRecycler;
+        private KeyedPrefabRecycler<K, T>? _prefabRecycler;
         // Made on first use, because another component can call Get before the Awake of this one.
         protected KeyedPrefabRecycler<K, T> prefabRecycler {
             get {
@@ -74,13 +75,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             }
             this.prefabRecycler.Recycle(key, t, this.onRecycle ??= this.OnRecycle);
         }
-        private Action<T> onRecycle;
+        private Action<T>? onRecycle;
         /// <summary>
         /// Runs before the object is deactivated.
         /// </summary>
         protected virtual void OnRecycle(T t) { }
         private protected override void ClearPool() => this._prefabRecycler?.Clear();
-        private protected override void SetPoolSpawner(Spawner value) {
+        private protected override void SetPoolSpawner(Spawner? value) {
             this._prefabRecycler?.spawner = value;
         }
         protected virtual void Reset() {

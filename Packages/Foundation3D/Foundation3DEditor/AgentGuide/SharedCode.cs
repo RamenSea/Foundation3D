@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,8 +6,8 @@ using System.Linq;
 namespace RamenSea.Foundation3DEditor.AgentGuide {
     // What an assembly definition file says. The names of the references are not GUIDs.
     internal sealed class AssemblyDefinition {
-        public string name;
-        public string folder; // From the project folder, such as Assets/Scripts/Shared.
+        public required string name;
+        public required string folder; // From the project folder, such as Assets/Scripts/Shared.
         public string[] otherFolders = Array.Empty<string>(); // The folders of its assembly definition references.
         public string[] references = Array.Empty<string>();
         public string[] libraries = Array.Empty<string>(); // Such as nunit.framework.dll.

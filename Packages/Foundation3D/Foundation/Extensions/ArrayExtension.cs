@@ -1,4 +1,5 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.Collections.Generic;
 using RamenSea.Foundation.General;
 
@@ -24,7 +25,7 @@ namespace RamenSea.Foundation.Extensions {
         /// Maps each item and leaves out null results. It does not flatten nested lists. Use LINQ SelectMany for that.
         /// </summary>
         public static List<TMapTo> FlatMap<TMapTo, TMapFrom>(this List<TMapFrom> array,
-                                                             Func<TMapFrom, TMapTo> mapFromTo) {
+                                                             Func<TMapFrom, TMapTo?> mapFromTo) {
             var a = new List<TMapTo>();
             for (var i = 0; i < array.Count; i++) {
                 var value = mapFromTo(array[i]);
@@ -38,7 +39,7 @@ namespace RamenSea.Foundation.Extensions {
         /// Maps each item and leaves out null results. It does not flatten nested lists. Use LINQ SelectMany for that.
         /// </summary>
         public static List<TMapTo> FlatMap<TMapTo, TMapFrom>(this TMapFrom[] array,
-                                                             Func<TMapFrom, TMapTo> mapFromTo) {
+                                                             Func<TMapFrom, TMapTo?> mapFromTo) {
             var a = new List<TMapTo>();
             for (var i = 0; i < array.Length; i++) {
                 var value = mapFromTo(array[i]);

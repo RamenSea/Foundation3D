@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using RamenSea.Foundation3D.Services.Context;
 using UnityEngine;
@@ -8,10 +9,10 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     /// </summary>
     /// <typeparam name="T">The component on the root of the prefab</typeparam>
     public class RecyclerBehavior<T>: RecyclerComponent, ITypedRecycler<T> where T: MonoBehaviour, IRecyclableObject {
-        [SerializeField] protected T prefab;
-        [SerializeField] protected Transform parentingTransform;
+        [SerializeField] protected T prefab = null!;
+        [SerializeField] protected Transform? parentingTransform;
 
-        private PrefabRecycler<T> _prefabRecycler;
+        private PrefabRecycler<T>? _prefabRecycler;
         // Made on first use, because another component can call Get before the Awake of this one.
         protected PrefabRecycler<T> prefabRecycler {
             get {
@@ -49,13 +50,13 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             }
             this.prefabRecycler.Recycle(t, this.onRecycle ??= this.OnRecycle);
         }
-        private Action<T> onRecycle;
+        private Action<T>? onRecycle;
         /// <summary>
         /// Runs before the object is deactivated.
         /// </summary>
         protected virtual void OnRecycle(T t) { }
         private protected override void ClearPool() => this._prefabRecycler?.Clear();
-        private protected override void SetPoolSpawner(Spawner value) {
+        private protected override void SetPoolSpawner(Spawner? value) {
             this._prefabRecycler?.spawner = value;
         }
     }

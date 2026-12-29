@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -9,11 +10,11 @@ namespace RamenSea.Foundation3DEditorTests.AgentGuide {
     public class TestProjectTests {
         private const string ITEM = "<Compile Include=\"../Assets/Code/**/*.cs\" LinkBase=\"Source\" />";
 
-        private string game;
-        private TestProject project;
+        private string game = null!;
+        private TestProject project = null!;
 
         private static string PackagePath([CallerFilePath] string path = "") =>
-            Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), "../.."));
+            Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "../.."));
 
         private string PathOf(string file) => Path.Combine(this.game, "DotNet", file);
         private void Install(params string[] items) => this.project.Install(items, Path.Combine(this.game, "Temp", "New"));

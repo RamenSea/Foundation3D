@@ -1,3 +1,4 @@
+#nullable enable
 using System.Collections.Generic;
 using RamenSea.Foundation.Extensions;
 using UnityEngine;
@@ -20,7 +21,7 @@ namespace RamenSea.Foundation3D.Extensions {
         /// Adds the six neighbors of a tile to the list, or to a new one, and returns it. The odd rows of the grid are half a tile to the right.
         /// </summary>
         public static IList<Vector2Int> HexagonSurroundingTiles(this Vector2Int center,
-                                                                IList<Vector2Int> usingList = null) {
+                                                                IList<Vector2Int>? usingList = null) {
             if (usingList == null) usingList = new List<Vector2Int>();
 
             usingList.Add(center + new Vector2Int(1, 0));

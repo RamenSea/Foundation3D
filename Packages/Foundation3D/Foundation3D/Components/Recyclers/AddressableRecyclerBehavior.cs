@@ -181,7 +181,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// <summary>
         /// Sets the parent of the objects that Get returns from now on.
         /// </summary>
-        public void SetParent<T>(AssetReference key, Transform parent) where T: MonoBehaviour {
+        public void SetParent<T>(AssetReference key, Transform? parent) where T: MonoBehaviour {
             this.For(key).parentTransform = parent;
         }
         /// <summary>
@@ -228,7 +228,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
             }
             this.NeedAlive(t);
             this.NeedOwner(t, t.recycler);
-            this.indexedRecyclers[t.assetReference.AssetGUID].Recycle(t, this.onRecycle ??= this.RunHooks);
+            this.indexedRecyclers[t.assetReference!.AssetGUID].Recycle(t, this.onRecycle ??= this.RunHooks);
         }
         private Action<AddressableRecyclerObject>? onRecycle;
         private void RunHooks(AddressableRecyclerObject t) {

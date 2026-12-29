@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -19,7 +20,7 @@ namespace RamenSea.Foundation.Contexts {
             foreach (var type in targetType.GetInterfaces()) {
                 if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IInject<>)) {
                     var injectorType = typeof(Injector<>).MakeGenericType(type.GetGenericArguments());
-                    injectors.Add((Injector) Activator.CreateInstance(injectorType));
+                    injectors.Add((Injector) Activator.CreateInstance(injectorType)!);
                 }
             }
             if (injectors.Count == 0) {
