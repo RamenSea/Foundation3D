@@ -1,4 +1,4 @@
-using JetBrains.Annotations;
+#nullable enable
 using RamenSea.Foundation.General;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -6,14 +6,14 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace RamenSea.Foundation3D.Components.Recyclers {
     public class AddressableRecyclerObject: MonoBehaviour {
-        public AssetReference assetReference { internal set; get; }
-        public IRecycler recycler { internal set; get; }
+        public AssetReference assetReference { internal set; get; } = null!;
+        public IRecycler? recycler { internal set; get; }
         /// <summary>
         /// The seconds of game time (Time.time) that Get waited for the prefab to load. It follows Time.timeScale, so it
         /// is 0 while the game is paused. It is also 0 if the prefab was loaded already.
         /// </summary>
         public float spawnedDelay { internal set; get; }
-        [CanBeNull] internal Component script;
+        internal Component? script;
         // Keeps the asset loaded while this object exists, because the object can outlive its recycler.
         internal AsyncOperationHandle<GameObject> asset;
 

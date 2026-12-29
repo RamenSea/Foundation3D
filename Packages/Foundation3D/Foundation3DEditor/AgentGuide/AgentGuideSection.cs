@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.IO;
 using System.Linq;
@@ -17,7 +18,7 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         public static bool IsLoadedBy(string claudePath, string claudeText, string agentsPath) =>
             Contains(claudeText) || Regex.Matches(claudeText, @"(?<!\S)@((?:\\ |\S)*AGENTS\.md)").Cast<Match>()
                 .Select(match => match.Groups[1].Value.Replace("\\ ", " "))
-                .Any(import => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(claudePath), import)) ==
+                .Any(import => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(claudePath)!, import)) ==
                                Path.GetFullPath(agentsPath));
 
         // Replaces the section, or adds it at the end if the text has none. Keeps the line endings of the text.

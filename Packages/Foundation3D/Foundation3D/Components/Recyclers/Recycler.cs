@@ -13,7 +13,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         public T Get();
     }
     public interface IRecyclableObject {
-        public IRecycler recycler { get; set; }
+        public IRecycler? recycler { get; set; }
         public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this);
     }
     /// <summary>
@@ -66,7 +66,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
     }
     public interface IKeyedRecyclableObject<K> {
         public K recyclerKey { get; }
-        public IKeyedRecycler<K> recycler { get; set; }
+        public IKeyedRecycler<K>? recycler { get; set; }
         public void Recycle() => RecyclerErrors.NeedRecycler(this.recycler, this).Recycle(this.recyclerKey, this);
     }
     /// <summary>

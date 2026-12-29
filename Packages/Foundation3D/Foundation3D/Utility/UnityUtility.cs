@@ -1,3 +1,4 @@
+#nullable enable
 using UnityEngine;
 
 namespace RamenSea.Foundation3D.Utility {
@@ -7,7 +8,7 @@ namespace RamenSea.Foundation3D.Utility {
         /// In the Editor outside play mode, it also returns true for a destroyed object, because Unity can give an
         /// unassigned field a placeholder object that is not a true null.
         /// </summary>
-        public static bool ObjectIsTrueNull(Object unityObject) {
+        public static bool ObjectIsTrueNull(Object? unityObject) {
 #if UNITY_EDITOR
             if (IsEditor() && unityObject == null) return true;
 #endif

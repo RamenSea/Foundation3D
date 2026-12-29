@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using NaughtyAttributes;
 using RamenSea.Foundation.General;
@@ -14,9 +15,9 @@ namespace RamenSea.Foundation3D.Components.Audio {
         [SerializeField] public float maxPitch = 1.0f;
         [SerializeField] public float minVolume = 1.0f;
         [SerializeField] public float maxVolume = 1.0f;
-        [SerializeField] public AudioSource audioSource;
+        [SerializeField] public AudioSource audioSource = null!;
 
-        [NonSerialized] public PredictableRandom predictableRandom = null;
+        [NonSerialized] public PredictableRandom? predictableRandom;
         
         [Button("Test Play", EButtonEnableMode.Playmode)]
         public virtual void Play() {

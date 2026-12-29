@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using RamenSea.Foundation.Contexts;
@@ -21,7 +22,7 @@ namespace RamenSea.Foundation3D.Services.Context {
         /// <summary>
         /// Null until Awake. A component gets its context with IInject.
         /// </summary>
-        public TContext context { get; private set; }
+        public TContext? context { get; private set; }
 
         protected abstract TContext Create();
 
@@ -55,7 +56,7 @@ namespace RamenSea.Foundation3D.Services.Context {
         /// than one. Use it in Create.
         /// </summary>
         protected T FindInScene<T>() where T: Component {
-            T found = null;
+            T? found = null;
             foreach (var root in this.gameObject.scene.GetRootGameObjects()) {
                 foreach (var component in root.GetComponentsInChildren<T>(true)) {
                     if (found != null) {

@@ -181,7 +181,7 @@ namespace RamenSea.Foundation3D.Components.Recyclers {
         /// <summary>
         /// Sets the parent of the objects that Get returns from now on.
         /// </summary>
-        public void SetParent<T>(AssetReference key, Transform parent) where T: MonoBehaviour {
+        public void SetParent<T>(AssetReference key, Transform? parent) where T: MonoBehaviour {
             this.For(key).parentTransform = parent;
         }
         /// <summary>

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace RamenSea.Foundation3D.Testing {
         /// <param name="count">The number of frames</param>
         /// <param name="check">Runs in each of these frames, after the Update of the scene and before its
         /// LateUpdate</param>
-        public static IEnumerator Frames(int count, Action check = null) {
+        public static IEnumerator Frames(int count, Action? check = null) {
             NeedCount(count, nameof(count));
             for (var i = 0; i < count; i++) {
                 yield return null;
@@ -29,7 +30,7 @@ namespace RamenSea.Foundation3D.Testing {
         /// </summary>
         /// <param name="count">The number of steps</param>
         /// <param name="check">Runs after each step, so it sees the result of the physics</param>
-        public static IEnumerator FixedSteps(int count, Action check = null) {
+        public static IEnumerator FixedSteps(int count, Action? check = null) {
             NeedCount(count, nameof(count));
             for (var i = 0; i < count; i++) {
                 var endedPauses = PauseLimit.endedPauses;
