@@ -1,11 +1,13 @@
 using UnityEngine;
 using Numerics = System.Numerics;
 
-namespace RamenSea.Foundation3D.Extensions {
+namespace RamenSea.Foundation3D.Extensions
+{
     /// <summary>
     /// Converts between the vectors of shared code, System.Numerics, and those of Unity. The values stay the same.
     /// </summary>
-    public static class NumericsExtensions {
+    public static class NumericsExtensions
+    {
         public static Vector2 ToUnity(this Numerics.Vector2 v) => new(v.X, v.Y);
         public static Vector3 ToUnity(this Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
         public static Vector4 ToUnity(this Numerics.Vector4 v) => new(v.X, v.Y, v.Z, v.W);

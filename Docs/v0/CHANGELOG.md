@@ -28,7 +28,7 @@ V 0.8.0
   check the result. Implement `T? Deserialize<T>(string json, T? defaultValue)`, with `where T : default` if it is explicit
 - Nullable annotations for the recyclers, the hosts, `SerializableUuid`, `VariationAudioSource`, `PlaySteps`, `GetDefault`,
   `FlatMap` and some helpers. Nothing changes at run time. Code with `#nullable enable` can get nullable warnings:
-  implement `IRecycler? recycler` or `IKeyedRecycler<K>? recycler`, and add `where K: notnull` to a generic subclass of
+  implement `IRecycler? recycler` or `IKeyedRecycler<TKey>? recycler`, and add `where TKey: notnull` to a generic subclass of
   `KeyedRecyclerBehavior`. Check `context` of `BaseSceneHost`, which is null until `Awake`, and `assetReference` of
   `AddressableRecyclerObject`, which is null until a recycler makes the object
 - Contexts: a child context that its parent owns, `Own(new PipesContext(this))`, is a group. The parent injects it with
@@ -51,7 +51,8 @@ V 0.8.0
   It also checks C# rules, such as a `catch` of each exception, `async void` and `ToString` or `Parse` of a number without a culture, and bans random
   numbers without a seed and the time of the PC. In an old project, it fails only for new faults
 - The agent guide separates the fast tests, which run before each merge, from slow tests for work on the game. Slow tests are welcome,
-  have `[Explicit, Category("Slow")]` and never delay a merge
+  have `[Explicit, Category("Slow")]` and never delay a merge. An agent writes them without asking first, also if a rule of the game
+  outside the guide, such as one from AgentFoundation, asks for the agreement of a person
 - The agent guide is shorter and says which rules win when a game has other rules. The details of design values, prefabs and animations
   are in `DesignValues.md`, `Prefabs.md` and `Animations.md`, which an agent reads when it needs them
 - `UnityTraps.md` has the faults in Unity code that give no error, with six new ones, such as `Lerp` with `Time.deltaTime`
@@ -65,7 +66,8 @@ V 0.8.0
 - Docs: `KeyedPrefabRecycler`, `Recycle` of your own recyclable class, a server and the game in one repository, Play mode tests
   that share the app host, and where the test template is without Unity
 - Agent guide: rules for tests, for random numbers in services, and for when a feature is done
-- `.editorconfig` of this repository uses the common C# conventions. The code does not follow it yet
+- `.editorconfig` of this repository uses the common C# conventions. The code has its format, and `DotNet/check.sh` checks
+  that, but not inside `#if` parts for Unity. Private fields and type parameters have its names. Nothing changes for games
 - Agent guide: rules for shared code and classes (DRY and SOLID), keys and modes, Editor steps, and pull requests and review
 - `LinterSetup.md` has the steps to add Microsoft.Unity.Analyzers to a game, and the agent guide and the README point to it
 - Agent guide: use `?.` and `??` for plain C# objects, and not for Unity objects

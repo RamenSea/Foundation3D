@@ -5,62 +5,73 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace RamenSea.Foundation3DEditor.AgentGuide {
+namespace RamenSea.Foundation3DEditor.AgentGuide
+{
     // The folder DotNet of a game, from the template in Documentation~/TestsWithoutUnity.
     // The package owns DotNet/Foundation3D. The game owns the other files, so this writes them only one time.
-    internal sealed class TestProject {
+    internal sealed class TestProject
+    {
         public const string README_PATH = "Documentation~/TestsWithoutUnity/README.md";
         private const string TEMPLATE_PATH = "Documentation~/TestsWithoutUnity/DotNet";
         public const string PROJECT_FILE = "SharedTests.csproj";
         private const string PACKAGE_FOLDER = "Foundation3D";
         private const string SETTINGS_FILE = "Tests.props";
 
-        private readonly string template;
+        private readonly string _template;
         public readonly string folder;
 
-        public TestProject(string packagePath, string projectPath) {
-            this.template = Path.Combine(packagePath, TEMPLATE_PATH);
-            this.folder = Path.Combine(projectPath, "DotNet");
+        public TestProject(string packagePath, string projectPath)
+        {
+            _template = Path.Combine(packagePath, TEMPLATE_PATH);
+            folder = Path.Combine(projectPath, "DotNet");
         }
 
-        private string packageFolder => Path.Combine(this.folder, PACKAGE_FOLDER);
+        private string packageFolder => Path.Combine(folder, PACKAGE_FOLDER);
 
-        public bool isInstalled => File.Exists(Path.Combine(this.packageFolder, SETTINGS_FILE));
-        public bool canInstall => !Directory.Exists(this.folder) || !Directory.EnumerateFileSystemEntries(this.folder).Any();
+        public bool isInstalled => File.Exists(Path.Combine(packageFolder, SETTINGS_FILE));
+        public bool canInstall => !Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any();
 
         // Makes the folder with these Compile items. With none, the examples of the template stay.
         // temporaryFolder: a path on the same drive with nothing there, so that an error leaves no half folder.
-        public void Install(IReadOnlyCollection<string> compileItems, string temporaryFolder) {
-            if (!this.canInstall) {
-                throw new InvalidOperationException($"{this.folder} is not empty.");
+        public void Install(IReadOnlyCollection<string> compileItems, string temporaryFolder)
+        {
+            if (!canInstall)
+            {
+                throw new InvalidOperationException($"{folder} is not empty.");
             }
-            foreach (var path in FilesIn(this.template)) {
-                var text = File.ReadAllText(Path.Combine(this.template, path));
+            foreach (var path in FilesIn(_template))
+            {
+                var text = File.ReadAllText(Path.Combine(_template, path));
                 // Unity removes a .gitignore from a package, so it has another name there.
                 Write(Path.Combine(temporaryFolder, path == "gitignore.txt" ? ".gitignore" : path),
                     path == PROJECT_FILE ? WithCompileItems(text, compileItems) : text);
             }
-            if (Directory.Exists(this.folder)) {
-                Directory.Delete(this.folder);
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder);
             }
-            Directory.Move(temporaryFolder, this.folder);
+            Directory.Move(temporaryFolder, folder);
         }
 
         // Makes DotNet/Foundation3D the same as in the package. Returns false if it was already.
-        public bool Update() {
-            var source = Path.Combine(this.template, PACKAGE_FOLDER);
+        public bool Update()
+        {
+            var source = Path.Combine(_template, PACKAGE_FOLDER);
             var paths = FilesIn(source).ToList();
             var isChanged = false;
             // First, because on macOS and Windows a new name can differ from the old name only in its case.
-            foreach (var path in FilesIn(this.packageFolder).Except(paths).ToList()) {
-                File.Delete(Path.Combine(this.packageFolder, path));
+            foreach (var path in FilesIn(packageFolder).Except(paths).ToList())
+            {
+                File.Delete(Path.Combine(packageFolder, path));
                 isChanged = true;
             }
-            foreach (var path in paths) {
+            foreach (var path in paths)
+            {
                 var text = File.ReadAllText(Path.Combine(source, path));
-                var target = Path.Combine(this.packageFolder, path);
+                var target = Path.Combine(packageFolder, path);
                 // Git can change the line endings.
-                if (!File.Exists(target) || WithoutCarriageReturns(File.ReadAllText(target)) != WithoutCarriageReturns(text)) {
+                if (!File.Exists(target) || WithoutCarriageReturns(File.ReadAllText(target)) != WithoutCarriageReturns(text))
+                {
                     Write(target, text);
                     isChanged = true;
                 }
@@ -68,12 +79,15 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             return isChanged;
         }
 
-        public static string WithCompileItems(string projectText, IReadOnlyCollection<string> compileItems) {
-            if (compileItems.Count == 0) {
+        public static string WithCompileItems(string projectText, IReadOnlyCollection<string> compileItems)
+        {
+            if (compileItems.Count == 0)
+            {
                 return projectText;
             }
             var examples = new Regex(@"(?:[ \t]*<Compile Include=""\.\./Assets/[^\n]*\n)+");
-            if (examples.Matches(projectText).Count != 1) {
+            if (examples.Matches(projectText).Count != 1)
+            {
                 throw new InvalidOperationException($"{PROJECT_FILE} in the package has no place for the shared code.");
             }
             var newLine = projectText.Contains("\r\n") ? "\r\n" : "\n";
@@ -88,7 +102,8 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
 
         private static string WithoutCarriageReturns(string text) => text.Replace("\r\n", "\n");
 
-        private static void Write(string path, string text) {
+        private static void Write(string path, string text)
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, text);
         }

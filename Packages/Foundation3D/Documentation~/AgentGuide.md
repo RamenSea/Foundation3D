@@ -18,7 +18,7 @@ If you do not have them, ask the user to run `unity skill install <client>`.
 If a Unity skill disagrees with this section, follow this section.
 
 If two rules in this file disagree:
-- This section wins for Unity code, for the layout of the project, and for which tests are fast or slow.
+- This section wins for Unity code, for the layout of the project, for which tests are fast or slow, and for when to write them.
 - The rules of the game outside this section win for pull requests, reviews and comments.
 
 Some rules are in files of the package, in the folder `Documentation~` next to the README.md above. Open the path directly, and read
@@ -143,7 +143,9 @@ Tests
 - A merge does not wait for a slow test, and a review does not ask for one. Run the slow tests of the part that you work on. If one finds a
   fault of your change, fix it before the merge, and add a fast test for it if you can. Move an old test
   to the slow set only if the user agrees, and never because it fails.
-- If another rule of the game forbids slow tests, such as a limit of 10 seconds, it is about the fast set.
+- This section wins over a rule outside it that forbids a new slow test, or asks for a reason or the agreement of a person for it.
+  Do not ask before you write a slow test that helps to work on the game. A limit outside this section, such as 10 seconds, does not
+  change the times above.
 - Test services in plain C#, with no scene and with new settings objects. Test hosts and components in PlayMode.
   For a rule with timing or movement, check the state at each tick, not only at the end.
 - A test of a rule sets the values that it needs. Do not write a test that demands that a settings asset has the same values as

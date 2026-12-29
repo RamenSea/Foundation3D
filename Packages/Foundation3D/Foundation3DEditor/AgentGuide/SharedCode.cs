@@ -3,9 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace RamenSea.Foundation3DEditor.AgentGuide {
+namespace RamenSea.Foundation3DEditor.AgentGuide
+{
     // What an assembly definition file says. The names of the references are not GUIDs.
-    internal sealed class AssemblyDefinition {
+    internal sealed class AssemblyDefinition
+    {
         public required string name;
         public required string folder; // From the project folder, such as Assets/Scripts/Shared.
         public string[] otherFolders = Array.Empty<string>(); // The folders of its assembly definition references.
@@ -13,13 +15,14 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         public string[] libraries = Array.Empty<string>(); // Such as nunit.framework.dll.
         public bool noEngineReferences;
 
-        public bool isTest => this.libraries.Contains(SharedCode.NUNIT) || this.references.Any(SharedCode.IsTestRunner);
-        public IEnumerable<string> folders => this.otherFolders.Prepend(this.folder);
+        public bool isTest => libraries.Contains(SharedCode.NUNIT) || references.Any(SharedCode.IsTestRunner);
+        public IEnumerable<string> folders => otherFolders.Prepend(folder);
     }
 
     // Finds the assemblies that the project DotNet can build: those that reference Foundation, also through another one of
     // them, what they use, and the tests of both. None of them uses Unity.
-    internal sealed class SharedCode {
+    internal sealed class SharedCode
+    {
         public const string NUNIT = "nunit.framework.dll";
         private const string FOUNDATION = "Foundation";
 
@@ -32,20 +35,24 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             reference == "UnityEngine.TestRunner" || reference == "UnityEditor.TestRunner";
 
         // all: the assembly definitions in Assets.
-        public static SharedCode Find(IReadOnlyCollection<AssemblyDefinition> all) {
+        public static SharedCode Find(IReadOnlyCollection<AssemblyDefinition> all)
+        {
             var byName = all.ToDictionary(assembly => assembly.name);
             var reasons = ReasonsToLeaveOut(byName);
 
             var found = new HashSet<string>();
-            void Add(string name) {
+            void Add(string name)
+            {
                 // Also what shared code uses, or it does not compile.
-                if (byName.TryGetValue(name, out var assembly) && !reasons.ContainsKey(name) && found.Add(name)) {
+                if (byName.TryGetValue(name, out var assembly) && !reasons.ContainsKey(name) && found.Add(name))
+                {
                     Array.ForEach(assembly.references, Add);
                 }
             }
             // Also the assemblies that are meant as shared code but reference one that can use Unity. The report names them.
             var meant = MeantAsSharedCode(all);
-            foreach (var name in meant) {
+            foreach (var name in meant)
+            {
                 Add(name);
             }
             meant.UnionWith(found);
@@ -66,28 +73,35 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
             return result;
         }
 
-        private static HashSet<string> MeantAsSharedCode(IReadOnlyCollection<AssemblyDefinition> all) {
+        private static HashSet<string> MeantAsSharedCode(IReadOnlyCollection<AssemblyDefinition> all)
+        {
             var meant = new HashSet<string>();
             // An assembly can use Foundation only through another one, and Unity does not add that reference to it.
-            for (var isChanged = true; isChanged;) {
+            for (var isChanged = true; isChanged;)
+            {
                 isChanged = false;
                 foreach (var assembly in all.Where(assembly => assembly.noEngineReferences && assembly.references.Any(
-                             reference => reference == FOUNDATION || meant.Contains(reference)))) {
+                             reference => reference == FOUNDATION || meant.Contains(reference))))
+                {
                     isChanged |= meant.Add(assembly.name);
                 }
             }
             return meant;
         }
 
-        private static Dictionary<string, string> ReasonsToLeaveOut(Dictionary<string, AssemblyDefinition> byName) {
+        private static Dictionary<string, string> ReasonsToLeaveOut(Dictionary<string, AssemblyDefinition> byName)
+        {
             var reasons = byName.Values.Where(assembly => !assembly.noEngineReferences)
                 .ToDictionary(assembly => assembly.name, _ => "noEngineReferences is not true");
             // An assembly that references one of these can not compile either.
-            for (var isChanged = true; isChanged;) {
+            for (var isChanged = true; isChanged;)
+            {
                 isChanged = false;
-                foreach (var assembly in byName.Values.Where(assembly => !reasons.ContainsKey(assembly.name))) {
+                foreach (var assembly in byName.Values.Where(assembly => !reasons.ContainsKey(assembly.name)))
+                {
                     var reference = assembly.references.FirstOrDefault(reasons.ContainsKey);
-                    if (reference != null) {
+                    if (reference != null)
+                    {
                         reasons[assembly.name] = $"it references {reference}, which can use Unity";
                         isChanged = true;
                     }
@@ -99,9 +113,11 @@ namespace RamenSea.Foundation3DEditor.AgentGuide {
         // The Compile items for SharedTests.csproj. An assembly definition in a folder inside another one takes its files from it.
         // packageFolders: folders in Assets that belong to an assembly of a package.
         public static IEnumerable<string> CompileItems(IEnumerable<AssemblyDefinition> assemblies,
-            IEnumerable<AssemblyDefinition> all, IEnumerable<string> packageFolders) {
+            IEnumerable<AssemblyDefinition> all, IEnumerable<string> packageFolders)
+        {
             var allFolders = all.SelectMany(assembly => assembly.folders).Concat(packageFolders).Distinct().ToList();
-            foreach (var folder in assemblies.SelectMany(assembly => assembly.folders)) {
+            foreach (var folder in assemblies.SelectMany(assembly => assembly.folders))
+            {
                 var inside = allFolders.Where(other => other.StartsWith(folder + "/", StringComparison.Ordinal))
                     .OrderBy(other => other, StringComparer.Ordinal).Select(other => $"../{Escape(other)}/**").ToList();
                 var exclude = inside.Count > 0 ? $" Exclude=\"{string.Join(";", inside)}\"" : "";

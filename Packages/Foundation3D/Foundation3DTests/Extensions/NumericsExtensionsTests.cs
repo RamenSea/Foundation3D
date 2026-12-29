@@ -3,10 +3,13 @@ using RamenSea.Foundation3D.Extensions;
 using UnityEngine;
 using Numerics = System.Numerics;
 
-namespace RamenSea.Foundation3DTests.Extensions {
-    public class NumericsExtensionsTests {
+namespace RamenSea.Foundation3DTests.Extensions
+{
+    public class NumericsExtensionsTests
+    {
         [Test]
-        public void EachValueKeepsItsPlace() {
+        public void EachValueKeepsItsPlace()
+        {
             Assert.AreEqual(new Vector2(1, 2), new Numerics.Vector2(1, 2).ToUnity());
             Assert.AreEqual(new Vector3(1, 2, 3), new Numerics.Vector3(1, 2, 3).ToUnity());
             Assert.AreEqual(new Vector4(1, 2, 3, 4), new Numerics.Vector4(1, 2, 3, 4).ToUnity());
@@ -18,7 +21,8 @@ namespace RamenSea.Foundation3DTests.Extensions {
             Assert.AreEqual(new Numerics.Quaternion(1, 2, 3, 4), new Quaternion(1, 2, 3, 4).ToNumerics());
         }
         [Test]
-        public void ARotationTurnsAVectorTheSameWay() {
+        public void ARotationTurnsAVectorTheSameWay()
+        {
             var rotation = Quaternion.Euler(20, 130, -40);
             var turned = Numerics.Vector3.Transform(new Numerics.Vector3(1, 2, 3), rotation.ToNumerics()).ToUnity();
             Assert.Less(Vector3.Distance(rotation * new Vector3(1, 2, 3), turned), 0.0001f);
