@@ -56,6 +56,7 @@ namespace RamenSea.Foundation3DTests.Testing {
         [UnityTest]
         public IEnumerator APauseDoesNotStopTheTestForever() {
             Time.timeScale = 0;
+            var start = Time.realtimeSinceStartupAsDouble;
             var steps = PlaySteps.FixedSteps(1);
             TimeoutException error = null;
             while (error == null) {
@@ -67,6 +68,7 @@ namespace RamenSea.Foundation3DTests.Testing {
                 }
                 yield return steps.Current;
             }
+            Assert.That(Time.realtimeSinceStartupAsDouble - start, Is.GreaterThanOrEqualTo(5));
             Assert.That(error.Message, Does.Contain("timeScale"));
             Assert.That(Time.timeScale, Is.EqualTo(1));
         }

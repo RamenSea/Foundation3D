@@ -11,6 +11,7 @@ Unreleased
 - `PredictableRandom` throws for a saved state with indexes that no random has. It returned only 0 for some of them
   before
 - `Shuffle` also takes a `PredictableRandom`
+- More Unity tests: hosts, `Spawner`, `SerializableUuid`, `VariationAudioSource` and simulated input
 - `StringBuilderScope`: a second `Dispose` no longer gives the builder of the next owner to a third one
 - Contexts: a context no longer keeps a group in memory that was disposed before it
 - Breaking: `context` of `BaseSceneHost` is public to read, so a test needs no reflection. A test that finds it with

@@ -89,6 +89,17 @@ namespace RamenSea.Foundation3DTests.Testing {
             Assert.That((settings.backgroundBehavior, InputSystem.devices.Count, Time.captureDeltaTime), Is.EqualTo(before));
         }
         [UnityTest]
+        public IEnumerator ARealDeviceThatAPersonPlugsInIsOff() {
+            var input = new SimulatedInput();
+            this.real = InputSystem.AddDevice<Gamepad>();
+            yield return null;
+            Assert.That(this.real.enabled, Is.False);
+
+            input.Dispose();
+            yield return null;
+            Assert.That(this.real.enabled, Is.True);
+        }
+        [UnityTest]
         public IEnumerator DisposeSetsEverythingBack() {
             this.real = InputSystem.AddDevice<Gamepad>();
             var settings = InputSystem.settings;
