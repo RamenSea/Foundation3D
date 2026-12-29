@@ -438,7 +438,7 @@ public IEnumerator ABotPlaysAFullMatch() {
 - Run the slow tests from the command line, with the project closed:
   `<path to Unity> -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory Slow -testResults slow.xml`.
   For those of one class, add `-testFilter <class>`. Without `-testCategory`, a name filter in Unity also runs slow tests. To skip them,
-  add `-testCategory '!Slow'`.
+  add `-testCategory '!Slow'`. In `cmd.exe`, write it without the quotes.
   In the Test Runner window, select a slow test and choose `Run Selected`.
 
 To run the tests of plain C# code without Unity, see `Documentation~/TestsWithoutUnity/README.md`.
