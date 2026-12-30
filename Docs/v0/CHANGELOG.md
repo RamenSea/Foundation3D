@@ -1,3 +1,10 @@
+Unreleased
+
+- Agent guide: limits for the time of the fast tests, and rules to test the smallest part, to ask the user about fun and feel, and to
+  wait for a run that you started
+- New guide `LongRuns.md`: long studies such as AI training or bot matches, and a limit for a search for faults. Without a different
+  limit from the user, an agent stops a search after 1 hour and 2 rounds, and no longer goes on until it finds nothing
+
 V 0.8.0
 
 - Breaking: `PredictableRandom` throws `ArgumentOutOfRangeException` in `Next(max)` for a maximum below 0, and in
