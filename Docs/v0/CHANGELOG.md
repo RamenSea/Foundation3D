@@ -8,6 +8,7 @@ V 0.8.1
 - Agent guide: limits for the time of the fast tests. Each slow test checks for a fault or saves a result. Only a new feature needs a
   PlayMode test in the scene of the game, not a fix or a small change
 - Agent guide: after a change to the format of saved data, the agent also loads a save from before the change
+- Agent guide: no test or bot for what only a person can judge, and test the smallest part that can show the fault first
 
 V 0.8.0
 
