@@ -45,8 +45,8 @@ person, a player who cannot continue, or two players with different game states 
   does not. The code review of the pull request policy is not a search: it has its own limit, and it also reviews the fixes of
   the search. A review agent that runs situations to find faults does a search. A round runs the planned situations one time. If
   the first round found a fault that a player easily notices, do the second.
-- Write the time and the rounds that you used in the pull request, or in your notes until there is one. Before you start, read
-  what other sessions and pull requests of this change used.
+- Write the time and the rounds that you used in the pull request. Until there is one, write them where other sessions can read
+  them, such as the design file. Before you start, read what other sessions and pull requests of this change used.
 - Give each repeat its own seed and delay, and save them, so that you can repeat a failure.
 - Fix each serious fault of your change, also a rare one, and each other fault that a player can meet in normal play. Judge how
   often the player meets it, not how often the test does. List the others in the pull request. A review does not ask for a fix
@@ -62,4 +62,6 @@ person, a player who cannot continue, or two players with different game states 
 - If a serious fault of your change is still open then, stop. Write it at the top of the pull request with how often it occurs
   and how to repeat it. Do not merge, whatever the merge policy says, until the user accepts it. If the project has the label
   `needs-person`, add it. Go on with other work. Report an old fault separately, because it does not block the merge.
+- If people outside the team can read the repository, do not write there how to repeat a security fault or a cheat. Write only that
+  a serious fault is open, and give the details to the user directly.
 - Add a fast test for each fault, if one can find it.
