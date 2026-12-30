@@ -37,9 +37,9 @@ cannot continue, or two players whose game states stay different.
   Give each agent that you start its part of the limit, and write the time that you used in the pull request.
 - Fix the serious faults of your change, and the faults that a player meets in normal play. List the others in the pull request
   as not fixed, with the reason.
-- After a fix, repeat only the case that failed and the cases that the fix can affect. A fault in about 1 of N runs needs about
-  3 x N clean runs. If that takes too long, report how many you have. To prove the fix of a serious fault, you can go over the
-  limit by at most 30 minutes.
+- After a fix, repeat only the case that failed and the cases that the fix can affect. These repeats are not a round. A fault in
+  about 1 of N runs needs about 3 x N clean runs. If that takes too long, report how many you have. To prove the fix of a
+  serious fault, you can go over the limit by at most 30 minutes, but not over a limit that the user set.
 - At the limit, stop, and tell the user what the last round found. Do not start one more round to confirm that nothing is left.
 - If a serious fault of your change is open or its fix is not proven, do not merge, whatever the merge policy says, until the
   user accepts it. Write it at the top of the pull request. For a security fault or a cheat in a repository that people outside
