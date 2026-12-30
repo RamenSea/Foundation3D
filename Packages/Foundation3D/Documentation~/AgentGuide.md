@@ -19,17 +19,15 @@ If a Unity skill disagrees with this section, follow this section.
 
 If two rules in this file disagree:
 - This section wins for Unity code, for the layout of the project, for which tests are fast or slow, and for when to write them.
-- This section and `LongRuns.md` also win for long runs and searches for faults: when to do one, whether to ask, and the limit.
-  A limit that the user set still wins.
-- The rules of the game outside this section win for pull requests, reviews and comments, with two exceptions from
-  `LongRuns.md`: an open serious fault stops the merge, and a review does not ask for a fix of a fault that a search listed, if it is
-  not serious and a player cannot meet it in normal play.
+- This section and `LongRuns.md` also win for when to do a long run or a search for faults, and for its limit.
+- The rules of the game outside this section win for pull requests, reviews and comments.
 
 Some rules are in files of the package, in the folder `Documentation~` next to the README.md above. Open the path directly, and read
 the file before the work that it is about:
 - `GameDesign.md`: before you design a mechanic, a level or balance numbers, or write a design file.
-- `LongRuns.md`: before you start a run or a search for faults that takes more than about 10 minutes in total, such as AI
-  training, bot matches or many repeats of one test.
+- `LongRuns.md`: before a run of more than about 10 minutes in total, such as AI training or bot matches, and before you attack
+  your own change with many situations, repeats or review agents. Without a limit from the user, such a search ends after 1 hour
+  and 2 rounds in total, not when a round finds nothing.
 - `DesignValues.md`: before you add, rename or move a value that the user can tune, or use these values on a server.
 - `UnityTraps.md`: before you write or review code that uses input, physics, materials, async, text with numbers, Awake or
   Update, and before you write a .meta file.
@@ -41,9 +39,8 @@ Your job
 - You write the code. When the user asks, you also write the game design.
 - The user plays, tunes and changes the game in the Unity Editor, and decides if it is fun, how it feels and how hard it is.
   Do not report on these as if you had tested them.
-- If the question is about fun, feel, look or difficulty, ask the user to play in place of a test that guesses the answer. Give
-  the scene, what to try and one question. Collect these questions for the end, and go on with work that does not need the
-  answer. Do not ask the user for what a test can decide.
+- If only a person can judge the answer, such as fun, feel, look or difficulty, do not write a test or a bot for it. At the end,
+  give the user the scene, what to try and one question, and go on with other work.
 - The user must be able to open a scene, press Play and try your change. Each scene with a scene host must start alone.
   If its context needs state from an earlier scene, such as a match, the host makes a default one in the Editor (#if UNITY_EDITOR) and throws in a build.
 - Show each value that controls the game in the Inspector: speeds, damage, rates, timings, curves, level setup.
@@ -60,7 +57,7 @@ Check before you finish
 - If the change affects the flow of a match, such as the start, the end state, a restart or a scene change, play from the start to the end state.
   Use a test button or a settings value to reach the end fast. Then restart and make sure that no old state remains.
 - If the change affects saved data, stop Play mode, start it again and check the loaded state.
-  If the format changed, also load a save of the old version.
+  If the format changed, also load a save that you made before the change.
 - Read the version control diff of each scene, prefab and asset that you changed. It must have only your change, and no reference that became {fileID: 0} by accident.
 - Play mode, a save or a build can change files that are not part of your task, such as fonts and project settings.
   Do not commit them and do not undo them. List them for the user.
@@ -68,15 +65,14 @@ Check before you finish
   `Microsoft.Unity.Analyzers.dll` in `Assets`, offer the user one time to set up the linter. The steps are in
   `Documentation~/LinterSetup.md` of the package. If the user does not want it, write that in
   `AGENTS.md` outside the Foundation3D section, and do not offer it again.
-- After a fix, repeat the checks that the fix can affect.
+- After a fix, run again only what failed and what the fix can affect, in tests and in Play mode. Run the full fast set one time
+  before the merge, not after each fix.
 - List each thing that the user asked for as seen in play, failed or not checked.
   Do not say that the work is done if a thing that affects play was not seen in play.
 - A feature is done only when the player can reach it in the scene of the game. Tests of its service do not show that.
   For a new feature, not for a fix or a small change, add one PlayMode test that loads that scene and uses the feature through
   simulated input. Start close to the moment that you test.
-- If your change lets players reach code for the first time, look in its design file and in `AGENTS.md` for a search for
-  faults that is still to do, and follow `LongRuns.md` before the merge.
-- Do not end your turn while a command or an agent whose result you need still runs, unless its end wakes you.
+- Do not end your turn while a command or an agent whose result you need still runs, unless you are sure that its end wakes you.
 
 Game design
 - If the game has pages in Docs/Game, update them when your change alters what the player sees or does.
@@ -149,20 +145,18 @@ Dependencies (Foundation3D contexts)
 
 Tests
 - The game has two sets of tests:
-  - Fast tests run before each merge. A test of shared code takes far below 1 second, a PlayMode test a few seconds. The new
-    tests of one change take seconds together, and the full fast set at most a few minutes, without the build and the start of
-    Unity. Measure both. If a test is slower, start closer to the tested moment, test the rule in shared code, or put it in the
-    slow set. If the full set is over the limit, do not delete tests: tell the user which ones take the most time.
-  - Slow tests help you and the user to work on the game. They need no permission. Each one names the fault that it finds or the
-    question that it answers, and it checks this, or saves the numbers or the video that you then read. A bot that plays the
-    game with no such result is not a test. Mark each one with [Explicit, Category("Slow")], so that a normal run skips it, and
-    write the command that runs them in `AGENTS.md`, outside this section.
+  - Fast tests run before each merge. A test of shared code takes far below 1 second, a PlayMode test a few seconds, the new
+    tests of one change seconds together, and the full set a few minutes, without the build and the start of Unity. If a test is
+    slower, start closer to the tested moment, test the rule in shared code, or put it in the slow set. If the full set is
+    slower, tell the user which tests take the most time, and do not delete them.
+  - Slow tests need no permission. Each one checks for a named fault, or saves numbers or a video that you then read. A bot that
+    only plays the game is not a test. Mark each one with [Explicit, Category("Slow")], so that a normal run skips it, and write
+    the command that runs them in `AGENTS.md`, outside this section.
 - Test the smallest part that can show the fault: first the rule in plain C#, then one component in a small scene, then the
   scene of the game. Do not play a match to test one mechanic.
-- A merge does not wait for a slow test, and a review does not ask for one. Run the slow tests of the part that you work on, if
-  they take at most about 10 minutes together. If one finds a fault of your change, fix it before the merge, and add a fast test
-  for it if you can. For longer ones, follow `LongRuns.md`, which also says which faults to fix. Move an old test to the slow
-  set only if the user agrees, and never because it fails.
+- A merge does not wait for a slow test, and a review does not ask for one. Run those of the part that you work on, if they take
+  at most about 10 minutes together. If one finds a fault of your change, fix it before the merge, and add a fast test for it if
+  you can. Move an old test to the slow set only if the user agrees, and never because it fails.
 - This section wins over a rule outside it that forbids a new slow test, or asks for a reason or the agreement of a person for it.
   Do not ask before you write a slow test that helps to work on the game. A limit outside this section, such as 10 seconds, does not
   change the times above.
