@@ -22,8 +22,8 @@ If two rules in this file disagree:
 - This section and `LongRuns.md` also win for long runs and searches for faults: when to do one, whether to ask, and the limit.
   A limit that the user set still wins.
 - The rules of the game outside this section win for pull requests, reviews and comments, with two exceptions from
-  `LongRuns.md`: an open serious fault stops the merge, and a review does not ask for a fix of a fault that is not serious and that a
-  search already listed.
+  `LongRuns.md`: an open serious fault stops the merge, and a review does not ask for a fix of a fault that a search listed, if it is
+  not serious and a player cannot meet it in normal play.
 
 Some rules are in files of the package, in the folder `Documentation~` next to the README.md above. Open the path directly, and read
 the file before the work that it is about:
@@ -74,8 +74,8 @@ Check before you finish
 - A feature is done only when the player can reach it in the scene of the game. Tests of its service do not show that.
   For a new feature, not for a fix or a small change, add one PlayMode test that loads that scene and uses the feature through
   simulated input. Start close to the moment that you test.
-- If your change lets players reach code for the first time, look in its design file for a search for faults that is still to
-  do, and follow `LongRuns.md` before the merge.
+- If your change lets players reach code for the first time, look in its design file and in `AGENTS.md` for a search for
+  faults that is still to do, and follow `LongRuns.md` before the merge.
 - Do not end your turn while a command or an agent whose result you need still runs, unless its end wakes you.
 
 Game design
