@@ -19,15 +19,18 @@ If a Unity skill disagrees with this section, follow this section.
 
 If two rules in this file disagree:
 - This section wins for Unity code, for the layout of the project, for which tests are fast or slow, and for when to write them.
-- This section and `LongRuns.md` also win for when to do a long run or a search for faults, and for its limit.
-- The rules of the game outside this section win for pull requests, reviews and comments.
+- This section and `LongRuns.md` also win for when to do a long run or a search for faults, and for its limit. A limit that the
+  user set still wins.
+- The rules of the game outside this section win for pull requests, reviews and comments, but an open serious fault of your
+  change stops the merge, as `LongRuns.md` says.
 
 Some rules are in files of the package, in the folder `Documentation~` next to the README.md above. Open the path directly, and read
 the file before the work that it is about:
 - `GameDesign.md`: before you design a mechanic, a level or balance numbers, or write a design file.
 - `LongRuns.md`: before a run of more than about 10 minutes in total, such as AI training or bot matches, and before you attack
   your own change with many situations, repeats or review agents. Without a limit from the user, such a search ends after 1 hour
-  and 2 rounds in total, not when a round finds nothing.
+  and 2 rounds in total, not when a round finds nothing. The code review of a pull request is not a search, and has its own
+  limit.
 - `DesignValues.md`: before you add, rename or move a value that the user can tune, or use these values on a server.
 - `UnityTraps.md`: before you write or review code that uses input, physics, materials, async, text with numbers, Awake or
   Update, and before you write a .meta file.
@@ -154,9 +157,10 @@ Tests
     the command that runs them in `AGENTS.md`, outside this section.
 - Test the smallest part that can show the fault: first the rule in plain C#, then one component in a small scene, then the
   scene of the game. Do not play a match to test one mechanic.
-- A merge does not wait for a slow test, and a review does not ask for one. Run those of the part that you work on, if they take
-  at most about 10 minutes together. If one finds a fault of your change, fix it before the merge, and add a fast test for it if
-  you can. Move an old test to the slow set only if the user agrees, and never because it fails.
+- A merge does not wait for a slow test, and a review does not ask for one. Run those of the part that you work on, for at most
+  about 10 minutes together. If all take longer, choose those nearest to your change. If one finds a fault of your change, fix
+  it before the merge, and add a fast test for it if you can. Move an old test to the slow set only if the user agrees, and
+  never because it fails.
 - This section wins over a rule outside it that forbids a new slow test, or asks for a reason or the agreement of a person for it.
   Do not ask before you write a slow test that helps to work on the game. A limit outside this section, such as 10 seconds, does not
   change the times above.
