@@ -38,8 +38,8 @@ person, a player who cannot continue, or two players with different game states 
 - Most changes need no search, because their fast tests are enough. Do one only if the fault depends on timing, a network or
   many combinations, fast tests cannot cover these, and the fault would be serious for the player.
 - If no player can reach the code yet, test only the main cases. Write in the pull request and in the design file that the
-  search is still to do. Without a design file, write it in `AGENTS.md`, outside the Foundation3D section. Remove the note when
-  the search is done. The change that lets players reach the code does it.
+  search is still to do. Without a design file, write it in `AGENTS.md`, outside the Foundation3D section. The change that lets
+  players reach the code does the search and removes the note.
 - The limit for one change is 1 hour by the clock and 2 rounds, with all sessions, pull requests and review agents together,
   unless the user set a different limit in the task or in `AGENTS.md`. Repeats after a fix count too. The time to write a fix
   does not. The code review of the pull request policy is not a search: it has its own limit, and it also reviews the fixes of
