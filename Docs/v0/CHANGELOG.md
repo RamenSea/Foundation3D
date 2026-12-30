@@ -1,4 +1,4 @@
-Unreleased
+V 0.8.1
 
 - Agent guide: a search for faults ends after 1 hour and 2 rounds without a different limit from the user, and an open serious fault
   of the change, such as a lost save, stops the merge until the user accepts it, also if the merge policy lets agents merge
