@@ -1,3 +1,14 @@
+Unreleased
+
+- Agent guide: a search for faults ends after 1 hour and 2 rounds without a different limit from the user, and an open serious fault
+  of the change, such as a lost save, stops the merge until the user accepts it, also if the merge policy lets agents merge
+- New guide `LongRuns.md`: how to do a long study, such as AI training or bot matches, and a search for faults
+- Agent guide: after a fix, an agent runs again only what the fix can affect, and it does not end its turn while a run that it needs is
+  active
+- Agent guide: limits for the time of the fast tests. Each slow test checks for a fault or saves a result. Only a new feature needs a
+  PlayMode test in the scene of the game, not a fix or a small change
+- Agent guide: after a change to the format of saved data, the agent also loads a save from before the change
+
 V 0.8.0
 
 - Breaking: `PredictableRandom` throws `ArgumentOutOfRangeException` in `Next(max)` for a maximum below 0, and in
