@@ -31,6 +31,8 @@ the file before the work that it is about:
   your own change with many situations, repeats or review agents. Without a limit from the user, such a search ends after 1 hour
   and 2 rounds in total, not when a round finds nothing. The code review of a pull request is not a search, and has its own
   limit.
+- `ProjectCopies.md`: before you make a copy, a clone or a Git worktree of the project, delete one, or run Unity while the project is
+  open in another Unity.
 - `DesignValues.md`: before you add, rename or move a value that the user can tune, or use these values on a server.
 - `UnityTraps.md`: before you write or review code that uses input, physics, materials, async, text with numbers, Awake or
   Update, and before you write a .meta file.
