@@ -33,8 +33,8 @@ Games/
 ## Make a copy for a branch
 
 First look in the folder for a copy of the branch, and use it if it is there. If it has no `Library`, for example because a tool made
-it, run the commands below without the two `git fetch` and `git worktree` lines. Otherwise, run this in the Unity project of the main copy, with the name of the main branch in
-place of `main`:
+it, run the commands below without the lines `git fetch` and `git worktree`, and set `copy` to the path of that copy. Otherwise, run
+all of them in the Unity project of the main copy, with the name of the main branch in place of `main`:
 
 ```
 name=fix-jump
@@ -47,6 +47,7 @@ cp -Rc "$root/${sub}Library" "$copy/${sub}Library" &&
 ```
 
 - `sub` is the folder of the Unity project in the repository. It is empty if they are the same folder.
+- If `cp` reports an error, delete the `Library` of the new copy, and copy it again.
 - If the branch exists already, use `git worktree add "$copy" "$name"`. Two worktrees cannot have the same branch.
 - `cp -Rc` is for macOS. It takes seconds and almost no space, because both copies share the data on the disk until one changes
   it. This needs an APFS disk, and both folders on the same volume. On Linux, use `cp -R --reflink=auto`. On Windows, use
@@ -74,6 +75,7 @@ mkdir -p "$workspace" && cp -Rc "$root" "$run" &&
 rm -rf "$run/.git" "$run/${sub}Temp" && echo "$run/$sub"
 ```
 
+- If `cp` reports an error, delete the new `tmp-` folder and run the commands again. Do not use a part of a copy.
 - Always delete `.git` in this copy. In a worktree it is a file that points to the original, so a Git command in the copy
   changes the index of the original.
 - Here you can copy while Unity is open, because you delete the copy after the run. Wait until Unity does not import or compile. If the
