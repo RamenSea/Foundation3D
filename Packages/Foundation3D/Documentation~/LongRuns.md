@@ -16,7 +16,8 @@ cannot make the fault occur before the limit, do not call it fixed.
    test in plain C#, do that in place of the run. If you compare a value with a limit, choose that limit now, and do not move it
    later to make a result pass.
 2. Try one short case up to its saved result. In a Unity test, set `Timeout` above your limit, because Unity stops a test after
-   180 seconds without it. For a run of hours, use a copy of the project, so that the user can open the game.
+   180 seconds without it. For a run of hours, use a copy of the project, as `ProjectCopies.md` says, so
+   that the user can open the game.
 3. Run it in the background, with a time limit that stops it. Run it faster than real time and without rendering, if the result
    stays the same.
 4. Save each result or checkpoint when it is ready, with its seed, so that a stop does not lose the run.
